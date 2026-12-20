@@ -16,7 +16,7 @@ import {
   type Upgrade,
 } from '../../engine/games/engine';
 import { GameActions, PlayFrame, Timer, type RunProps } from './PlayFrame';
-import { DAILY_LENGTH, type DailyResult } from '../../engine/games/rewards';
+import { DAILY_LENGTH, type DailyResult } from '../../engine/games/records';
 
 type Phase = 'question' | 'feedback' | 'upgrade' | 'done';
 
@@ -69,7 +69,7 @@ export function Quiz({
   previous,
   onExit,
   onReplay,
-}: RunProps & { mode: Exclude<QuizMode, 'treasure'> }) {
+}: RunProps & { mode: QuizMode }) {
   const [phase, setPhase] = useState<Phase>('question');
   const [index, setIndex] = useState(0);
   const [lives, setLives] = useState(3);

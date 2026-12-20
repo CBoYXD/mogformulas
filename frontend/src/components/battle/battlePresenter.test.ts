@@ -1,9 +1,3 @@
-import {
-  afterCommand,
-  disconnect,
-  emptyLobby,
-  receive,
-} from '../../features/competition/engine/lobby';
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { BattleRound, BattleSeat, BattleTeam, BattleView } from '../../types/battle';
@@ -218,7 +212,7 @@ describe('settlement and outcome', () => {
     const screen = describeBattle(finished, 'open', null);
     assert.equal(screen.tone, 'success');
     assert.equal(screen.title, 'Перемога!');
-    assert.equal(screen.ratingLine, 'Рейтинг: +35 → 1035');
+    assert.equal(screen.ratingLine, 'ELO: +35 → 1035');
   });
 
   test('a loss shows the negative delta from the loser seat', () => {
@@ -236,7 +230,7 @@ describe('settlement and outcome', () => {
     });
     const screen = describeBattle(finished, 'open', null);
     assert.equal(screen.title, 'Поразка');
-    assert.equal(screen.ratingLine, 'Рейтинг: -15 → 985');
+    assert.equal(screen.ratingLine, 'ELO: -15 → 985');
   });
 
   test('a draw has no winner and a +10 delta for both seats', () => {
@@ -285,7 +279,7 @@ describe('timers and copy', () => {
       290000,
     );
     assert.ok(
-      describeQueue({ format: 'duel', expiresInMs: 0, serverNow: 0 }, 0).title.includes('1 на 1'),
+      describeQueue({ format: 'duel', expiresInMs: 0, serverNow: 0 }, 0).title.includes('Стандарт'),
     );
   });
 
@@ -344,7 +338,7 @@ describe('live connection and two-versus-two readability', () => {
     const screen = describeBattle(revealed, 'open', null);
     assert.equal(
       screen.choices.find((choice) => choice.id === 'c-a')?.note,
-      'Правильно: ваша відповідь',
+      'Правильно',
     );
     assert.equal(screen.choices.find((choice) => choice.id === 'c-b')?.note, null);
 
@@ -359,7 +353,7 @@ describe('live connection and two-versus-two readability', () => {
     );
     assert.equal(
       wrongScreen.choices.find((choice) => choice.id === 'c-b')?.note,
-      'Ваша відповідь: неправильно',
+      'Неправильно',
     );
   });
 
@@ -371,17 +365,15 @@ describe('live connection and two-versus-two readability', () => {
   });
 });
 
-test('a private hint disables only the excluded option while the clock is running', () => {
+test('in classic mode all four choices remain open while the clock is running', () => {
   const match = battle({ status: 'playing', round: round({ excludedChoiceId: 'c-b' }) });
   const screen = describeBattle(match, 'open', 4000);
-  assert.equal(screen.choices.filter((choice) => !choice.disabled).length, 3);
-  assert.equal(screen.choices[1].state, 'locked');
-  assert.equal(screen.choices[1].note, 'Виключено підказкою');
+  assert.equal(screen.choices.filter((choice) => !choice.disabled).length, 4);
   assert.equal(screen.canAnswer, true);
 });
 
 test('practice settings replace the standard round length and all rating claims', () => {
-  for (const kind of ['custom', 'weakness', 'ghost'] as const) {
+  for (const kind of ['custom', 'weakness'] as const) {
     const view = battle({
       status: 'finished',
       mode: 'classic',
@@ -407,59 +399,11 @@ test('practice settings replace the standard round length and all rating claims'
   }
 });
 
-test('joining a match dismisses pending search notices and ignores only obsolete treasure taps', () => {
-  const start = { ...emptyLobby(), queueNotice: 'interrupted' as const, firstAfterHello: true };
-  const treasure = battle({
-    status: 'playing',
-    mode: 'treasure',
-    treasure: {
-      deadlineInMs: 8031,
-      progress: 2,
-      correct: 2,
-      answered: 4,
-      waves: 1,
-      retry: false,
-      done: false,
-      wave: null,
-    },
-  });
-  const joined = receive(start, { type: 'battle', battle: treasure }, 500, {
-    roomCode: 'STALE1',
-    seed: 89,
-  });
-  assert.equal(joined.send, undefined);
-  assert.equal(joined.next.queueNotice, null);
-  assert.equal(joined.next.battle, treasure);
-  const tap = { type: 'collect_loot' as const, waveId: 'wave', dropId: 'drop' };
-  assert.equal(afterCommand(joined.next, tap, true), joined.next);
-  for (const code of ['stale_wave', 'loot_unavailable']) {
-    const error = { type: 'error' as const, code, message: 'Запізно' };
-    assert.equal(receive(joined.next, error, 501, null).next, joined.next);
-    assert.equal(receive(start, error, 501, null).next.error, error.message);
-  }
-  const failure = receive(
-    joined.next,
-    { type: 'error', code: 'not_in_room', message: 'Кімнату закрито' },
-    502,
-    null,
-  ).next;
-  assert.equal(failure.error, 'Кімнату закрито');
-  assert.equal(failure.syncedAt, 500);
-  assert.equal(disconnect(failure, 1006).battle, treasure);
-});
-
-test('a finished custom deck keeps all independent attempts, while retries are grouped only in the treasure duel', () => {
+test('a finished duel keeps all missed attempts and clears them while settling', () => {
   const missed = { stem: 'sin x', elapsedMs: 90, expected: '1', given: '0' };
   const reviews = [missed, { ...missed, given: null }, { ...missed, stem: 'cos x', given: '1' }];
   const custom = battle({ status: 'finished', mode: 'classic', reviews });
   assert.deepEqual(battleMistakes(custom), reviews.slice(0, 2));
-  assert.deepEqual(
-    battleMistakes({ ...custom, mode: 'treasure', format: 'battle' }),
-    reviews.slice(0, 2),
-  );
-  assert.deepEqual(battleMistakes({ ...custom, mode: 'treasure' }), [
-    { ...missed, secondChoice: null, corrected: false },
-  ]);
   assert.deepEqual(battleMistakes({ ...custom, status: 'settling' }), []);
 });
 
@@ -475,16 +419,16 @@ test('queue labels preserve the full request and expired time cannot display neg
     },
     -10,
   );
-  assert.match(status.title, /Класика.*Інтеграли.*Легка.*1 на 1/);
+  assert.match(status.title, /Класика.*Інтеграли.*Легка.*Стандарт/);
   assert.match(status.subtitle, / 0 с/);
   assert.match(matchRules(battle({ mode: 'classic' })), /100 балів/);
 });
 
-test('a replay draw or loss displays the opponent’s score and never a rating delta', () => {
+test('a bot draw or loss displays the opponent’s score and never a rating delta', () => {
   for (const lost of [false, true]) {
     const snapshot = battle({
       status: 'finished',
-      settings: { kind: 'ghost', ranked: false, rounds: 8, seconds: 10, formulaIds: [] },
+      settings: { kind: 'bot', ranked: false, rounds: 8, seconds: 10, formulaIds: [] },
       result: {
         winnerTeamId: lost ? 'omega' : null,
         seats: [

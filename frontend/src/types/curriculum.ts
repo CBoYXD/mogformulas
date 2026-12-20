@@ -1,6 +1,6 @@
 export type Subject = 'math' | 'physics';
 
-export const WORLD_MODES = ['classic', 'sapper', 'terminal', 'treasure'] as const;
+export const WORLD_MODES = ['classic'] as const;
 
 export type WorldMode = (typeof WORLD_MODES)[number];
 

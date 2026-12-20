@@ -18,8 +18,8 @@ function build(mode: FormulaMode, id: string, seed = 1): GameTask {
 function renderQuestion(task: GameTask): string {
   return renderToStaticMarkup(
     <QuestionStep
-      world="terminal"
-      theme={WORLD_THEMES.terminal}
+      world="classic"
+      theme={WORLD_THEMES.classic}
       task={task}
       feedback={null}
       selectedTokens={[]}

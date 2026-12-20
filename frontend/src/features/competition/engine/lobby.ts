@@ -77,11 +77,6 @@ export function receive(
 ): { next: LobbyState; send?: ClientFrame } {
   if (frame.type === 'welcome') return { next: state };
   if (frame.type === 'error') {
-    if (
-      state.battle?.treasure &&
-      (frame.code === 'stale_wave' || frame.code === 'loot_unavailable')
-    )
-      return { next: state };
     return { next: { ...state, error: frame.message } };
   }
   const first = state.firstAfterHello;

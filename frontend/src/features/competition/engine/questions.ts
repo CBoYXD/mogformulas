@@ -7,7 +7,6 @@ export interface ChoiceModel {
   label: string;
   state: ChoiceState;
   disabled: boolean;
-  /** Plain-text meaning of the state ("your answer", "correct answer"), so colour is never the only cue. */
   note: string | null;
 }
 
@@ -20,25 +19,11 @@ export function canSubmitAnswer(
 }
 
 type Review = NonNullable<BattleView['reviews']>[number];
-type BattleMistake = Review & { secondChoice?: string | null; corrected?: boolean };
+export type BattleMistake = Review & { secondChoice?: string | null; corrected?: boolean };
 
-/** A retry belongs under the original prompt. Different exercises can share a formula ID. */
 export function battleMistakes(battle: BattleView): BattleMistake[] {
   if (battle.status !== 'finished' || !battle.reviews) return [];
-  if (battle.mode !== 'treasure' || battle.format !== 'duel') {
-    return battle.reviews.filter((item) => item.given !== item.expected);
-  }
-  const missed = new Map<string, BattleMistake>();
-  for (const item of battle.reviews) {
-    const first = missed.get(item.stem);
-    if (first) {
-      first.corrected = item.given === item.expected;
-      if (!first.corrected) first.secondChoice = item.given;
-    } else if (item.given !== item.expected) {
-      missed.set(item.stem, { ...item });
-    }
-  }
-  return Array.from(missed.values());
+  return battle.reviews.filter((item) => item.given !== item.expected);
 }
 
 export function choiceModels(
@@ -57,21 +42,18 @@ export function choiceModels(
     if (round.revealed) {
       if (choice.id === round.correctChoiceId) {
         state = 'correct';
-        note = mine ? 'Правильно: ваша відповідь' : 'Правильна відповідь';
+        note = mine ? 'Правильно' : 'Правильна відповідь';
       } else if (mine) {
         state = 'wrong';
-        note = 'Ваша відповідь: неправильно';
+        note = 'Неправильно';
       } else {
         state = 'locked';
       }
     } else if (mine) {
       state = 'picked';
       note = 'Ваш вибір';
-    } else if (choice.id === round.excludedChoiceId) {
-      state = 'locked';
-      note = 'Виключено підказкою';
     } else if (!open) {
-      state = 'locked'; // answered or out of time: the remaining options are shown dimmed, not as open
+      state = 'locked';
     }
     const disabled = state !== 'open' || !open;
     return { id: choice.id, label: choice.label, state, disabled, note };
@@ -81,9 +63,14 @@ export function choiceModels(
 export function roundSubtitle(battle: BattleView, remainingMs: number | null): string {
   const round = battle.round;
   if (!round) return '';
-  if (round.revealed) return 'Правильну відповідь показано. Наступне питання скоро.';
-  if (round.myChoiceId !== null) return 'Відповідь прийнято. Чекаємо суперника.';
+  if (battle.blitz) {
+    return remainingMs === null || remainingMs > 0
+      ? 'Відповідайте без паузи — хто більше за 60 с.'
+      : 'Час вийшов.';
+  }
+  if (round.revealed) return 'Наступне питання за мить.';
+  if (round.myChoiceId !== null) return 'Чекаємо суперника…';
   return remainingMs === null || remainingMs > 0
-    ? 'Оберіть відповідь. Один дотик — і відповідь прийнято.'
+    ? 'Оберіть відповідь або натисніть 1–4.'
     : 'Час минув.';
 }

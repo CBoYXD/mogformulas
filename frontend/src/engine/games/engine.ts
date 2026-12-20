@@ -4,9 +4,9 @@ import { premiseLatex, resolveRelation } from '../formulaContract';
 import { createRng } from '../prng';
 import { pickDistractorLabels } from '../distractors';
 import type { FormulaItem, ModeDifficulty, SrsMap } from '../../types/curriculum';
-import { DAILY_LENGTH, type DailyResult, type BestScore } from './rewards';
+import { DAILY_LENGTH, type DailyResult, type BestScore } from './records';
 
-export type QuizMode = 'blitz' | 'survival' | 'treasure' | 'daily';
+export type QuizMode = 'blitz' | 'survival' | 'daily';
 export type GameMode = QuizMode | 'reactor' | 'lab' | 'classic';
 export type { RecordReview as RecordAttempt } from '../progress/review';
 
@@ -129,8 +129,7 @@ export function quizCard(
   history?: SrsMap,
 ): QuizCard {
   const rng = createRng(seed ^ Math.imul(index + 1, 0x9e3779b1));
-  const premise =
-    mode === 'treasure' || (mode === 'daily' && index % 2) ? undefined : premiseLatex(formula);
+  const premise = mode === 'daily' && index % 2 ? undefined : premiseLatex(formula);
   const correct = premise ? formula.rhsTokens.join(' ') : formula.latex;
   const wrong = pickDistractorLabels(
     formula,
@@ -163,7 +162,7 @@ export function survivalMs(level: ModeDifficulty, index: number): number {
 }
 
 export function points(mode: QuizMode, streak: number, index: number, double = false) {
-  if (streak < 1 || mode === 'treasure') return 0;
+  if (streak < 1) return 0;
   if (mode === 'daily') return 1;
   if (mode === 'blitz') return 100 + Math.min(streak - 1, 8) * 25;
   const boss = index % 10 === 9;

@@ -3,7 +3,7 @@ import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { Modal } from '../Modal';
 import type { FormulaItem, ModeDifficulty, SrsMap } from '../../types/curriculum';
 import type { GameMode, RecordAttempt } from '../../engine/games/engine';
-import type { GameProgress, Reward } from '../../engine/games/rewards';
+import type { GameProgress, Reward } from '../../engine/games/records';
 
 export interface Run {
   history?: SrsMap;
@@ -27,7 +27,6 @@ export const TITLES: Record<GameMode, string> = {
   survival: 'Виживання',
   lab: 'Лабораторія',
   reactor: 'Реактор',
-  treasure: 'Скарбничка',
   daily: 'Виклик дня',
 };
 
@@ -74,9 +73,7 @@ export function PlayFrame({
             <p className="text-ink-2">
               {duel
                 ? 'Якщо вийти зараз, дуель завершиться для обох гравців. Час іде.'
-                : mode === 'treasure'
-                  ? 'Відповіді збережено. Монети нараховуються лише за завершену гру. Час іде.'
-                  : 'Ваші відповіді збережено. Цю гру доведеться розпочати заново.'}
+                : 'Ваші відповіді збережено. Цю гру доведеться розпочати заново.'}
             </p>
             <div className="flex flex-wrap gap-2">
               <button

@@ -182,7 +182,7 @@ test('SRS persistence: a session for a new topic runs on a restored SRS map and 
   );
   const tasks = generateSessionTasks({
     now: 1_790_000_000_000,
-    world: 'terminal',
+    world: 'classic',
     sessionType: 'training',
     topicIds: ['alg-linear'],
     srs,

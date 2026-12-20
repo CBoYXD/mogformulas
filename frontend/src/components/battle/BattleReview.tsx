@@ -16,17 +16,13 @@ export function BattleReview({
 }: ReviewLinks & { battle: BattleView }) {
   const missed = battleMistakes(battle);
   if (!missed.length) return null;
-  const vault = battle.mode === 'treasure' && battle.format === 'duel';
-  const toReview =
-    vault || battle.settings
-      ? Array.from(
-          new Set(
-            missed.flatMap(({ corrected, formulaId }) =>
-              !corrected && formulaId && Object.hasOwn(FORMULA_MAP, formulaId) ? [formulaId] : [],
-            ),
-          ),
-        )
-      : [];
+  const toReview = Array.from(
+    new Set(
+      missed.flatMap(({ corrected, formulaId }) =>
+        !corrected && formulaId && Object.hasOwn(FORMULA_MAP, formulaId) ? [formulaId] : [],
+      ),
+    ),
+  );
 
   return (
     <section className="ui-panel p-4 space-y-4">

@@ -10,9 +10,9 @@ from src.core import team as c
 from src.schemas.ratings import SettledBattle
 from src.schemas.team import (
     BattleView,
+    BlitzFeedbackView,
+    BlitzView,
     ChoiceView,
-    LootDropView,
-    LootWaveView,
     PracticeView,
     QueueView,
     ResultSeatView,
@@ -22,7 +22,6 @@ from src.schemas.team import (
     SeatAnswerView,
     SeatView,
     TeamView,
-    TreasureView,
 )
 from src.services.ratings.elo import effective_elo_multiplier
 from src.services.team.domain import Match, Round, Seat, Status, tier_for
@@ -51,16 +50,19 @@ def _round_view(current: Round, match: Match, now: int, viewer_id: str | None) -
             seat_answers.append(SeatAnswerView(seat_index=index, answered=False))
         elif current.revealed:
             seat_answers.append(
-                SeatAnswerView(seat_index=index, answered=True, correct=answer.correct, points=answer.points)
+                SeatAnswerView(
+                    seat_index=index,
+                    answered=True,
+                    correct=answer.correct,
+                    points=answer.points,
+                    elapsed_ms=answer.elapsed_ms,
+                )
             )
         else:
             seat_answers.append(SeatAnswerView(seat_index=index, answered=True))
     mine = current.answers.get(viewer_id) if viewer_id is not None else None
     deadline = current.deadline_ms
     total = len(match.questions)
-    if match.treasure and viewer_id is not None:
-        deadline = current.reveal_until_ms or deadline
-        total += current.index + 1 - match.treasure.players[viewer_id].next_fresh
     return RoundView(
         index=current.index,
         total=total,
@@ -76,8 +78,8 @@ def _round_view(current: Round, match: Match, now: int, viewer_id: str | None) -
     )
 
 
-def _private_play(match: Match, viewer_id: str | None, now: int) -> tuple[Round | None, TreasureView | None]:
-    game = match.treasure
+def _private_play(match: Match, viewer_id: str | None, now: int) -> tuple[Round | None, BlitzView | None]:
+    game = match.blitz
     if game is None:
         return match.round, None
     if viewer_id is None or viewer_id not in game.players:
@@ -85,35 +87,19 @@ def _private_play(match: Match, viewer_id: str | None, now: int) -> tuple[Round 
     player = game.players[viewer_id]
     remaining = max(0, game.deadline_ms - now) if match.status is Status.PLAYING else 0
     current = player.round if remaining else None
-    wave = None
-    if player.wave and remaining:
-        active = player.wave
-        elapsed = max(0, now - active.started_ms)
-        wave = LootWaveView(
-            id=active.id,
-            elapsed_ms=elapsed,
-            drops=[
-                LootDropView(
-                    id=item.id,
-                    kind=item.kind,
-                    start_ms=item.start_ms,
-                    duration_ms=item.duration_ms,
-                    lane=item.lane,
-                )
-                for item in active.drops
-            ],
-            taken=[item.id for item in active.drops if item.id in active.taken],
-            boost_left_ms=max(0, min(active.boost_until_ms - now, c.TREASURE_WAVE_MS - elapsed, remaining)),
+    last = None
+    if player.last is not None:
+        last = BlitzFeedbackView(
+            correct=player.last.correct,
+            given=player.last.given,
+            expected=player.last.expected,
+            age_ms=max(0, now - player.last.at_ms),
         )
-    return current, TreasureView(
+    return current, BlitzView(
         deadline_in_ms=remaining,
-        progress=player.progress,
-        correct=player.correct,
         answered=player.answered,
-        waves=player.waves,
-        retry=current is not None and player.retry,
-        done=player.done or not remaining,
-        wave=wave,
+        correct=player.correct,
+        last=last,
     )
 
 
@@ -131,11 +117,15 @@ def battle_view(match: Match, viewer_id: str | None, now: int) -> BattleView:
             is_host=seat.user_id == match.host_id,
             is_you=seat.user_id == viewer_id,
             score=seat.score,
+            streak=seat.streak,
+            answered=match.blitz.players[seat.user_id].answered
+            if match.blitz and seat.user_id in match.blitz.players
+            else 0,
         )
         for index, seat in enumerate(match.seats)
     ]
     seat_index = {seat.user_id: index for index, seat in enumerate(match.seats)}
-    current, treasure = _private_play(match, viewer_id, now)
+    current, blitz_view = _private_play(match, viewer_id, now)
     result = None
     if match.result is not None:
         result = ResultView(
@@ -173,7 +163,7 @@ def battle_view(match: Match, viewer_id: str | None, now: int) -> BattleView:
         seats=seats,
         teams=_team_views(match.seats, {team_id: match.team_score(team_id) for team_id in c.TEAM_IDS}),
         round=_round_view(current, match, now, viewer_id) if current is not None else None,
-        treasure=treasure,
+        blitz=blitz_view,
         result=result,
         reviews=[
             ReviewView(

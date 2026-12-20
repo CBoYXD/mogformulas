@@ -99,7 +99,7 @@ def test_queue_is_bounded(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(c, 'MAX_QUEUE_LENGTH', 0)
     store = Store()
     with pytest.raises(service.BattleError) as full:
-        service.queue_join(store, player(1), 'duel', NOW, mode='sapper')
+        service.queue_join(store, player(1), 'duel', NOW, mode='classic')
     assert full.value.code == 'queue_full'
     assert 'u1' not in store.presence
 
@@ -323,14 +323,14 @@ def test_answers_outside_a_running_match_are_rejected() -> None:
     assert nobody.value.code == 'not_in_room'
 
 
-def test_points_are_server_derived_from_the_clock() -> None:
+def test_classic_duel_awards_flat_points_for_correct_answers() -> None:
     store = Store()
     match = start_duel(store)
     round_ = match.round
     assert round_ is not None
-    service.answer(store, 'u1', round_.id, round_.correct_choice_id, NOW)  # full time left
+    service.answer(store, 'u1', round_.id, round_.correct_choice_id, NOW)
     service.answer(store, 'u2', round_.id, wrong_choice(match), NOW)
-    assert match.seat_of('u1').score == c.BASE_POINTS + c.SPEED_BONUS_MAX
+    assert match.seat_of('u1').score == c.BASE_POINTS
     assert match.seat_of('u2').score == 0
 
 
@@ -498,27 +498,24 @@ def test_matchmaking_queues_are_separated_by_mode_and_mode_reaches_battle_view()
     from src.services.team.views import battle_view, queue_view
 
     store = Store()
-    assert service.queue_join(store, player(1), 'duel', NOW, mode='terminal') is None
-    assert service.queue_join(store, player(2), 'duel', NOW, mode='treasure') is None
+    assert service.queue_join(store, player(1), 'duel', NOW, mode='classic') is None
+    assert service.queue_join(store, player(2), 'blitz', NOW, mode='classic') is None
 
-    match = service.queue_join(store, player(3), 'duel', NOW, mode='terminal')
+    match = service.queue_join(store, player(3), 'duel', NOW, mode='classic')
     assert match is not None
-    assert match.mode == 'terminal'
+    assert match.mode == 'classic'
     assert [seat.user_id for seat in match.seats] == ['u1', 'u3']
 
     view = battle_view(match, 'u1', NOW)
-    assert view.mode == 'terminal'
+    assert view.mode == 'classic'
     assert view.topic == 'all'
     assert view.difficulty == 'medium'
-    assert queue_view('duel', 'treasure', 'all', 'medium', NOW + 10_000, NOW).mode == 'treasure'
+    assert queue_view('blitz', 'classic', 'all', 'medium', NOW + 10_000, NOW).format == 'blitz'
 
-    with pytest.raises(service.BattleError) as removed_bureau:
-        service.queue_join(store, player(4), 'duel', NOW, mode='bureau')
-    assert removed_bureau.value.code == 'bad_mode'
-
-    with pytest.raises(service.BattleError) as removed_tower:
-        service.queue_join(store, player(4), 'duel', NOW, mode='tower')
-    assert removed_tower.value.code == 'bad_mode'
+    for removed in ('sapper', 'terminal', 'treasure', 'bureau', 'tower'):
+        with pytest.raises(service.BattleError) as err:
+            service.queue_join(store, player(4), 'duel', NOW, mode=removed)
+        assert err.value.code == 'bad_mode'
 
     with pytest.raises(service.BattleError) as removed_alch:
         service.create_room(store, player(4), 'duel', NOW, mode='alchemist')
@@ -630,35 +627,17 @@ def test_answer_and_retry_use_the_same_deadlines_as_the_phase_timer() -> None:
     assert match.status is Status.FAILED
 
 
-def test_private_hint_is_idempotent_and_deducts_one_point_at_reveal() -> None:
-    from src.services.team.views import battle_view
-
+def test_private_hint_is_rejected_in_classic_mode() -> None:
     store = Store()
     match = start_duel(store)
     current = match.round
     assert current is not None
-    service.use_hint(store, 'u1', current.id, NOW)
-    excluded = current.hints['u1']
-    assert excluded != current.correct_choice_id
-    service.use_hint(store, 'u1', current.id, NOW + 1)
-    assert current.hints == {'u1': excluded}
-    for viewer in ('u1', 'u2', None):
-        view = battle_view(match, viewer, NOW).round
-        assert view is not None and view.correct_choice_id is None
-        assert view.excluded_choice_id == (excluded if viewer == 'u1' else None)
-    service.answer(store, 'u1', current.id, current.correct_choice_id, NOW + 2)
-    with pytest.raises(service.BattleError) as answered:
-        service.use_hint(store, 'u1', current.id, NOW + 3)
-    assert answered.value.code == 'already_answered'
-    service.answer(store, 'u2', current.id, current.correct_choice_id, NOW + 2)
-    assert current.answers['u1'].points + 1 == current.answers['u2'].points
-    assert match.seats[0].score + 1 == match.seats[1].score
-    assert current.reveal_until_ms is not None
-    service.on_phase_timer(store, match.room_code, match.phase_seq, current.reveal_until_ms)
-    assert match.round and not match.round.hints
+    with pytest.raises(service.BattleError) as err:
+        service.use_hint(store, 'u1', current.id, NOW)
+    assert err.value.code == 'hint_unavailable'
 
 
-def test_hint_rejects_stale_and_expired_rounds_and_cannot_make_score_negative() -> None:
+def test_hint_is_rejected_for_stale_and_expired_rounds() -> None:
     store = Store()
     match = start_duel(store)
     current = match.round
@@ -667,9 +646,6 @@ def test_hint_rejects_stale_and_expired_rounds_and_cannot_make_score_negative() 
         with pytest.raises(service.BattleError):
             service.use_hint(store, 'u1', identity, instant)
     assert not current.hints
-    service.use_hint(store, 'u1', current.id, NOW)
-    service.answer(store, 'u1', current.id, wrong_choice(match), NOW)
-    assert current.answers['u1'].points == 0
 
 
 def test_an_expired_entry_cannot_win_a_race_against_its_queue_timer() -> None:

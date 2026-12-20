@@ -6,7 +6,7 @@ export interface RatingTier {
   name: string;
 }
 
-// Mirrors RATING_TIERS in api/src/core/team.py. Used only to label a player's own rating before a battle.
+// Mirrors RATING_TIERS in api/src/core/team.py.
 const RATING_TIERS: Array<{ minPoints: number; key: string; name: string }> = [
   { minPoints: 1250, key: 'master', name: 'Майстер' },
   { minPoints: 1100, key: 'expert', name: 'Експерт' },
@@ -20,38 +20,41 @@ export function ratingTier(points: number): RatingTier {
 }
 
 export const FORMAT_LABELS: Record<BattleFormat, string> = {
-  duel: '1 на 1',
-  race: 'Гонка',
+  blitz: 'Бліц',
+  duel: 'Стандарт',
   battle: 'Битва',
-  sudden: 'До помилки',
+};
+
+export const FORMAT_TAGLINES: Record<BattleFormat, string> = {
+  blitz: '60 с · на час',
+  duel: '8 запитань · 15 с',
+  battle: '5 життів · серія ×2',
 };
 
 export const FORMAT_RULES: Record<BattleFormat, string> = {
-  duel: '8 запитань. Перемагає той, хто набере більше балів за точність і швидкість.',
-  race: 'Перемагає перший із 15 правильними відповідями. Після 25 запитань порівнюємо рахунок.',
+  blitz:
+    '60 секунд на спільну серію запитань. Кожен відповідає у своєму темпі: +1 за правильну, 0 за помилку.',
+  duel: '8 синхронних запитань. За кожну правильну відповідь — 100 балів. За однакового рахунку — нічия.',
   battle:
-    'У кожного 5 життів. Влучання забирає одне, кожна третя правильна відповідь поспіль — два. До 12 запитань. Перемагає той, хто завдав більше шкоди.',
-  sudden:
-    'Перша правильна відповідь за помилки суперника вирішує матч. Якщо після 8 запитань рахунок рівний, оголошуємо нічию.',
+    'У кожного 5 життів. Влучання забирає 1 HP, кожна третя правильна відповідь поспіль — 2 HP. До 12 запитань.',
 };
 
-export function formatRules(format: BattleFormat, mode?: string) {
-  if (format === 'duel' && mode === 'treasure')
-    return 'Грайте у своєму темпі. Кожні 3 правильні відповіді відкривають 10 секунд збору. За 2 хвилини перемагає той, хто збере більше балів.';
-  if (format === 'duel' && mode === 'classic')
-    return '8 запитань. За кожну правильну відповідь — 100 балів незалежно від швидкості. За однакового рахунку — нічия.';
+export function formatRules(format: BattleFormat) {
   return FORMAT_RULES[format];
 }
 
 export const PRACTICE_LABELS: Record<MatchSettings['kind'], string> = {
   custom: 'Власна кімната',
   weakness: 'Слабкі місця',
-  ghost: 'Привид',
+  bot: 'Бот',
 };
 
-export function matchRules(battle: Pick<BattleView, 'format' | 'mode' | 'settings'>) {
+export function matchRules(battle: Pick<BattleView, 'format' | 'settings'>) {
   const rules = battle.settings;
-  if (!rules) return formatRules(battle.format ?? 'duel', battle.mode ?? 'classic');
+  if (!rules) return formatRules(battle.format ?? 'duel');
+  if (rules.kind === 'bot') {
+    return `${FORMAT_RULES[battle.format ?? 'duel']} Без впливу на рейтинг.`;
+  }
   return (
     'Раундів · ' +
     rules.rounds +

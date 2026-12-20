@@ -139,7 +139,7 @@ async def _load_settled(session: AsyncSession, room_code: str, seed: int) -> Set
         format=match.format,
         winner_team_id=winner,
         seats=seats,
-        mode='treasure' if match.format == 'duel' and match.world == 'treasure' else None,
+        mode=None,
     )
 
 

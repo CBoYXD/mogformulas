@@ -3,7 +3,6 @@ import test from 'node:test';
 import {
   createBombHardware,
   createInitialTower,
-  createTreasureWave,
   evaluateReactorStabilize,
   evaluateSapperSwitches,
   evaluateSapperWireCut,
@@ -13,7 +12,6 @@ import {
   generateBureauBoardChallenge,
   generateSapperChallenge,
   generateTerminalPuzzle,
-  scoreTreasureCatch,
   type WireColor,
   resolveCorrectWireIndex,
 } from '../../../engine/modeActions';
@@ -64,12 +62,6 @@ test('the old tutorial uses inclusive reactor and tower boundaries, and its own 
     [73, 0],
   ])
     assert.equal(evaluateReactorStabilize(pressure, reactor).bonusPoints, expected);
-  const [coin] = createTreasureWave(7, 3, 2);
-  assert.equal(coin.kind, 'coin');
-  assert.deepEqual(
-    [0, 1, 2, 3, 4, 5].map((n) => scoreTreasureCatch(coin, n).deltaPoints),
-    [40, 40, 50, 50, 60, 60],
-  );
 });
 
 test('the virtual wire panel applies its displayed priority when several clue colours coincide', () => {

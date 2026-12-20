@@ -73,17 +73,17 @@ def release(store: Store, match: Match) -> Room | None:
     return room
 
 
-def finish_replay(match: Match) -> None:
-    """A solo replay has no second signed-in participant, no match row and no rating effect."""
-    seats = [SeatResult(s.user_id, s.team_id, s.score, 0, s.rating_points) for s in match.seats]
-    mark_settled(match, seats, winner_of(match))
-
-
 def _metadata(match: Match) -> DuelMetadata:
     practice = match.practice
     prompts: tuple[RecordedPrompt, ...] = ()
-    if not practice and match.format == c.FORMAT_DUEL and match.mode == 'classic':
-        # The two seats saw the same prompts. Persist the deck once, never the opponent's picks.
+    if match.mode == 'classic':
+        # Persist the played prompts once so both seats can review mistakes and compare picks later.
+        # In blitz, players advance independently through the same order, so take the longest played list.
+        source = max(
+            (match.reviews.get(seat.user_id, []) for seat in match.seats),
+            key=len,
+            default=[],
+        )
         prompts = tuple(
             RecordedPrompt(
                 stem=row.stem,
@@ -92,12 +92,12 @@ def _metadata(match: Match) -> DuelMetadata:
                 topic=row.topic,
                 formula_id=row.formula_id,
             )
-            for row in match.reviews.get(match.seats[0].user_id, [])
+            for row in source
         )
     return DuelMetadata(
         mode=match.mode,
         topic=match.topic,
-        seconds=(c.TREASURE_MS if match.treasure else round_ms(match)) // 1000,
+        seconds=(c.BLITZ_MS if match.blitz else round_ms(match)) // 1000,
         practice=practice.kind if practice else None,
         formula_ids=practice.formula_ids if practice else (),
         prompts=prompts,
@@ -128,7 +128,7 @@ def ranked_battle(match: Match) -> RankedBattle:
         ),
         topic=match.topic,
         difficulty=match.difficulty,
-        mode='treasure' if match.treasure is not None else None,
+        mode=None,
     )
 
 

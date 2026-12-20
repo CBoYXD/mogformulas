@@ -10,8 +10,9 @@ interface Props {
   setDifficulty: (value: ModeDifficulty) => void;
   searching: boolean;
   eloPct: number;
-  vault: boolean;
+  isBlitz?: boolean;
 }
+
 export function RankedOptions({
   topic,
   setTopic,
@@ -19,11 +20,10 @@ export function RankedOptions({
   setDifficulty,
   searching,
   eloPct,
-  vault,
+  isBlitz = false,
 }: Props) {
   return (
     <>
-      {' '}
       <fieldset>
         <legend className="ui-heading mb-2.5 flex items-center gap-2 text-base">
           <BookOpen className="h-4 w-4 text-ink-2" aria-hidden="true" />
@@ -54,7 +54,7 @@ export function RankedOptions({
       <fieldset>
         <legend className="ui-heading mb-2.5 flex items-center gap-2 text-base">
           <Gauge className="h-4 w-4 text-ink-2" aria-hidden="true" />
-          {vault ? 'Складність завдань' : 'Складність раунду'}
+          {isBlitz ? 'Складність завдань' : 'Складність раунду'}
         </legend>
         <div className="ui-segment-track grid @min-[15rem]:grid-cols-3">
           {MODE_DIFFICULTIES.map((diff) => {
@@ -71,7 +71,7 @@ export function RankedOptions({
               >
                 <span>{meta.label}</span>
                 <span className="ui-choice-detail">
-                  {!vault && meta.roundSec + ' с · '}
+                  {!isBlitz && meta.roundSec + ' с · '}
                   {Math.round(meta.weight * 100)}%
                 </span>
               </button>

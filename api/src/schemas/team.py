@@ -30,6 +30,8 @@ class SeatView(WireModel):
     is_host: bool
     is_you: bool
     score: int
+    streak: int = 0
+    answered: int = 0
 
 
 class ChoiceView(WireModel):
@@ -43,6 +45,7 @@ class SeatAnswerView(WireModel):
     # Revealed only after the round closes.
     correct: bool | None = None
     points: int | None = None
+    elapsed_ms: int | None = None
 
 
 class RoundView(WireModel):
@@ -57,6 +60,20 @@ class RoundView(WireModel):
     my_choice_id: str | None
     excluded_choice_id: str | None = None
     seat_answers: list[SeatAnswerView] = Field(default_factory=list)
+
+
+class BlitzFeedbackView(WireModel):
+    correct: bool
+    given: str
+    expected: str
+    age_ms: int
+
+
+class BlitzView(WireModel):
+    deadline_in_ms: int
+    answered: int
+    correct: int
+    last: BlitzFeedbackView | None = None
 
 
 class ResultSeatView(WireModel):
@@ -78,33 +95,6 @@ class ReviewView(WireModel):
     expected: str
     formula_id: str | None
     elapsed_ms: int
-
-
-class LootDropView(WireModel):
-    id: str
-    kind: c.LootKind
-    start_ms: int
-    duration_ms: int
-    lane: int
-
-
-class LootWaveView(WireModel):
-    id: str
-    elapsed_ms: int
-    drops: list[LootDropView]
-    taken: list[str]
-    boost_left_ms: int
-
-
-class TreasureView(WireModel):
-    deadline_in_ms: int
-    progress: int
-    correct: int
-    answered: int
-    waves: int
-    retry: bool
-    done: bool
-    wave: LootWaveView | None
 
 
 class PracticeRequest(WireModel):
@@ -150,10 +140,9 @@ class BattleView(WireModel):
     seats: list[SeatView] = Field(default_factory=list)
     teams: list[TeamView] = Field(default_factory=list)
     round: RoundView | None = None
-    treasure: TreasureView | None = None
+    blitz: BlitzView | None = None
     result: ResultView | None = None
     reviews: list[ReviewView] = Field(default_factory=list)
-    # Remaining time of the waiting room or of the failed-settlement window.
     deadline_in_ms: int | None = None
     settle_retryable: bool = False
     you_seat_index: int | None = None

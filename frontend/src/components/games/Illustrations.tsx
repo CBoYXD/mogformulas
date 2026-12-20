@@ -1,6 +1,5 @@
 import { memo, useId } from 'react';
 import type { GameMode } from '../../engine/games/engine';
-import { BADGES, CHESTS, type Skin, type Badge } from '../../engine/games/rewards';
 
 type Motif = Exclude<GameMode, 'daily'>;
 
@@ -10,7 +9,6 @@ const lights: Record<Motif, string> = {
   survival: '#ff647f',
   lab: '#ac8bff',
   reactor: '#3aded5',
-  treasure: '#5e91fc',
 };
 
 function Gradient({
@@ -342,168 +340,13 @@ function Core({ id, heat }: { id: string; heat: number }) {
   );
 }
 
-function Chest({
-  id,
-  skin,
-  fullness,
-  badge,
-}: {
-  id: string;
-  skin: Skin;
-  fullness: number;
-  badge?: Badge;
-}) {
-  const theme = CHESTS[skin];
-  const gold = 'url(#' + id + 'gold)';
-  const band = 'url(#' + id + 'band)';
-  const box = 'url(#' + id + 'chest)';
-  return (
-    <g transform="translate(200 96)">
-      <defs>
-        <Gradient id={id + 'chest'} colors={[theme.highlight, theme.body, theme.body, '#101427']} />
-        <radialGradient id={id + 'shine'}>
-          <stop stopColor="#fff4b6" />
-          <stop offset=".45" stopColor="#ffe07b" stopOpacity=".5" />
-          <stop offset="1" stopColor="#feb44d" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <g>
-        <path
-          d="M-80 -8V-50Q-80 -77 -55 -77H55Q80 -77 80 -50V-8Z"
-          fill={box}
-          stroke={gold}
-          strokeWidth="5"
-        />
-        <path
-          d="M-70 -15V-49Q-70 -65 -50 -65H50Q70 -65 70 -49V-15Z"
-          fill="#0e1734"
-          stroke={band}
-          strokeWidth="2"
-        />
-        {[-55, 55].map((x) => (
-          <path key={x} d={'M' + x + ' -66v51'} stroke={gold} strokeWidth="5" />
-        ))}
-        <ellipse opacity={fullness} cy="-14" rx="109" ry="59" fill={'url(#' + id + 'shine)'} />
-        <path
-          d="M-50 -2L-75 -65L-29 -24L-20 -78L11 -26L56 -71L37 -11Z"
-          fill="#fff2a1"
-          opacity={0.2 * fullness}
-        />
-      </g>
-      <g className="mg-coins" opacity={fullness}>
-        {[-96, 15, 93].map((x, i) => (
-          <g
-            key={x}
-            transform={
-              'translate(' + x + ' ' + (i === 1 ? -56 : -35) + ') rotate(' + (i - 1) * 31 + ')'
-            }
-          >
-            <ellipse rx="9" ry="12" fill="#7e441e" stroke="#f9c767" strokeWidth="2" />
-            <ellipse cx="-2" rx="8" ry="12" fill={gold} stroke="#fff6ae" />
-            <ellipse cx="-2" rx="5" ry="8" fill="none" stroke="#a46219" strokeWidth="1.4" />
-          </g>
-        ))}
-      </g>
-      <path d="M-85 0L-75 -20H75L85 0Z" fill="#703300" stroke="#fcb644" strokeWidth="4" />
-      {Array.from({ length: Math.ceil(26 * fullness) }, (_, j) => {
-        const i = 25 - j;
-        const x = ((i * 37) % 139) - 69;
-        const y = -2 - (1 - Math.abs(x) / 90) * 34 * (1 - i / 27);
-        return (
-          <ellipse
-            key={i}
-            rx="12"
-            ry="5.8"
-            transform={'translate(' + x + ' ' + y + ') rotate(' + (((i * 17) % 60) - 30) + ')'}
-            fill={gold}
-            stroke="#a75a20"
-          />
-        );
-      })}
-      <rect x="-84" y="1" width="168" height="56" rx="7" fill={box} stroke={gold} strokeWidth="5" />
-      {[-65, 65].map((x) => (
-        <g key={x} transform={'translate(' + x + ' 0)'}>
-          <rect x="-8" y="0" width="16" height="57" fill={band} />
-          {[12, 43].map((y) => (
-            <circle key={y} cy={y} r="3.5" fill={gold} stroke="#855014" />
-          ))}
-        </g>
-      ))}
-      <rect x="-88" y="-5" width="176" height="10" fill={gold} rx="3" />
-      <path d="M0 0L22 21L0 43L-22 21Z" fill="#392515" stroke={gold} strokeWidth="5" />
-      <path d="M0 8L13 21L0 34L-13 21Z" fill={theme.jewel} />
-      <path d="M0 8L13 21H-13Z" fill="white" opacity=".6" />
-      <path d="M0 34L13 21H0Z" fill="#2d1a54" opacity=".4" />
-      {badge && (
-        <g>
-          <circle cy="21" r="17" fill="#0d1929" stroke={gold} strokeWidth="3" />
-          <text
-            x="0"
-            y="29"
-            fontFamily="Georgia, serif"
-            fontSize="27"
-            textAnchor="middle"
-            fill="#ffe392"
-          >
-            {BADGES[badge].mark}
-          </text>
-        </g>
-      )}
-      {[-104, 104].map((x) => (
-        <g key={x} transform={'translate(' + x + ' 56)'}>
-          {[0, 1, 2, 3].slice(0, Math.ceil(fullness * 4)).map((i) => (
-            <ellipse
-              key={i}
-              cx={i % 2 ? -3 : 1}
-              cy={-i * 4}
-              rx="16"
-              ry="5"
-              fill={gold}
-              stroke="#9e5d13"
-            />
-          ))}
-        </g>
-      ))}
-      <g className="mf-laurel" fill={gold} stroke={band}>
-        {[-1, 1].map((side) => (
-          <g transform={'scale(' + side + ' 1)'} key={side}>
-            <path d="M65 68Q133 67 135 -34" strokeWidth="2" fill="none" />
-            {[0, 1, 2, 3, 4, 5].map((leaf) => (
-              <g
-                key={leaf}
-                transform={
-                  'translate(' +
-                  (132 - leaf ** 2 * 1.65) +
-                  ' ' +
-                  (leaf * 15 - 26) +
-                  ') rotate(' +
-                  leaf * 10 +
-                  ')'
-                }
-              >
-                <path d="M0 7Q-16 0 -11 -11Q-3 -8 0 7M1 6Q3 -8 15 -11Q17 2 1 6" />
-              </g>
-            ))}
-          </g>
-        ))}
-      </g>
-    </g>
-  );
-}
-
 /** The same accessible button label and illustration work with or without motion/WebGL. */
 export const Illustration = memo(function Illustration({
   mode,
-  skin = 'midnight',
   heat = 0,
-  fullness = 1,
-  badge,
 }: {
   mode: Motif;
-  skin?: Skin;
   heat?: number;
-  fullness?: number;
-  badge?: Badge;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '') + '-mg';
   return (
@@ -556,7 +399,6 @@ export const Illustration = memo(function Illustration({
       {mode === 'survival' && <Hearts />}
       {mode === 'lab' && <Prism id={id} />}
       {mode === 'reactor' && <Core id={id} heat={heat} />}
-      {mode === 'treasure' && <Chest id={id} skin={skin} fullness={fullness} badge={badge} />}
     </svg>
   );
 });

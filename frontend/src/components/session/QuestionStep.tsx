@@ -1,5 +1,5 @@
 import React, { type FormEvent, type RefObject } from 'react';
-import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { GameTask, WorldMode } from '../../types/curriculum';
 import { FitFormula } from '../FitFormula';
 import { MathConditions, MathFormula } from '../MathFormula';
@@ -91,9 +91,8 @@ export const QuestionStep: React.FC<QuestionStepProps> = ({
           <div className="text-xl sm:text-2xl">
             <MathFormula latex={task.formulaLatex} displayMode />
           </div>
-          <div className="ui-mark mt-3 inline-flex items-center gap-2 py-1 text-[13px] font-bold">
-            <Sparkles className="h-3.5 w-3.5" />
-            Вентиль: {task.valveChange}
+          <div className="ui-mark mt-3 inline-flex items-center gap-2 py-1 text-xs font-semibold">
+            Зміна: {task.valveChange}
           </div>
         </div>
       )}

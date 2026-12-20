@@ -13,7 +13,7 @@
     },
     "values": {
       "format": "duel",
-      "mode": "sapper",
+      "mode": "classic",
       "topic": "all",
       "difficulty": "medium"
     },
@@ -29,11 +29,11 @@
   {
     "wire": {
       "type": "create_room",
-      "format": "race"
+      "format": "blitz"
     },
     "values": {
-      "format": "race",
-      "mode": "sapper",
+      "format": "blitz",
+      "mode": "classic",
       "topic": "all",
       "difficulty": "medium"
     },
@@ -97,18 +97,6 @@
       "choice_id": "3"
     },
     "action": "SubmitAnswer"
-  },
-  {
-    "wire": {
-      "type": "collect_loot",
-      "waveId": "4",
-      "dropId": "5"
-    },
-    "values": {
-      "wave_id": "4",
-      "drop_id": "5"
-    },
-    "action": "CollectLoot"
   },
   {
     "wire": {

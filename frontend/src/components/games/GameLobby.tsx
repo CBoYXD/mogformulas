@@ -1,14 +1,10 @@
-import { CalendarDays, Coins, Play, Swords, Trophy } from 'lucide-react';
+import { CalendarDays, Play, Trophy } from 'lucide-react';
 import { scoreLabel, LEVELS, type GameMode } from '../../engine/games/engine';
 import { useKyivDay } from '../../hooks/useKyivDay';
-import { DAILY_LENGTH, POINTS_PER_COIN } from '../../engine/games/rewards';
-import { treasureDeckSize } from '../../engine/games/treasure';
+import { DAILY_LENGTH } from '../../engine/games/records';
 import { LABS } from '../../engine/games/experiments';
 import { Illustration } from './Illustrations';
-import { LootLegend } from './Catch';
 import { Laboratory } from './Laboratory';
-import { TreasureGame } from './TreasureGame';
-import { TreasureShop } from './TreasureShop';
 import { PlayFrame } from './PlayFrame';
 import { Quiz, ShareResult } from './Quiz';
 import { Reactor } from './Reactor';
@@ -38,10 +34,6 @@ const details: Record<GameMode, [string, string]> = {
     'Розрахуйте параметри електричного кола.',
     'Стабілізуйте 6 модулів. Правильний розрахунок охолоджує реактор, помилка нагріває. За температури 100 °C спрацює аварійне вимкнення.',
   ],
-  treasure: [
-    'За три правильні відповіді відкрийте збір скарбів.',
-    'За 2 хвилини зберіть якомога більше балів. Кожні 3 правильні відповіді відкривають збір на 10 секунд. Помилки не забирають кристалів.',
-  ],
   daily: [
     'Десять завдань для всіх.',
     'П’ять запитань із математики й п’ять із фізики. Можете грати повторно, зберігається лише перший завершений результат. Новий набір щодня опівночі за Києвом.',
@@ -57,7 +49,7 @@ interface Props {
 }
 
 export function GameLobby({ mode, setup, wallet, actions, onExit }: Props) {
-  const { onReview, onCourse, onAsk, onRecord, onRanked, onTreasureDuel } = actions;
+  const { onRecord, onRanked } = actions;
   const { progress, grant } = wallet;
   const { run, runId, start, cards } = useArcadeRun(mode, setup, wallet, actions);
   const day = useKyivDay();
@@ -65,25 +57,12 @@ export function GameLobby({ mode, setup, wallet, actions, onExit }: Props) {
   if (run && mode !== 'classic') {
     if (mode === 'lab') return <Laboratory key={runId} {...run} {...runProps} />;
     if (mode === 'reactor') return <Reactor key={runId} {...run} {...runProps} />;
-    if (mode === 'treasure')
-      return (
-        <TreasureGame
-          key={runId}
-          {...run}
-          {...runProps}
-          onReplay={start}
-          onReview={onReview}
-          onCourse={onCourse}
-          onAsk={onAsk}
-        />
-      );
     return <Quiz key={runId} mode={mode} {...run} {...runProps} />;
   }
   const { level, setLevel, library, setLibrary, topic, setTopic, topics, libraries } = setup;
-  const size = mode === 'treasure' ? treasureDeckSize(cards) : cards.length;
+  const size = cards.length;
   const daily = progress.daily?.date === day ? progress.daily : null;
-  const usesTopics =
-    mode === 'blitz' || mode === 'survival' || mode === 'treasure' || mode === 'classic';
+  const usesTopics = mode === 'blitz' || mode === 'survival' || mode === 'classic';
   return (
     <PlayFrame mode={mode} onExit={onExit}>
       <div className="mg-setup ui-panel">
@@ -92,12 +71,11 @@ export function GameLobby({ mode, setup, wallet, actions, onExit }: Props) {
             {mode === 'daily' ? (
               <CalendarDays size={90} strokeWidth={1.2} />
             ) : (
-              <Illustration mode={mode} skin={progress.skin} badge={progress.badge} />
+              <Illustration mode={mode} />
             )}
           </div>
-          <h2 className="ui-title">{mode === 'treasure' ? 'Ловіть скарби' : details[mode][0]}</h2>
+          <h2 className="ui-title">{details[mode][0]}</h2>
           <p>{details[mode][1]}</p>
-          {mode === 'treasure' && <LootLegend />}
         </div>
         <div className="mg-settings">
           {usesTopics && (
@@ -155,12 +133,6 @@ export function GameLobby({ mode, setup, wallet, actions, onExit }: Props) {
             </fieldset>
           )}
           {usesTopics && <p className="ui-label">Формул у наборі — {size}</p>}
-          {mode === 'treasure' && (
-            <p className="vault-rules">
-              Повторюються лише помилки — один раз, щонайменше через 3 інші завдання.
-              {size < 12 && ' Коли завдання закінчаться, гра завершиться раніше.'}
-            </p>
-          )}
           {mode === 'lab' && <p>{Object.values(LABS).join(' · ')}</p>}
           {mode === 'daily' && (
             <p className="mg-inline text-mark">
@@ -200,23 +172,8 @@ export function GameLobby({ mode, setup, wallet, actions, onExit }: Props) {
               Рейтингова хвилина
             </button>
           )}
-          {mode === 'treasure' && onTreasureDuel && (
-            <button className="ui-btn ui-btn-secondary" type="button" onClick={onTreasureDuel}>
-              <Swords size={17} />
-              Зіграти вдвох
-            </button>
-          )}
         </div>
       </div>
-      {mode === 'treasure' && (
-        <>
-          <p className="vault-exchange">
-            <Coins size={17} /> За кожні {POINTS_PER_COIN} балів наприкінці гри ви отримуєте монету
-            для покупки скринь і медальйонів.
-          </p>
-          <TreasureShop progress={progress} grant={grant} />
-        </>
-      )}
     </PlayFrame>
   );
 }

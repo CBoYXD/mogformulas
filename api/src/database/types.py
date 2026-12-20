@@ -1,5 +1,4 @@
 """Stored enums kept as plain text with CHECK constraints."""
 
-# Game worlds a player can prefer; mirrors the frontend's world modes.
-WORLDS = ('classic', 'sapper', 'terminal', 'treasure', 'tower', 'bureau', 'alchemist')
-DEFAULT_WORLD = 'sapper'
+WORLDS = ('classic',)
+DEFAULT_WORLD = 'classic'

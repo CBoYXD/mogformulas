@@ -13,7 +13,7 @@ async def test_update_profile(client: AsyncClient) -> None:
         '/api/users/me',
         json={
             'callsign': '  Новий   позивний ',
-            'preferredWorld': 'tower',
+            'preferredWorld': 'classic',
             'studiedCount': 12,
             'masteredCount': 5,
         },
@@ -21,7 +21,7 @@ async def test_update_profile(client: AsyncClient) -> None:
     assert response.status_code == 200
     body = response.json()
     assert body['callsign'] == 'Новий позивний'
-    assert body['preferredWorld'] == 'tower'
+    assert body['preferredWorld'] == 'classic'
     assert body['studiedCount'] == 12
     assert body['masteredCount'] == 5
     assert body['offline']['totalScore'] == 10
@@ -34,9 +34,10 @@ async def test_update_profile(client: AsyncClient) -> None:
 
 async def test_partial_update_keeps_other_fields(client: AsyncClient) -> None:
     await register(client, 'player', 'Позивний')
-    await client.put('/api/users/me', json={'preferredWorld': 'alchemist'})
+    await client.put('/api/users/me', json={'preferredWorld': 'classic', 'masteredCount': 2})
     response = await client.put('/api/users/me', json={'studiedCount': 3})
-    assert response.json()['preferredWorld'] == 'alchemist'
+    assert response.json()['preferredWorld'] == 'classic'
+    assert response.json()['masteredCount'] == 2
     assert response.json()['callsign'] == 'Позивний'
 
 

@@ -15,12 +15,13 @@ from src.core import team as c
 from src.core.ratings import START_RATING
 from src.crud.auth import get_battle_account
 from src.schemas.team_commands import (
-    CollectLoot,
+    Command as CommandType,
+)
+from src.schemas.team_commands import (
     CreateRoom,
     Hello,
     JoinRoom,
     LeaveRoom,
-    PlayGhost,
     QueueJoin,
     QueueLeave,
     Resume,
@@ -30,11 +31,7 @@ from src.schemas.team_commands import (
     SwitchTeam,
     UseHint,
 )
-from src.schemas.team_commands import (
-    Command as CommandType,
-)
 from src.services.auth.service import hash_token
-from src.services.competition import recordings
 from src.services.competition import rooms as practice_rooms
 from src.services.ratings.service import load_settled_battle, record_ranked_match
 from src.services.team import service, settlement, timers
@@ -198,7 +195,7 @@ class Hub:
                 )
                 self.timers.arm(self._room(match))
                 await self.send.broadcast(match)
-            case CreateRoom() | PlayGhost():
+            case CreateRoom():
                 await self._practice(conn, account, command)
             case JoinRoom(code=code):
                 room = self.store.rooms.get(code)
@@ -234,12 +231,6 @@ class Hub:
                 match = self.store.match_for(user_id)
                 service.answer(self.store, user_id, round_id, choice_id, now)
                 self.timers.arm(self._room(match))
-                if match.treasure:
-                    await self.send.personal(conn, match, user_id)
-                else:
-                    await self.send.broadcast(match)
-            case CollectLoot(wave_id=wave_id, drop_id=drop_id):
-                match = service.collect_loot(self.store, user_id, wave_id, drop_id, now)
                 await self.send.broadcast(match)
             case Resume(room_code=room_code, seed=seed):
                 await self._resume(conn, user_id, room_code, seed)
@@ -257,15 +248,12 @@ class Hub:
         if room is None or room.match is not match or self.connections.get(uid) is not conn:
             raise service.BattleError('expired', 'Час очікування в кімнаті минув.')
 
-    async def _practice(self, conn: Connection, account: Profile, command: CreateRoom | PlayGhost) -> None:
+    async def _practice(self, conn: Connection, account: Profile, command: CreateRoom) -> None:
         self.store.ensure_free(account.user_id)
         uid = UUID(account.user_id)
+        assert command.settings is not None
         async with self.sessionmaker() as session:
-            if isinstance(command, PlayGhost):
-                plan = await recordings.playback(session, uid, command.recording_id)
-            else:
-                assert command.settings is not None
-                plan = await practice_rooms.prepare(session, uid, command.settings)
+            plan = await practice_rooms.prepare(session, uid, command.settings)
         if self.connections.get(account.user_id) is not conn:
             return
         match = service.create_room(
@@ -321,10 +309,6 @@ class Hub:
     async def _settle(self, room: Room, match: Match) -> None:
         """One database write per finished match. A failure leaves the room failed and retryable, unrated."""
         await self.send.broadcast(match)
-        if match.practice and match.practice.replay:
-            settlement.finish_replay(match)
-            await self._finish(room, match)
-            return
         try:
             settled = await asyncio.wait_for(
                 record_ranked_match(self.sessionmaker, settlement.ranked_battle(match)),

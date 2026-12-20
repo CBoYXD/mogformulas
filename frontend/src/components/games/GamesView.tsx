@@ -3,7 +3,6 @@ import type { SrsMap } from '../../types/curriculum';
 import type { GameMode, RecordAttempt } from '../../engine/games/engine';
 import { isPracticeMode, type PracticeMode } from '../../features/practice/types';
 import { PracticeView } from '../../features/practice/PracticeView';
-import type { TreasureLinks } from '../../features/treasure/types';
 import { GameLobby } from './GameLobby';
 import { useGameSetup } from './useGameSetup';
 import { useWallet } from './useWallet';
@@ -11,9 +10,9 @@ import { TrainingHub, categoryOf } from './TrainingHub';
 import './games.css';
 
 export type TrainingMode = GameMode | PracticeMode;
-export type ExplorePage = 'memory' | 'collection' | 'friends' | 'season' | 'ghost' | 'room';
+export type ExplorePage = 'memory' | 'collection' | 'friends' | 'friend';
 
-export interface GamesViewProps extends TreasureLinks {
+export interface GamesViewProps {
   topicIds: string[];
   initialMode?: Exclude<TrainingMode, 'classic'>;
   initialTopicId?: string;
@@ -24,9 +23,11 @@ export interface GamesViewProps extends TreasureLinks {
   playerId?: string;
   onClassic: (topicIds?: string[]) => void;
   onDuels: () => void;
-  onTreasureDuel?: () => void;
   onRecord: RecordAttempt;
   onRanked?: () => void;
+  onReview?: (ids: string[]) => void;
+  onCourse?: (topic: string, id: string) => void;
+  onAsk?: (prompt: string) => void;
 }
 
 export function GamesView(props: GamesViewProps) {
@@ -50,7 +51,7 @@ function Games(props: GamesViewProps) {
     <main className="ui-sheet mg-games">
       {wallet.volatile && (
         <p role="alert" className="ui-alert px-4 py-3 mb-4">
-          Сховище браузера недоступне. Монети й рекорди збережуться лише до виходу з розділу.
+          Сховище браузера недоступне. Прогрес і рекорди збережуться лише до виходу з розділу.
         </p>
       )}
       {!mode ? (
@@ -59,7 +60,7 @@ function Games(props: GamesViewProps) {
           onCategory={setCategory}
           progress={wallet.progress}
           onChoose={open}
-          actions={props}
+          onPuzzle={props.onReview ? (id) => props.onReview?.([id]) : undefined}
         />
       ) : isPracticeMode(mode) ? (
         <PracticeView

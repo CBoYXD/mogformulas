@@ -1,7 +1,6 @@
 """Typed intents consumed by the battle hub. No transport or persistence dependency."""
 
 from dataclasses import dataclass
-from uuid import UUID
 
 from src.core import team as c
 from src.schemas.team import RoomSettings
@@ -9,7 +8,6 @@ from src.schemas.team import RoomSettings
 
 @dataclass(frozen=True)
 class Hello:
-    # Never an identity source. A new tab can reject a handshake if its shared cookie changed.
     expected_uid: str | None = None
 
 
@@ -33,11 +31,6 @@ class CreateRoom:
     topic: str = c.DEFAULT_TOPIC
     difficulty: str = c.DEFAULT_DIFFICULTY
     settings: RoomSettings | None = None
-
-
-@dataclass(frozen=True)
-class PlayGhost:
-    recording_id: UUID
 
 
 @dataclass(frozen=True)
@@ -72,12 +65,6 @@ class SubmitAnswer:
 
 
 @dataclass(frozen=True)
-class CollectLoot:
-    wave_id: str
-    drop_id: str
-
-
-@dataclass(frozen=True)
 class Resume:
     room_code: str
     seed: int
@@ -93,14 +80,12 @@ type Command = (
     | QueueJoin
     | QueueLeave
     | CreateRoom
-    | PlayGhost
     | JoinRoom
     | SwitchTeam
     | SetReady
     | LeaveRoom
     | UseHint
     | SubmitAnswer
-    | CollectLoot
     | Resume
     | RetrySettlement
 )

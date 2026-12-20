@@ -37,9 +37,15 @@ test('the atlas, collection, profile and multiplayer subpages have independent d
     });
     assert.deepEqual(parseRoute('#progress/' + topicId + '/..'), route);
   }
-  for (const duelPage of ['friends', 'season', 'ghost', 'room']) {
+  for (const duelPage of ['online', 'unranked', 'history', 'friend']) {
     assert.deepEqual(parseRoute('#duels/' + duelPage), { tab: 'duels', duelPage });
   }
+  assert.deepEqual(parseRoute('#play'), { tab: 'duels' });
+  assert.deepEqual(parseRoute('#duels/bots'), { tab: 'duels', duelPage: 'unranked' });
+  assert.deepEqual(parseRoute('#duels/room'), { tab: 'duels', duelPage: 'friend' });
+  assert.deepEqual(parseRoute('#duels/friends'), { tab: 'friends' });
+  assert.deepEqual(parseRoute('#friends'), { tab: 'friends' });
+  assert.deepEqual(parseRoute('#duels/ghost'), { tab: 'duels' });
   assert.deepEqual(parseRoute('#duels/other'), { tab: 'duels' });
   assert.deepEqual(parseRoute('#progress/other'), { tab: 'progress' });
 });

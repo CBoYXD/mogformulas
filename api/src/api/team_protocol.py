@@ -12,13 +12,11 @@ from pydantic import TypeAdapter, ValidationError
 from src.core import team as c
 from src.schemas.team import RoomSettings
 from src.schemas.team_commands import (
-    CollectLoot,
     Command,
     CreateRoom,
     Hello,
     JoinRoom,
     LeaveRoom,
-    PlayGhost,
     QueueJoin,
     QueueLeave,
     Resume,
@@ -134,13 +132,6 @@ def _command(data: dict[str, object]) -> Command:
             )
         case 'queue_leave':
             return QueueLeave()
-        case 'play_ghost':
-            if data.keys() != {'type', 'recordingId'}:
-                raise _bad_request()
-            try:
-                return PlayGhost(recording_id=UUID(_text(data, 'recordingId', 36)))
-            except ValueError:
-                raise _bad_request() from None
         case 'join_room':
             return JoinRoom(code=_room_code(data))
         case 'switch_team':
@@ -158,13 +149,6 @@ def _command(data: dict[str, object]) -> Command:
             return SubmitAnswer(
                 round_id=_text(data, 'roundId', ID_MAX_LENGTH),
                 choice_id=_text(data, 'choiceId', ID_MAX_LENGTH),
-            )
-        case 'collect_loot':
-            if data.keys() != {'type', 'waveId', 'dropId'}:
-                raise _bad_request()
-            return CollectLoot(
-                wave_id=_text(data, 'waveId', ID_MAX_LENGTH),
-                drop_id=_text(data, 'dropId', ID_MAX_LENGTH),
             )
         case 'resume':
             return Resume(room_code=_room_code(data), seed=_seed(data))

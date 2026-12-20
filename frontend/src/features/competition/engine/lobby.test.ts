@@ -40,19 +40,18 @@ test('an interrupted search is different from cancellation or expiration', () =>
   assert.ok(afterCommand(expired, { type: 'join_room', roomCode: 'ABCDEF' }, false).error);
 });
 
-test('only explicitly configured rooms carry settings, and ghost commands carry a recording id', () => {
+test('only explicitly configured rooms carry settings', () => {
   const frames: ClientFrame[] = [];
   const actions = battleActions((f) => frames.push(JSON.parse(JSON.stringify(f))));
-  actions.createRoom('race');
+  actions.createRoom('blitz');
   actions.createRoom('duel', 'classic', 'formulas', 'medium', {
     kind: 'custom',
     seconds: 10,
     rounds: 1,
     formulaIds: ['a'],
   });
-  actions.playGhost('saved');
   assert.deepEqual(frames, [
-    { type: 'create_room', format: 'race' },
+    { type: 'create_room', format: 'blitz', mode: 'classic' },
     {
       type: 'create_room',
       format: 'duel',
@@ -61,28 +60,26 @@ test('only explicitly configured rooms carry settings, and ghost commands carry 
       difficulty: 'medium',
       settings: { kind: 'custom', seconds: 10, rounds: 1, formulaIds: ['a'] },
     },
-    { type: 'play_ghost', recordingId: 'saved' },
   ]);
 });
 
 test('all live commands send identifiers and intentions, never local scores or timer estimates', () => {
   const actual: ClientFrame[] = [];
   const command = battleActions((frame) => actual.push(frame));
-  command.queueJoin('battle', 'sapper', 'mechanics', 'hard');
+  command.queueJoin('battle', 'classic', 'mechanics', 'hard');
   command.queueLeave();
   command.joinRoom('A2B3C4');
   command.switchTeam('omega');
   command.setReady(true);
   command.requestHint('question');
   command.submitAnswer('question', 'option');
-  command.collectLoot('wave', 'drop');
   command.retrySettlement();
   command.leaveRoom();
   assert.deepEqual(actual, [
     {
       type: 'queue_join',
       format: 'battle',
-      mode: 'sapper',
+      mode: 'classic',
       topic: 'mechanics',
       difficulty: 'hard',
     },
@@ -92,7 +89,6 @@ test('all live commands send identifiers and intentions, never local scores or t
     { type: 'set_ready', ready: true },
     { type: 'use_hint', roundId: 'question' },
     { type: 'submit_answer', roundId: 'question', choiceId: 'option' },
-    { type: 'collect_loot', waveId: 'wave', dropId: 'drop' },
     { type: 'retry_settlement' },
     { type: 'leave_room' },
   ]);

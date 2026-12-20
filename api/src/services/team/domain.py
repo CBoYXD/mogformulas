@@ -1,6 +1,5 @@
 """Battle domain: plain data for queued players, seats, rounds, matches and settled results. No I/O."""
 
-from collections import deque
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Literal
@@ -20,17 +19,17 @@ class BattleError(Exception):
 
 
 class Status(StrEnum):
-    WAITING = 'waiting'  # roster or readiness incomplete
+    WAITING = 'waiting'
     PLAYING = 'playing'
-    SETTLING = 'settling'  # final result is being written to Postgres
-    FAILED = 'failed'  # settlement did not commit; retryable until the failed deadline
-    FINISHED = 'finished'  # committed; only Postgres knows it now
-    CANCELLED = 'cancelled'  # terminal, no rating change
+    SETTLING = 'settling'
+    FAILED = 'failed'
+    FINISHED = 'finished'
+    CANCELLED = 'cancelled'
 
 
 class Origin(StrEnum):
-    QUEUE = 'queue'  # formed by matchmaking; no code, starts once everyone is ready
-    FRIEND = 'friend'  # created by a player and joined with the room code
+    QUEUE = 'queue'
+    FRIEND = 'friend'
 
 
 class CancelReason(StrEnum):
@@ -42,7 +41,6 @@ class CancelReason(StrEnum):
 
 
 def tier_for(rating_points: int) -> tuple[str, str]:
-    """(key, Ukrainian name) of the highest tier the rating reaches."""
     key, name = c.RATING_TIERS[0][1], c.RATING_TIERS[0][2]
     for threshold, tier_key, tier_name in c.RATING_TIERS:
         if rating_points >= threshold:
@@ -52,8 +50,6 @@ def tier_for(rating_points: int) -> tuple[str, str]:
 
 @dataclass(frozen=True)
 class Profile:
-    """A signed-in account as the server knows it. Everything here is read from Postgres, never the client."""
-
     user_id: str
     callsign: str
     rating_points: int
@@ -72,9 +68,9 @@ class QueueEntry:
     format: str
     joined_ms: int
     expires_ms: int
-    mode: str = 'sapper'
-    topic: str = 'all'
-    difficulty: str = 'medium'
+    mode: str = c.DEFAULT_MODE
+    topic: str = c.DEFAULT_TOPIC
+    difficulty: str = c.DEFAULT_DIFFICULTY
 
 
 @dataclass
@@ -93,7 +89,7 @@ class Seat:
 
 @dataclass(frozen=True)
 class Answer:
-    choice_id: str | None  # None: the round timed out for this seat
+    choice_id: str | None
     correct: bool
     points: int
     elapsed_ms: int = 0
@@ -104,11 +100,11 @@ class Round:
     id: str
     index: int
     question: Question
-    choices: tuple[tuple[str, str], ...]  # (opaque choice id, label) in display order
+    choices: tuple[tuple[str, str], ...]
     correct_choice_id: str
     deadline_ms: int
     answers: dict[str, Answer] = field(default_factory=dict)
-    hints: dict[str, str] = field(default_factory=dict)  # user ID to privately excluded choice ID
+    hints: dict[str, str] = field(default_factory=dict)
     reveal_until_ms: int | None = None
 
     @property
@@ -117,53 +113,27 @@ class Round:
 
 
 @dataclass(frozen=True)
-class LootDrop:
-    id: str
-    kind: c.LootKind
-    start_ms: int
-    duration_ms: int
-    lane: int
+class BlitzFeedback:
+    correct: bool
+    given: str
+    expected: str
+    at_ms: int
 
 
 @dataclass
-class LootWave:
-    id: str
-    started_ms: int
-    drops: tuple[LootDrop, ...]
-    taken: set[str] = field(default_factory=set)
-    boost_until_ms: int = 0
-
-
-@dataclass(frozen=True)
-class Retry:
-    question: Question
-    after_answers: int
-    previous_position: int
-
-
-@dataclass
-class TreasureSeat:
+class BlitzSeat:
     round: Round | None = None
     started_ms: int = 0
-    wave: LootWave | None = None
-    next_fresh: int = 0
-    retries: deque[Retry] = field(default_factory=deque)
-    retry: bool = False
+    index: int = 0
     answered: int = 0
     correct: int = 0
-    waves: int = 0
-    done: bool = False
-
-    @property
-    def progress(self) -> int:
-        return self.correct - self.waves * c.TREASURE_REQUIRED
+    last: BlitzFeedback | None = None
 
 
 @dataclass
-class Treasure:
+class Blitz:
     deadline_ms: int
-    layout_seed: int
-    players: dict[str, TreasureSeat]
+    players: dict[str, BlitzSeat]
 
 
 @dataclass(frozen=True)
@@ -177,26 +147,17 @@ class SeatResult:
 
 @dataclass(frozen=True)
 class Result:
-    """A committed outcome. `winner_team_id` is None for a draw."""
-
     winner_team_id: str | None
     team_scores: dict[str, int]
     seats: tuple[SeatResult, ...]
 
 
 @dataclass(frozen=True)
-class ReplayStep:
-    elapsed_ms: int
-    choice: int | None
-
-
-@dataclass(frozen=True)
 class Practice:
-    kind: Literal['custom', 'weakness', 'ghost']
+    kind: Literal['custom', 'weakness']
     seconds: int
     formula_ids: tuple[str, ...] = ()
     invited_id: str | None = None
-    replay: tuple[ReplayStep, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -204,7 +165,6 @@ class PracticePlan:
     practice: Practice
     questions: tuple[Question, ...]
     topic: str
-    ghost: Profile | None = None
     difficulty: str = c.DEFAULT_DIFFICULTY
 
 
@@ -219,18 +179,16 @@ class Match:
     seats: list[Seat]
     questions: tuple[Question, ...]
     created_ms: int
-    # Waiting-room deadline (`WAITING`) or failed-settlement deadline (`FAILED`).
     deadline_ms: int | None
     round: Round | None = None
-    # Bumped on every phase change so a stale timer can tell it is out of date.
     phase_seq: int = 0
-    mode: str = 'sapper'
-    topic: str = 'all'
-    difficulty: str = 'medium'
+    mode: str = c.DEFAULT_MODE
+    topic: str = c.DEFAULT_TOPIC
+    difficulty: str = c.DEFAULT_DIFFICULTY
     cancel_reason: str | None = None
     result: Result | None = None
     reviews: dict[str, list[DuelReview]] = field(default_factory=dict)
-    treasure: Treasure | None = None
+    blitz: Blitz | None = None
     practice: Practice | None = None
 
     def seat_of(self, user_id: str) -> Seat | None:
@@ -251,5 +209,4 @@ class Match:
         return self.status in (Status.FINISHED, Status.CANCELLED)
 
     def expired(self, now: int) -> bool:
-        # The phase task can wake after a command with the same timestamp.
         return self.deadline_ms is not None and now >= self.deadline_ms

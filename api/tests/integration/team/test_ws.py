@@ -123,14 +123,13 @@ def test_friend_room_by_code_plays_a_round_over_real_sockets(client: TestClient)
         assert len(question['choices']) == 4
 
         host.send_json({'type': 'use_hint', 'roundId': question['id']})
-        assisted = read_battle(host, lambda battle: battle['round']['excludedChoiceId'] is not None)
-        excluded = assisted['round']['excludedChoiceId']
-        assert excluded in {item['id'] for item in question['choices']}
-        assert assisted['round']['correctChoiceId'] is None
-        choice = next(item['id'] for item in question['choices'] if item['id'] != excluded)
+        assert read_frame(host, 'error')['code'] == 'hint_unavailable'
+
+        choice = question['choices'][0]['id']
         host.send_json({'type': 'submit_answer', 'roundId': question['id'], 'choiceId': choice})
         answered = read_battle(host, lambda battle: battle['round']['myChoiceId'] is not None)
         assert answered['round']['myChoiceId'] == choice
+        assert answered['round']['correctChoiceId'] is None
 
         host.send_json({'type': 'leave_room'})
         cancelled = read_battle(guest, lambda battle: battle['status'] == 'cancelled')
@@ -205,51 +204,6 @@ def test_storage_failure_during_hello_closes_with_a_retryable_code(
         assert read_frame(retry, 'battle')['battle'] is None
 
 
-def test_treasure_over_websockets_only_publishes_the_opponents_score(client: TestClient) -> None:
-    host_token = register(client, 'Господар')
-    guest_token = register(client, 'Гість')
-    with open_socket(client, host_token) as host, open_socket(client, guest_token) as guest:
-        hello(host)
-        hello(guest)
-        host.send_json({'type': 'create_room', 'format': 'duel', 'mode': 'treasure', 'topic': 'integrals'})
-        code = read_battle(host)['roomCode']
-        guest.send_json({'type': 'join_room', 'roomCode': code})
-        read_battle(guest)
-        host.send_json({'type': 'set_ready', 'ready': True})
-        guest.send_json({'type': 'set_ready', 'ready': True})
-        initial = read_battle(guest, lambda frame: frame['status'] == 'playing')
-        opponent_question = initial['round']['id']
-        # Only the test process reads the private answer key. Neither client receives it before reveal.
-        match = client.app.state.hub.store.rooms[code].match
-        for _ in range(3):
-            frame = read_battle(
-                host, lambda item: item['status'] == 'playing' and not item['round']['revealed']
-            )
-            question = frame['round']
-            assert not question['correctChoiceId'] and question['id'] != opponent_question
-            mine = match.treasure.players[match.host_id].round
-            assert mine.id == question['id']
-            host.send_json({'type': 'submit_answer', 'roundId': mine.id, 'choiceId': mine.correct_choice_id})
-            reveal = read_battle(host)
-            assert (
-                reveal['round']['revealed'] and reveal['round']['correctChoiceId'] == mine.correct_choice_id
-            )
-        play = read_battle(host)
-        wave = play['treasure']['wave']
-        assert wave and len(wave['drops']) == 18 and not play['round']
-        take = {'type': 'collect_loot', 'waveId': wave['id'], 'dropId': wave['drops'][0]['id']}
-        host.send_json(take)
-        collected = read_battle(host)
-        assert collected['treasure']['wave']['taken'] == [take['dropId']]
-        public = read_battle(guest, lambda item: item['teams'][0]['score'] == 10)
-        assert public['round']['id'] == opponent_question and not public['treasure']['wave']
-        assert public['treasure']['answered'] == 0
-        host.send_json(take)
-        assert read_frame(host, 'error')['code'] == 'loot_unavailable'
-        guest.send_json({'type': 'leave_room'})
-        assert read_battle(host)['status'] == 'cancelled'
-
-
 def test_classic_queue_welcome_reveal_and_leave_order(client: TestClient) -> None:
     """Characterize the actual frame order and the information each old client receives."""
     first, second = register(client, 'Перший'), register(client, 'Другий')
@@ -284,6 +238,7 @@ def test_classic_queue_welcome_reveal_and_leave_order(client: TestClient) -> Non
             'answered': True,
             'correct': None,
             'points': None,
+            'elapsedMs': None,
         }
         a.send_json(answer)
         assert a.receive_json()['code'] == 'already_answered'

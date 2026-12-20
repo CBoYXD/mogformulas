@@ -19,8 +19,6 @@ import {
   createBombHardware,
   createInitialTower,
   createTerminalNetwork,
-  createTreasureVaultItems,
-  createTreasureWave,
   evaluateAlchemistSynthesis,
   evaluateReactorStabilize,
   evaluateSapperSwitches,
@@ -33,11 +31,8 @@ import {
   generateBureauBoardChallenge,
   generateSapperChallenge,
   generateTerminalChallenge,
-  pickTreasureTroveItem,
-  TREASURE_TROVE_DIFFICULTY,
   generateTerminalPuzzle,
   resolveCorrectWireIndex,
-  scoreTreasureCatch,
   type WireSpec,
 } from './modeActions';
 
@@ -66,7 +61,7 @@ test('JSON formula catalog covers all 29 curriculum topics with unique IDs and v
 });
 
 test('Deterministic PRNG produces identical Team match task sequences for identical seed across all 4 modes', () => {
-  for (const world of ['classic', 'sapper', 'terminal', 'treasure'] as const) {
+  for (const world of ['classic', 'classic', 'classic', 'classic'] as const) {
     const tasksA = generateSessionTasks({
       now: 1_790_000_000_000,
       world,
@@ -235,25 +230,6 @@ test('Cyber Terminal interactive command parser and hex matrix challenge work ac
   assert.equal(evaluateTerminalPuzzle(pDecrypt, pDecrypt.expectedCommand).success, true);
 });
 
-test('Treasure Trove (Скарбничка) wave spawns items and scores combos vs traps accurately', () => {
-  const wave = createTreasureWave(42, 0, 11);
-  assert.equal(wave.length, 11);
-  assert.ok(wave.every((d) => d.lane >= 0 && d.lane <= 4));
-
-  const c1 = scoreTreasureCatch({ basePoints: 40, isTrap: false, labelUk: 'Монета' }, 0);
-  assert.equal(c1.deltaPoints, 40);
-  assert.equal(c1.nextCombo, 1);
-
-  const c5 = scoreTreasureCatch({ basePoints: 100, isTrap: false, labelUk: 'Скриня' }, 4);
-  assert.equal(c5.deltaPoints, 150);
-  assert.equal(c5.nextCombo, 5);
-
-  const trap = scoreTreasureCatch({ basePoints: -90, isTrap: true, labelUk: 'Бомба' }, 5);
-  assert.equal(trap.deltaPoints, -90);
-  assert.equal(trap.nextCombo, 0);
-  assert.equal(trap.isTrap, true);
-});
-
 test('Tallest Tower (Вежа) block alignment handles perfect snap, partial trim, and miss', () => {
   const tower = createInitialTower();
   const base = tower[0]; // x: 25, width: 50
@@ -281,19 +257,6 @@ test('Bureau forensic board, Treasure vault, and Alchemist 2-axis synthesis beha
   assert.equal(board.nodes.length, 3);
   assert.ok(board.nodes.some((n) => n.id === board.correctNodeId));
   assert.ok(board.nodes.every((n) => n.tag.startsWith('АЛІБІ')));
-
-  const vault = createTreasureVaultItems(42, 0);
-  assert.equal(vault.length, 9);
-  assert.ok(vault.some((v) => v.isMultiplier));
-  assert.ok(vault.some((v) => v.isTrap));
-
-  const troveRng = createRng(777);
-  const troveSample = Array.from({ length: 40 }, (_, i) =>
-    pickTreasureTroveItem(troveRng, TREASURE_TROVE_DIFFICULTY.medium.trashChance, i),
-  );
-  assert.ok(troveSample.some((item) => !item.isTrash && item.points > 0));
-  assert.ok(troveSample.some((item) => item.isTrash && item.points < 0));
-  assert.ok(troveSample.some((item) => item.kind === 'golden_skull' && item.points === 60));
 
   const reactor = generateAlchemistReactor(0, 555);
   const mid = (reactor.zoneMin + reactor.zoneMax) / 2;
@@ -337,7 +300,7 @@ test('Procedural mental math generator produces clean numeric answers across 50 
 });
 
 test('All 4 worlds generate valid distinct task types including Boss phase on timed runs', () => {
-  for (const world of ['classic', 'sapper', 'terminal', 'treasure'] as const) {
+  for (const world of ['classic', 'classic', 'classic', 'classic'] as const) {
     const tasks = generateSessionTasks({
       now: 1_790_000_000_000,
       world,

@@ -1,21 +1,16 @@
-"""Server-owned answers, release of scores and secrets, and treasure collection."""
+"""Server-owned answers and release of scores and secrets."""
 
 import asyncio
 import json
 from collections.abc import Callable
-from uuid import UUID
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.core import team as c
 from src.core.ratings import START_RATING
-from src.models.ratings import OnlineRating
 from src.schemas.team_commands import (
-    CollectLoot,
     LeaveRoom,
-    QueueJoin,
-    Resume,
     SetReady,
     SubmitAnswer,
 )
@@ -86,82 +81,6 @@ async def test_round_views_hide_the_correct_choice_until_reveal(
     assert revealed['round']['revealed'] is True
     assert revealed['round']['correctChoiceId'] == current.correct_choice_id
     assert revealed['seats'][revealed['youSeatIndex']]['score'] >= c.BASE_POINTS
-
-
-async def test_treasure_wave_survives_reconnect_and_settles_its_score_once(
-    fast_clock: PhaseClock, new_hub: Callable[[], Hub], sessionmaker: async_sessionmaker[AsyncSession]
-) -> None:
-    hub = new_hub()
-    a = await player(hub, sessionmaker, 'Альфа')
-    b = await player(hub, sessionmaker, 'Бета')
-    for actor in (a, b):
-        await actor.send(QueueJoin(format='duel', mode='treasure', topic='trigonometry', difficulty='hard'))
-    code = a.view()['roomCode']
-    room = hub.store.rooms[code]
-    for actor in (a, b):
-        await actor.send(SetReady(ready=True))
-    game = room.match.treasure
-    assert game and a.view()['treasure']['deadlineInMs'] == 120_000
-    original = b.view()['round']
-    seed = a.view()['seed']
-    for i in range(3):
-        question = game.players[a.user_id].round
-        assert question
-        await a.send(SubmitAnswer(question.id, question.correct_choice_id))
-        assert a.view()['round']['revealed'] and a.view()['round']['deadlineInMs'] == 450
-        assert a.view()['treasure']['progress'] == i + 1
-        assert a.view()['seats'][0]['score'] == 0
-        assert question.reveal_until_ms
-        await fast_clock.advance_to(question.reveal_until_ms, room.tasks['phase'])
-    assert a.view()['round'] is None
-    assert b.view()['round']['id'] == original['id'] and b.view()['treasure']['progress'] == 0
-    wave = a.view()['treasure']['wave']
-    first = wave['drops'][0]
-    assert first['kind'] == 'coin'
-    click = CollectLoot(wave['id'], first['id'])
-    await a.send(click)
-    assert a.view()['seats'][0]['score'] == b.view()['teams'][0]['score'] == 10
-    await b.send(click)
-    assert b.errors() == ['stale_wave'] and wave['id'] not in json.dumps(b.ws.sent)
-    bolt = next(d for d in wave['drops'] if d['kind'] == 'bolt')
-    fast_clock.now += bolt['startMs']
-    await a.send(CollectLoot(wave['id'], bolt['id']))
-    assert a.view()['treasure']['wave']['boostLeftMs'] == 3000
-    await hub.close(a.conn)
-    fast_clock.now += 200
-    a.reconnect(hub)
-    await a.hello()
-    resumed = a.view()['treasure']['wave']
-    assert resumed['id'] == wave['id']
-    assert resumed['elapsedMs'] == bolt['startMs'] + 200 and resumed['boostLeftMs'] == 2800
-    assert resumed['taken'] == [first['id'], bolt['id']]
-    await a.send(click)
-    assert a.errors() == ['loot_unavailable'] and a.view()['seats'][0]['score'] == 10
-
-    await fast_clock.advance_to(game.deadline_ms, room.tasks['phase'])
-    await until(lambda: code not in hub.store.rooms)
-    assert hub.store.presence == {} and not room.tasks
-    final = a.view()
-    assert final['status'] == 'finished' and final['result']['winnerTeamId'] == 'alpha'
-    assert final['treasure']['done'] and final['treasure']['wave'] is None
-    assert len(final['reviews']) == 3 and not b.view()['reviews']
-    assert {seat['teamId']: seat['ratingDelta'] for seat in final['result']['seats']} == {
-        'alpha': 15,
-        'omega': -15,
-    }
-    assert await counts(sessionmaker) == (1, 2)
-    assert await rating_points(sessionmaker, a.user_id) == 1015
-    assert await rating_points(sessionmaker, b.user_id) == 985
-    async with sessionmaker() as session:
-        row = await session.get(OnlineRating, UUID(a.user_id))
-        assert row and (row.total_online_score, row.matches_played, row.wins) == (10, 1, 1)
-    a.reconnect(new_hub())
-    await a.hello()
-    await a.send(Resume(code, seed))
-    restored = a.view()
-    assert restored['mode'] == 'treasure' and restored['status'] == 'finished'
-    assert restored['result']['winnerTeamId'] == 'alpha' and restored['teams'][0]['score'] == 10
-    assert await counts(sessionmaker) == (1, 2)
 
 
 async def test_invalid_stale_and_foreign_actions_are_rejected(

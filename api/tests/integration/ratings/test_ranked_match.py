@@ -36,7 +36,7 @@ def battle(
     code: str = 'ROOM01',
     seed: int = 7,
 ) -> RankedBattle:
-    fmt = 'duel' if len(seats) == 2 else 'team2v2'
+    fmt = 'duel' if len(seats) == 2 else 'battle'
     return RankedBattle(
         room_code=code,
         seed=seed,
@@ -264,7 +264,7 @@ async def test_legacy_team_rows_without_a_format_are_not_battles(
     async with sessionmaker() as session, session.begin():
         match = TeamMatch(
             room_code='LEGACY',
-            world='sapper',
+            world='classic',
             seed=9,
             winner_team_id='draw',
             winner_team_name='Нічия',

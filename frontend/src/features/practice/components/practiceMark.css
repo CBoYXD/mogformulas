@@ -1,42 +1,41 @@
 [data-practice='missing'] {
-  --pp-tone: #bd99ff;
+  --pp-tone: #9f7be8;
   --pp-night: #362254;
 }
 [data-practice='builder'] {
-  --pp-tone: #68e2da;
+  --pp-tone: #36b9b0;
   --pp-night: #113b42;
 }
 [data-practice='truth'] {
-  --pp-tone: #7ce4b6;
+  --pp-tone: #2bb673;
   --pp-night: #163e37;
 }
 [data-practice='pairs'] {
-  --pp-tone: #8fceff;
+  --pp-tone: #5d9cec;
   --pp-night: #152f5c;
 }
 [data-practice='twins'] {
-  --pp-tone: #ffa4cf;
+  --pp-tone: #e56b9d;
   --pp-night: #472341;
 }
 [data-practice='reverse'] {
-  --pp-tone: #ffc87f;
+  --pp-tone: #e2a43b;
   --pp-night: #53321f;
 }
 [data-practice='marathon'] {
-  --pp-tone: #b2e881;
+  --pp-tone: #6bc45b;
   --pp-night: #193d31;
 }
 .pp-mark {
   display: grid;
   place-items: center;
-  width: var(--mark-size, 3.9rem);
-  height: var(--mark-size, 3.9rem);
+  width: var(--mark-size, 3.5rem);
+  height: var(--mark-size, 3.5rem);
   flex-shrink: 0;
-  border: 1px solid color-mix(in srgb, var(--pp-tone) 24%, var(--pp-night));
-  border-radius: 24%;
-  background: radial-gradient(ellipse at 50% 25%, var(--pp-night) 45%, #0b1223);
+  border: 1px solid color-mix(in srgb, var(--pp-tone) 26%, var(--ui-hair));
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--pp-tone) 12%, var(--ui-well));
 }
 .pp-mark svg {
-  width: 91%;
-  filter: drop-shadow(0 4px 3px #02071940);
+  width: 84%;
 }

@@ -24,9 +24,7 @@ export function readResume(owner: string): Ticket | null {
 
 export function saveResume(owner: string | null, battle: BattleView | null) {
   try {
-    // Replay runs have no separate persistent result. Keep their ticket only during play.
-    const completedReplay = battle?.settings?.kind === 'ghost' && battle.status === 'finished';
-    if (owner && battle && battle.status !== 'cancelled' && !completedReplay) {
+    if (owner && battle && battle.status !== 'cancelled') {
       const { roomCode, seed } = battle;
       window.sessionStorage.setItem(KEY, JSON.stringify({ roomCode, seed, owner }));
     } else window.sessionStorage.removeItem(KEY);

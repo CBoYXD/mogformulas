@@ -76,7 +76,7 @@ def _alg_log(rng: random.Random, difficulty: str) -> Problem:
     base = rng.choice([2, 3, 5] if difficulty == 'easy' else [2, 3, 4, 5, 6])
     exp = rng.randint(2, 5 if base == 2 else 4)
     val = base**exp
-    stem = f'Обчисліть значення логарифма: log_{base}({val})'
+    stem = f'Обчисліть значення логарифма: $\\log_{{{base}}}({val})$'
     return Problem(stem, str(exp), [str(exp + 1), str(max(1, exp - 1)), str(val // base)], 2, 'm-exp-2')
 
 

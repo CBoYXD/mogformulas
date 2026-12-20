@@ -12,32 +12,24 @@ export function finishedOutcome(
     youSeatIndex === null
       ? undefined
       : result.seats.find((seat) => seat.seatIndex === youSeatIndex);
-  const winnerName = battle.teams.find((team) => team.id === result.winnerTeamId)?.name;
+  const opponent = mine
+    ? result.seats.find((seat) => seat.seatIndex !== mine.seatIndex)
+    : undefined;
   const ratingLine =
-    mine && !battle.settings ? `Рейтинг: ${signed(mine.ratingDelta)} → ${mine.ratingAfter}` : null;
-  if ((battle.settings || (battle.mode === 'treasure' && battle.format === 'duel')) && mine) {
-    const opponent = result.seats.find((seat) => seat.seatIndex !== mine.seatIndex);
-    const draw = result.winnerTeamId === null;
-    const won = mine.teamId === result.winnerTeamId;
-    return {
-      tone: draw ? 'neutral' : won ? 'success' : 'danger',
-      title: draw ? 'Нічия' : won ? 'Перемога!' : 'Поразка',
-      line: 'Ваш рахунок — ' + mine.score + '. Рахунок суперника — ' + (opponent?.score ?? 0) + '.',
-      ratingLine,
-    };
-  }
-  if (result.winnerTeamId === null) {
+    mine && !battle.settings ? `ELO: ${signed(mine.ratingDelta)} → ${mine.ratingAfter}` : null;
+  const draw = result.winnerTeamId === null;
+  if (draw) {
     return {
       tone: 'neutral',
       title: 'Нічия',
-      line: 'Обидві команди набрали однаково очок.',
+      line: mine ? `${mine.score} : ${opponent?.score ?? 0}` : 'Рівний рахунок.',
       ratingLine,
     };
   }
   if (mine === undefined) {
     return {
       tone: 'neutral',
-      title: `Перемогла ${winnerName ?? 'команда'}`,
+      title: 'Матч завершено',
       line: 'Результат збережено.',
       ratingLine: null,
     };
@@ -46,14 +38,14 @@ export function finishedOutcome(
     return {
       tone: 'success',
       title: 'Перемога!',
-      line: `${winnerName ?? 'Ваша команда'} лідирує.`,
+      line: `${mine.score} : ${opponent?.score ?? 0}`,
       ratingLine,
     };
   }
   return {
     tone: 'danger',
     title: 'Поразка',
-    line: `Перемогла ${winnerName ?? 'інша команда'}.`,
+    line: `${mine.score} : ${opponent?.score ?? 0}`,
     ratingLine,
   };
 }

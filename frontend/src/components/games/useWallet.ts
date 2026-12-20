@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadGameProgress, saveGameProgress, watchGameProgress } from '../../services/gameProgress';
-import { reward, type Reward } from '../../engine/games/rewards';
+import { reward, type Reward } from '../../engine/games/records';
 
 export function useWallet(playerId?: string) {
   const [progress, setProgress] = useState(() => loadGameProgress(playerId));

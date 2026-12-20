@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { LogIn } from 'lucide-react';
 import type { BattleFormat, DuelTopic } from '../../../types/battle';
 import type { ModeDifficulty } from '../../../types/curriculum';
-import { WORLD_MAP } from '../../../data/topics';
 import type { QueueNotice } from '../engine/lobby';
-import { DUEL_TOPIC_META, effectiveEloPct } from '../engine/formats';
+import { DUEL_TOPIC_META, FORMAT_LABELS, effectiveEloPct } from '../engine/formats';
 import { RankedOptions } from './RankedOptions';
 import { DuelRules } from './DuelRules';
 import { QueueStatus } from './QueueStatus';
@@ -18,7 +17,6 @@ const QUEUE_NOTICE_TEXT: Record<QueueNotice, string> = {
 
 export function StandardDuel(props: RankedProps) {
   const {
-    selectedWorld,
     profile,
     connection,
     queue,
@@ -28,20 +26,22 @@ export function StandardDuel(props: RankedProps) {
     actions,
     onSignIn,
   } = props;
-  const [selectedFormat, setFormat] = useState<BattleFormat>(queue?.format ?? 'duel');
+  const [format, setFormat] = useState<BattleFormat>(queue?.format ?? 'duel');
   const [topic, setTopic] = useState<DuelTopic>(queue?.topic ?? 'all');
   const [difficulty, setDifficulty] = useState<ModeDifficulty>(queue?.difficulty ?? 'medium');
-  const activeWorld = WORLD_MAP[selectedWorld];
-  const vault = selectedWorld === 'treasure';
-  const format = vault ? 'duel' : selectedFormat;
   const live = connection === 'open';
   const searching = queue !== null;
-
   const eloPct = effectiveEloPct(topic, difficulty);
+
   return (
     <div className="grid items-start gap-8 lg:grid-cols-12">
-      <DuelRules {...props} searching={searching} format={format} setFormat={setFormat} />
-      <aside className="ui-panel @container min-w-0 space-y-5 p-4 text-sm sm:p-5 lg:sticky lg:top-20 lg:col-span-5">
+      <DuelRules
+        onOpenTutorial={props.onOpenTutorial}
+        searching={searching}
+        format={format}
+        setFormat={setFormat}
+      />
+      <aside className="ui-panel @container min-w-0 space-y-5 p-4 text-sm sm:p-5 lg:sticky lg:top-6 lg:col-span-5">
         {queueNotice !== null && !searching && (
           <p role="status" className="ui-notice p-3 text-ink-2">
             {QUEUE_NOTICE_TEXT[queueNotice]}
@@ -49,17 +49,22 @@ export function StandardDuel(props: RankedProps) {
         )}
 
         <RankedOptions
-          {...{ topic, setTopic, difficulty, setDifficulty, searching, eloPct, vault }}
+          topic={topic}
+          setTopic={setTopic}
+          difficulty={difficulty}
+          setDifficulty={setDifficulty}
+          searching={searching}
+          eloPct={eloPct}
+          isBlitz={format === 'blitz'}
         />
 
-        <div className="border-t border-hair pt-4">
+        <div className="space-y-3 border-t border-hair pt-4">
           {!profile.isAuthenticated ? (
-            <div className="space-y-3">
+            <div className="space-y-3 pt-1">
               <div>
-                <p className="ui-heading text-base">Онлайн-дуелі доступні після входу</p>
+                <p className="ui-heading text-base">Рейтингові дуелі доступні після входу</p>
                 <p className="mt-1 text-pretty text-ink-2">
-                  Увійдіть в акаунт, щоб шукати суперників або створювати кімнати для друзів. Без
-                  входу можна проходити курси й тренуватися самостійно.
+                  Увійдіть, щоб грати з живими суперниками на Elo або створювати кімнати з друзями.
                 </p>
               </div>
               <button type="button" onClick={onSignIn} className="ui-btn ui-btn-gold w-full">
@@ -83,19 +88,19 @@ export function StandardDuel(props: RankedProps) {
               <button
                 type="button"
                 disabled={!live}
-                onClick={() => actions.queueJoin(format, selectedWorld, topic, difficulty)}
-                className="ui-btn ui-btn-gold w-full !min-h-12 flex-col !gap-0.5"
+                onClick={() => actions.queueJoin(format, 'classic', topic, difficulty)}
+                className="ui-btn ui-btn-gold w-full min-h-12 flex-col gap-0.5"
               >
                 <span>Знайти суперника</span>
                 <span className="text-xs font-medium text-balance">
-                  {activeWorld.name} · {DUEL_TOPIC_META[topic].shortLabel} · ELO&nbsp;{eloPct}%
+                  {FORMAT_LABELS[format]} · {DUEL_TOPIC_META[topic].shortLabel} · Elo&nbsp;{eloPct}%
                 </span>
               </button>
 
               <button
                 type="button"
                 disabled={!live}
-                onClick={() => actions.createRoom(format, selectedWorld, topic, difficulty)}
+                onClick={() => actions.createRoom(format, 'classic', topic, difficulty)}
                 className="ui-btn ui-btn-secondary w-full"
               >
                 Створити кімнату

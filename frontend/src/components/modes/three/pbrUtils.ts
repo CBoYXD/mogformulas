@@ -2,27 +2,6 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-/** Local material scans. Colour uses sRGB and the other two maps are linear data. */
-export function surfaceMaps(
-  surface: 'metal_plate_02' | 'rock_surface' | 'fine_grained_wood',
-  x = 1,
-  y = 1,
-) {
-  const loader = new THREE.TextureLoader();
-  const wood = surface === 'fine_grained_wood';
-  function loadMap(name: string) {
-    const texture = loader.load('/models/' + surface + '_' + name + (wood ? '_1k.jpg' : '.webp'));
-    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(x, y);
-    if (wood) texture.rotation = Math.PI / 2;
-    texture.anisotropy = 8;
-    return texture;
-  }
-  const map = loadMap(wood ? 'col' : 'Diffuse');
-  map.colorSpace = THREE.SRGBColorSpace;
-  return { map, normalMap: loadMap('nor_gl'), roughnessMap: loadMap(wood ? 'rough' : 'Rough') };
-}
-
 // Soft contact at the ground plane, including under props outside the main shadow frustum.
 export function contactShadow(
   parent: THREE.Object3D,

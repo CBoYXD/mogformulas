@@ -7,7 +7,7 @@ from src.database.types import DEFAULT_WORLD
 from src.schemas.base import WireModel
 from src.schemas.ratings import OfflineStats, OnlineStats
 
-type World = Literal['classic', 'sapper', 'terminal', 'treasure', 'tower', 'bureau', 'alchemist']
+type World = Literal['classic']
 
 
 def clean_callsign(value: Any) -> Any:

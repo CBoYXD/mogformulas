@@ -13,10 +13,6 @@
 .pp-practice :is(button, select) {
   touch-action: manipulation;
 }
-.pp-practice button:focus-visible {
-  outline: 2px solid var(--ui-mark);
-  outline-offset: 3px;
-}
 .pp-top,
 .pp-position,
 .pp-controls,
@@ -69,35 +65,21 @@
 .pp-splash {
   display: grid;
   position: relative;
-  isolation: isolate;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--ui-radius-lg);
+  border: 1px solid var(--ui-hair);
   place-items: center;
-  height: clamp(10rem, 22vw, 14rem);
-  background:
-    radial-gradient(circle, #f1f4ff1a 1px, transparent 1.3px) 0 0/18px 18px,
-    radial-gradient(ellipse at center, var(--pp-night) 30%, #0e1323 95%);
-}
-.pp-splash::before,
-.pp-splash::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 115%;
-  height: 54%;
-  border-radius: 50%;
-  outline: 1px solid color-mix(in srgb, var(--pp-tone) 27%, transparent);
-  rotate: -17deg;
-}
-.pp-splash::after {
-  rotate: 17deg;
-  opacity: 0.72;
+  height: clamp(9.5rem, 20vw, 13rem);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--pp-tone) 10%, var(--ui-well)),
+    var(--ui-well)
+  );
 }
 .pp-splash .pp-mark {
-  --mark-size: clamp(8.5rem, 17vw, 11rem);
+  --mark-size: clamp(7.5rem, 15vw, 9.75rem);
   border: 0;
   background: transparent;
-  filter: drop-shadow(0 0 24px color-mix(in srgb, var(--pp-tone) 34%, transparent));
 }
 .pp-guide .ui-title {
   font-size: 1.42rem;
@@ -257,15 +239,9 @@
   font-size: 1.5rem;
 }
 .pp-preview {
-  min-height: 11rem;
+  min-height: 10.5rem;
   border-color: color-mix(in srgb, var(--pp-tone) 44%, var(--ui-hair));
-  background:
-    radial-gradient(
-      ellipse at 50% 100%,
-      color-mix(in srgb, var(--pp-tone) 10%, transparent),
-      transparent 80%
-    ),
-    var(--ui-well);
+  background: var(--ui-well);
 }
 .pp-assembly,
 .pp-tiles {

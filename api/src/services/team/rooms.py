@@ -97,7 +97,7 @@ def leave(store: Store, user_id: str, now: int) -> Match | None:
         store.presence.pop(user_id, None)  # the room is already closing; only this seat's presence remains
         return None  # No transition to publish. Leave the original final broadcast in charge.
     if match.status is Status.SETTLING or (
-        match.status is Status.PLAYING and match.treasure and now >= match.treasure.deadline_ms
+        match.status is Status.PLAYING and match.blitz and now >= match.blitz.deadline_ms
     ):
         # A late leave must not cancel an expired duel while its timer is waiting for the event loop.
         raise BattleError('settling', 'Результат зберігається. Зачекайте.')

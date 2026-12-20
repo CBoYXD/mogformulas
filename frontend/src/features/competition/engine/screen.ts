@@ -18,7 +18,6 @@ export interface SeatModel {
   key: string;
   name: string;
   teamId: BattleTeamId;
-  /** Team name in a two-versus-two battle; null in a duel, where teams are one seat each. */
   teamName: string | null;
   tierName: string;
   ratingPoints: number;
@@ -27,6 +26,8 @@ export interface SeatModel {
   isHost: boolean;
   isYou: boolean;
   score: number;
+  streak: number;
+  answered: number;
 }
 
 export interface BattleScreen {
@@ -206,6 +207,8 @@ function seatModel(seat: BattleSeat, teamName: string | null): SeatModel {
     isHost: seat.isHost,
     isYou: seat.isYou,
     score: seat.score,
+    streak: seat.streak ?? 0,
+    answered: seat.answered ?? 0,
   };
 }
 

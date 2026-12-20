@@ -17,8 +17,7 @@ COUNTS = """
            (SELECT count(*) FROM team_match_participants),
            (SELECT count(*) FROM online_ratings),
            (SELECT count(*) FROM duel_details),
-           (SELECT count(*) FROM duel_answers),
-           (SELECT count(*) FROM duel_recordings)
+           (SELECT count(*) FROM duel_answers)
 """
 RATINGS = """
     SELECT r.callsign, r.matches_played, r.wins, r.rating_points, r.total_online_score,
@@ -68,8 +67,7 @@ def test_archive_timeout_rolls_back_then_both_players_retry_one_commit(
                 failed = read_battle(socket)
                 assert failed['status'] == 'failed' and failed['result'] is None
             blocker.rollback()
-        assert query(database_url, COUNTS) == [(0, 0, 0, 0, 0, 0)]
-        assert alice.get('/season')['board'] == []
+        assert query(database_url, COUNTS) == [(0, 0, 0, 0, 0)]
 
         # Make the first retry genuinely pending while the other request runs.
         blocker.execute('LOCK TABLE team_matches IN SHARE MODE')
@@ -95,7 +93,7 @@ def test_archive_timeout_rolls_back_then_both_players_retry_one_commit(
         assert stored['status'] == 'finished' and stored['result'] == finished['result']
         returning.send_json({'type': 'retry_settlement'})
         assert read_frame(returning, 'error')['code'] == 'not_in_room'
-    assert bob.get('/season')['me']['matches'] == 1
-    assert alice.get('/season')['me']['points'] == 1013
+    assert bob.get('/history')['matches'][0]['myScore'] == 0
+    assert alice.get('/history')['matches'][0]['delta'] == 13
     assert query(database_url, RATINGS) == expected
-    assert query(database_url, COUNTS) == [(1, 2, 2, 1, 16, 2)]
+    assert query(database_url, COUNTS) == [(1, 2, 2, 1, 16)]

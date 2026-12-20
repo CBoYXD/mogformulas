@@ -21,7 +21,6 @@ import {
   shareDaily,
   survivalMs,
 } from '../../engine/games/engine';
-import { CATCH_MS, createDrops } from '../../engine/games/loot';
 import {
   LABS,
   experiment,
@@ -34,7 +33,7 @@ import {
 } from '../../engine/games/experiments';
 import { GamesView } from './GamesView';
 import { loadGameProgress } from '../../services/gameProgress';
-import { BADGES, CHESTS, DAILY_LENGTH, reward } from '../../engine/games/rewards';
+import { DAILY_LENGTH, reward } from '../../engine/games/records';
 import { MODULE_COUNT, reactorTask, reactorTemp } from '../../engine/games/reactorTasks';
 
 const noop = () => {};
@@ -42,9 +41,10 @@ const props = { topicIds: [], onClassic: noop, onRecord: noop, onDuels: noop };
 
 test('training hub is standalone, keeps classic separate, and displays seeded daily challenge', () => {
   const html = renderToStaticMarkup(<GamesView {...props} />);
-  for (const mode of ['classic', 'blitz', 'survival', 'lab', 'reactor', 'treasure']) {
+  for (const mode of ['classic', 'blitz', 'survival', 'lab', 'reactor']) {
     assert.ok(html.includes('data-mode="' + mode + '"'));
   }
+  assert.ok(!html.includes('data-mode="treasure"'));
   assert.ok(html.includes('Виклик дня'));
   assert.ok(html.includes('Без таймера'));
   const setup = renderToStaticMarkup(
@@ -53,33 +53,25 @@ test('training hub is standalone, keeps classic separate, and displays seeded da
   assert.ok(setup.includes('Рейтингова хвилина'));
   assert.ok(setup.includes('Обрані в довіднику'));
   assert.ok(!setup.includes('Маятник'));
-  const vault = renderToStaticMarkup(<GamesView {...props} initialMode="treasure" />);
-  for (const item of [...Object.values(CHESTS), ...Object.values(BADGES)])
-    assert.ok(vault.includes(item.title));
-  assert.ok(!vault.includes('katex-error'));
 });
 
 test('all catalog games offer four distinct options and one accepted response, including advanced cards', () => {
   const ids = new Set<string>();
-  for (const mode of ['blitz', 'treasure'] as const) {
-    for (let index = 0; index < CORE_FORMULAS.length; index++) {
-      const card = quizCard(CORE_FORMULAS, 157, index, mode);
-      ids.add(card.formula.id);
-      const opts = card.options.map(answerKey);
-      assert.equal(new Set(opts).size, 4, card.formula.id);
-      assert.equal(
-        opts.filter((text) => text === answerKey(card.correct)).length,
-        1,
-        card.formula.id,
-      );
-      if (mode === 'blitz') {
-        const aliasKeys = (card.formula.rhsAliases ?? []).map(answerKey);
-        for (const key of opts.filter((item) => item !== answerKey(card.correct)))
-          assert.ok(!aliasKeys.includes(key));
-      }
-      for (const latex of [card.premise, card.conditions, card.correct]) {
-        if (latex) katex.renderToString(latex, { throwOnError: true, strict: false });
-      }
+  for (let index = 0; index < CORE_FORMULAS.length; index++) {
+    const card = quizCard(CORE_FORMULAS, 157, index, 'blitz');
+    ids.add(card.formula.id);
+    const opts = card.options.map(answerKey);
+    assert.equal(new Set(opts).size, 4, card.formula.id);
+    assert.equal(
+      opts.filter((text) => text === answerKey(card.correct)).length,
+      1,
+      card.formula.id,
+    );
+    const aliasKeys = (card.formula.rhsAliases ?? []).map(answerKey);
+    for (const key of opts.filter((item) => item !== answerKey(card.correct)))
+      assert.ok(!aliasKeys.includes(key));
+    for (const latex of [card.premise, card.conditions, card.correct]) {
+      if (latex) katex.renderToString(latex, { throwOnError: true, strict: false });
     }
   }
   assert.equal(ids.size, CORE_FORMULAS.length);
@@ -91,16 +83,9 @@ test('all catalog games offer four distinct options and one accepted response, i
 test('mistakes explain the chosen answer and reserve error hints for their own statements', () => {
   const target = CORE_FORMULA_MAP['p-kin-10'];
   const other = CORE_FORMULA_MAP['m-trig-a8'];
-  const full = quizCard([target], 1, 0, 'treasure');
   const fragment = quizCard([target], 1, 0, 'blitz');
-  const unrelated = answerExplanation(full, other.latex);
-  assert.ok(unrelated.includes(other.title));
-  assert.ok(unrelated.includes(target.intuition));
-  assert.ok(!unrelated.includes(target.errorHint));
-  assert.ok(answerExplanation(full, target.wrongLatex).includes(target.errorHint));
   assert.ok(!answerExplanation(fragment, other.rhsTokens.join(' ')).includes(target.errorHint));
   assert.equal(answerExplanation(fragment), target.intuition);
-  assert.equal(answerExplanation(full, full.correct), target.intuition);
 });
 
 test('difficulty and survival cannot escape a narrow topic, including late floors', () => {
@@ -154,14 +139,10 @@ test('daily decks use Kyiv calendar dates, equal subjects, and the first complet
   assert.match(shareDaily(first.daily!), /4\/10/);
 });
 
-test('score rules cap blitz, preserve records, ramp survival pressure and reserve treasure points for catching', () => {
+test('score rules cap blitz, preserve records and ramp survival pressure', () => {
   assert.deepEqual(
     [0, 1, 2, 5, 12, 500].map((streak) => points('blitz', streak, 0)),
     [0, 100, 125, 200, 300, 300],
-  );
-  assert.deepEqual(
-    [0, 1, 2, 3, 4, 5, 8].map((streak) => points('treasure', streak, 0)),
-    [0, 0, 0, 0, 0, 0, 0],
   );
   assert.equal(points('survival', 2, 8), 100);
   assert.equal(points('survival', 2, 9), 300);
@@ -174,31 +155,6 @@ test('score rules cap blitz, preserve records, ramp survival pressure and reserv
     score: 125,
   });
   assert.equal(reward(best, { type: 'record', game: 'blitz', score: 100 }).blitz, 125);
-});
-
-test('cosmetics cost coins only on first purchase and can never drive balance negative', () => {
-  const start = loadGameProgress('test-chest');
-  assert.equal(reward(start, { type: 'skin', skin: 'emerald' }), start);
-  assert.equal(reward(start, { type: 'badge', badge: 'sum' }), start);
-  const enough = reward(start, { type: 'gold', amount: 70 });
-  const equipped = reward(enough, { type: 'skin', skin: 'emerald' });
-  assert.equal(equipped.gold, 20);
-  assert.equal(equipped.skin, 'emerald');
-  const marked = reward(equipped, { type: 'badge', badge: 'triangle' });
-  assert.equal(marked.gold, 0);
-  assert.equal(marked.badge, 'triangle');
-  const off = reward(marked, { type: 'badge', badge: 'triangle' });
-  assert.equal(off.badge, undefined);
-  const classic = reward(off, { type: 'skin', skin: 'midnight' });
-  const back = reward(classic, { type: 'skin', skin: 'emerald' });
-  assert.equal(back.skin, 'emerald');
-  assert.equal(back.gold, 0);
-  assert.equal(reward(back, { type: 'gold', amount: -10 }).gold, 0);
-  for (const item of Object.values(BADGES)) assert.ok(CORE_FORMULA_MAP[item.formula]);
-  for (const d of createDrops(4523)) {
-    assert.ok(d.startMs < CATCH_MS && d.lane >= 0 && d.lane <= 3);
-    assert.ok(d.startMs + d.durationMs <= CATCH_MS && d.durationMs > 1000);
-  }
 });
 
 test('all reactor modules are solvable using integer controls and stated units', () => {
@@ -258,38 +214,3 @@ test('the half-angle instrument takes the sign from the correct half of the unit
   }
 });
 
-test('treasure setup describes the loop, short sets, mistakes and the optional two-player action', () => {
-  const vault = renderToStaticMarkup(
-    <GamesView
-      {...props}
-      initialMode="treasure"
-      topicIds={['phy-measure']}
-      onTreasureDuel={noop}
-    />,
-  );
-  assert.match(vault, /Формул у наборі — 3/);
-  assert.match(vault, /гра завершиться раніше/);
-  assert.match(vault, /Повторюються лише помилки/);
-  assert.match(vault, /Кожні 3 правильні відповіді/);
-  assert.match(vault, /Зіграти вдвох/);
-  assert.doesNotMatch(vault, /поспіль|наприкінці гри відкри|За 8 завдань/);
-});
-
-test('treasure banks the net score once per duel, preserving purchases and previous records', () => {
-  const start = loadGameProgress('test-treasure');
-  const first = reward(start, { type: 'treasure', score: 1010, duel: 'first' });
-  assert.equal(first.treasure, 1010);
-  assert.equal(first.gold, 50);
-  const equipped = reward(first, { type: 'skin', skin: 'emerald' });
-  assert.equal(equipped.gold, 0);
-  assert.equal(reward(equipped, { type: 'treasure', score: 1010, duel: 'first' }), equipped);
-  const second = reward(equipped, { type: 'treasure', score: 60, duel: 'second' });
-  assert.equal(second.gold, 3);
-  assert.equal(second.treasure, 1010);
-  assert.equal(second.skin, 'emerald');
-  assert.equal(reward(second, { type: 'treasure', score: 1010, duel: 'first' }), second);
-  assert.equal(reward(second, { type: 'treasure', score: -50 }), second);
-  assert.equal(reward(second, { type: 'treasure', score: 0 }), second);
-  const solo = reward(second, { type: 'treasure', score: 80 });
-  assert.equal(reward(solo, { type: 'treasure', score: 80 }).gold, 11);
-});

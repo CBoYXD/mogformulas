@@ -10,7 +10,7 @@ export function secondsOf(ms: number): number {
  */
 export function remainingFor(battle: BattleView, elapsedMs: number): number | null {
   if (battle.status === 'playing') {
-    if (battle.treasure) return battle.treasure.deadlineInMs - elapsedMs;
+    if (battle.blitz) return battle.blitz.deadlineInMs - elapsedMs;
     const round = battle.round;
     return round && !round.revealed ? round.deadlineInMs - elapsedMs : null;
   }

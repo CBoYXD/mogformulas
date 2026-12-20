@@ -65,14 +65,11 @@ class TeamMatch(Base):
     # A room code and seed identify one played match, which makes recording idempotent.
     __table_args__ = (
         UniqueConstraint('room_code', 'seed'),
-        CheckConstraint(
-            "format IS NULL OR format IN ('duel', 'team2v2', 'race', 'battle', 'sudden')", name='format_valid'
-        ),
+        CheckConstraint("format IS NULL OR format IN ('blitz', 'duel', 'battle')", name='format_valid'),
     )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid7)
     room_code: Mapped[str] = mapped_column(Text)
-    # Legacy rooms and timed treasure duels retain their world for a restored result.
     world: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Selected rules for battles; NULL for rows written before battles had formats.
     format: Mapped[str | None] = mapped_column(Text, nullable=True)

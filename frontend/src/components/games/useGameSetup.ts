@@ -3,7 +3,6 @@ import { CORE_TOPICS, getCoreFormulasByTopics } from '../../data/curatedCatalog'
 import type { ModeDifficulty } from '../../types/curriculum';
 import { dailyDeck, dayKey, levelPool, type GameMode } from '../../engine/games/engine';
 import { soundEngine } from '../../services/sound';
-import type { TreasureReplay } from '../../engine/games/treasure';
 import type { Run } from './PlayFrame';
 import type { Wallet } from './useWallet';
 import type { GamesViewProps } from './GamesView';
@@ -58,11 +57,11 @@ export function useArcadeRun(
   { srs, onClassic }: GamesViewProps,
 ) {
   const [runId, setRunId] = useState(0);
-  const [run, setRun] = useState<(Run & { replay?: TreasureReplay }) | null>(null);
+  const [run, setRun] = useState<Run | null>(null);
 
   const { level, selected, base } = setup;
   const cards = mode === 'classic' ? base : levelPool(base, level);
-  function start(replay?: TreasureReplay) {
+  function start() {
     window.scrollTo(0, 0);
     soundEngine.playClick();
     if (mode === 'classic') {
@@ -79,7 +78,6 @@ export function useArcadeRun(
       cards: isDaily ? dailyDeck(date) : cards,
       previous: progress,
       history: srs,
-      replay,
     });
   }
 
