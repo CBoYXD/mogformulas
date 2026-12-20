@@ -56,9 +56,7 @@ def server(cmd: list[str], cwd: Path, env: dict[str, str], health_url: str) -> I
 
 
 @contextmanager
-def stack(
-    mode: str = 'preview', *, frontend_host: str = '127.0.0.1', ollama_url: str | None = None
-) -> Iterator[tuple[str, str]]:
+def stack(mode: str = 'preview', *, frontend_host: str = '127.0.0.1') -> Iterator[tuple[str, str]]:
     with temporary_database() as db, TemporaryDirectory(prefix='mog-vite-') as cache:
         api_port, api = endpoint()
         env = dict(os.environ, ENVIRONMENT='local', DATABASE_URL=db, COOKIE_SECURE='false', API_URL=api)
@@ -75,8 +73,6 @@ def stack(
             launch = [*cli, 'preview', '--outDir', dest]
         elif mode != 'dev':
             raise ValueError('Use E2E_VITE_MODE=dev or preview')
-        if ollama_url is not None:
-            env['MOG_TUTOR_OLLAMA_URL'] = ollama_url
         backend = [
             sys.executable,
             '-m',

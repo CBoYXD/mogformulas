@@ -1,14 +1,10 @@
 import type { Mode } from '../types/assistant';
 export { actions, type Mode } from '../types/assistant';
 
-/** Only private installations collect a key. Shared sites can pair with a separate
- * local program. Neither messages nor session credentials go to web storage. */
-export const COMPANION = 'http://127.0.0.1:4147';
 export const providers = {
   openai: 'OpenAI',
   claude: 'Claude',
   gemini: 'Gemini',
-  ollama: 'Ollama',
 } as const;
 
 export const styles = { simple: 'Простими словами', detail: 'Покроково', brief: 'Стисло' };
@@ -16,9 +12,9 @@ export type Provider = keyof typeof providers;
 export type Style = keyof typeof styles;
 export interface Availability {
   personal: boolean;
-  school?: boolean;
+  server?: boolean;
 }
-type Transport = 'personal' | 'school' | 'companion';
+type Transport = 'personal' | 'server';
 export interface Exchange {
   question: string;
   reply: string;
@@ -58,24 +54,23 @@ function notify() {
 }
 
 async function request<T>(
-  endpoint: 'connect' | 'availability' | 'session' | 'ask' | 'permit' | 'redeem',
+  endpoint: 'connect' | 'connect-server' | 'availability' | 'session' | 'ask',
   body: object,
   signal?: AbortSignal,
-  { ticket, local, permit }: { ticket?: string; local?: boolean; permit?: string } = {},
+  ticket?: string,
 ): Promise<T> {
   const remove = endpoint === 'session';
   const headers = new Headers({ 'X-Mog-Tutor': '1', 'Content-Type': 'application/json' });
   if (ticket) headers.set('X-Tutor-Session', ticket);
-  if (permit) headers.set('X-Tutor-Permit', permit);
   const timeout = AbortSignal.timeout(endpoint === 'ask' ? 85_000 : 20_000);
   let response: Response;
   try {
-    response = await fetch((local ? COMPANION : '') + '/api/assistant/' + endpoint, {
+    response = await fetch('/api/assistant/' + endpoint, {
       method: remove ? 'DELETE' : 'POST',
       body: remove ? undefined : JSON.stringify(body),
       headers,
-      credentials: local ? 'omit' : 'same-origin',
-      mode: local ? 'cors' : 'same-origin',
+      credentials: 'same-origin',
+      mode: 'same-origin',
       referrerPolicy: 'same-origin',
       cache: 'no-store',
       redirect: 'error',
@@ -87,9 +82,7 @@ async function request<T>(
     throw new Error(
       timeout.aborted
         ? 'Час очікування вичерпано.'
-        : local
-          ? 'Перевірте, чи працює локальна програма для цього сайту й чи браузер дозволяє доступ до локальної мережі.'
-          : 'Немає зв’язку з сервером. Довідка та перевірка доступні без мережі.',
+        : 'Немає зв’язку з сервером. Перевірка виразів працює локально без мережі.',
     );
   }
   if (response.status === 204) return undefined as T;
@@ -105,10 +98,8 @@ export async function availability(signal: AbortSignal) {
   return request<Availability>('availability', {}, signal);
 }
 
-function revoke(ticket: string, transport: Transport) {
-  void request('session', {}, undefined, { ticket, local: transport === 'companion' }).catch(
-    () => {},
-  );
+function revoke(ticket: string) {
+  void request('session', {}, undefined, ticket).catch(() => {});
 }
 
 export function clearAssistantSession(): void {
@@ -118,7 +109,7 @@ export function clearAssistantSession(): void {
   clearTimeout(expiryTimer);
   if (!old) return;
   notify();
-  revoke(old.ticket, old.connection.transport);
+  revoke(old.ticket);
 }
 
 if (typeof window !== 'undefined') window.addEventListener('pagehide', clearAssistantSession);
@@ -143,37 +134,20 @@ interface Session {
   provider: Provider;
 }
 
-async function grant(signal: AbortSignal) {
-  const data = await request<{ permit: string }>('permit', {}, signal);
-  if (!/^[\w-]{43}$/.test(data.permit)) throw new Error('Сайт не підтвердив доступ до помічника.');
-  return data.permit;
-}
-
 export async function connect(
   provider: Provider,
   key: string,
   signal: AbortSignal,
-  transport: 'personal' | 'school' = 'personal',
 ): Promise<Connection> {
-  if (transport === 'school' && provider !== 'ollama') throw new Error('Доступна лише Ollama.');
   const started = generation;
-  const data = await request<Session>(
-    'connect',
-    provider === 'ollama' ? { provider } : { provider, key: key.trim() },
-    signal,
-  );
-  return openSession({ ...data, provider }, transport, signal, started);
+  const data = await request<Session>('connect', { provider, key: key.trim() }, signal);
+  return openSession({ ...data, provider }, 'personal', signal, started);
 }
 
-export async function pairCompanion(code: string, signal: AbortSignal) {
-  code = code.trim();
-  if (!/^mog-[\w-]{16}$/.test(code))
-    throw new Error('Вставте одноразовий код із локальної програми.');
+export async function connectServer(signal: AbortSignal): Promise<Connection> {
   const started = generation;
-  const permit = await grant(signal);
-  if (started !== generation || signal.aborted) throw new Error('Підключення скасовано.');
-  const data = await request<Session>('redeem', { code }, signal, { local: true, permit });
-  return openSession(data, 'companion', signal, started);
+  const data = await request<Session>('connect-server', {}, signal);
+  return openSession(data, 'server', signal, started);
 }
 
 function openSession(
@@ -192,7 +166,7 @@ function openSession(
     throw new Error('Сервер не надав список моделей.');
   }
   if (signal.aborted || started !== generation) {
-    revoke(data.ticket, transport);
+    revoke(data.ticket);
     throw new Error('Підключення скасовано.');
   }
   clearAssistantSession();
@@ -216,9 +190,6 @@ export async function askTutor({ history, ...turn }: Turn, signal: AbortSignal):
   const connection = getConnection();
   if (!connection || !active) throw new Error('Підключіть модель у налаштуваннях.');
   const { ticket } = active;
-  const local = connection.transport === 'companion';
-  const permit = local ? await grant(signal) : undefined;
-  if (active?.ticket !== ticket) throw new Error('Підключення завершено.');
   const data = await request<{ reply: string }>(
     'ask',
     {
@@ -230,7 +201,7 @@ export async function askTutor({ history, ...turn }: Turn, signal: AbortSignal):
         .map(({ question, reply }) => ({ question, reply: reply.slice(0, 4000) })),
     },
     signal,
-    { ticket, local, permit },
+    ticket,
   );
   if (active?.ticket !== ticket || !data.reply?.trim()) throw new Error('Підключення завершено.');
   return data.reply;

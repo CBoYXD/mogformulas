@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-from src.api.companion import create_companion
 from src.api.team_protocol import parse_client_message
 from src.main import create_app
 from src.schemas.team import BattleView, QueueView
@@ -28,13 +27,6 @@ def test_public_openapi_existing_operations_and_components() -> None:
     original['paths'].update(extra['paths'])
     original['components']['schemas'].update(extra['schemas'])
     assert actual == original
-
-
-def test_local_companion_has_separate_unchanged_contract() -> None:
-    companion = create_companion('https://demo.test')
-    assert companion.openapi_url is None
-    assert companion.openapi() == load('companion')
-    assert '/pair' not in create_app().openapi()['paths']
 
 
 def test_socket_schemas() -> None:

@@ -1,29 +1,38 @@
-"""Tutor model selection, competitive play restrictions and one-time companion permits."""
+"""Tutor model selection and competitive play restrictions."""
 
-import asyncio
-import secrets
 from dataclasses import dataclass
 from uuid import UUID
 
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.core.config import TutorSettings
 from src.core.exceptions import Conflict
-from src.schemas.assistant import Connect
+from src.schemas.assistant import Connect, Provider
 from src.services.assistant import providers, sessions
-from src.services.assistant.sessions import Expired
-from src.services.auth.service import hash_token
+from src.services.assistant.sessions import Disabled
 from src.services.ratings import minute
 from src.services.team.hub import Hub
-
-MAX_PERMITS = 512
-PERMIT_SECONDS = 60
 
 
 @dataclass(frozen=True)
 class Owner:
     binding: str
     account: str | None
+
+
+def server_config() -> tuple[Provider, SecretStr, str] | None:
+    cfg = TutorSettings()
+    raw_provider = cfg.provider.strip().lower()
+    raw_key = cfg.api_key.strip()
+    raw_model = cfg.model.strip()
+    if not (raw_provider and raw_key and raw_model):
+        return None
+    try:
+        provider = Provider(raw_provider)
+    except ValueError:
+        return None
+    return provider, SecretStr(raw_key), raw_model
 
 
 async def check_battle(uid: str, hub: Hub, sessionmaker: async_sessionmaker[AsyncSession]) -> None:
@@ -36,25 +45,14 @@ async def check_battle(uid: str, hub: Hub, sessionmaker: async_sessionmaker[Asyn
 
 async def connect(context: sessions.SessionContext, data: Connect, owner: Owner) -> dict[str, object]:
     model_ids = await providers.models(data.provider, data.key)
-    if owner.account and (model := TutorSettings().school_model):
-        if model not in model_ids:
-            raise Conflict('Модель школи недоступна. Зверніться до адміністратора.')
-        model_ids = [model]
-    return sessions.create(context, data, model_ids, owner.binding, owner.account)
+    return sessions.create(context, data, model_ids, owner.binding, owner.account, is_server=False)
 
 
-def issue_permit(active: dict[str, Owner], owner: Owner) -> str:
-    if len(active) >= MAX_PERMITS:
-        raise Conflict('Забагато одночасних запитів. Спробуйте за хвилину.')
-    token = secrets.token_urlsafe(32)
-    active[token] = Owner(hash_token('companion:' + owner.binding), owner.account)
-    asyncio.get_running_loop().call_later(PERMIT_SECONDS, active.pop, token, None)
-    return token
-
-
-def consume_permit(active: dict[str, Owner], token: str) -> Owner:
-    # A match may have started since the tab requested permission. Consume first to prevent replay.
-    owner = active.pop(token, None)
-    if not owner:
-        raise Expired
-    return owner
+async def connect_server(context: sessions.SessionContext, owner: Owner) -> dict[str, object]:
+    cfg = server_config()
+    if cfg is None:
+        raise Disabled('ШІ-репетитор не налаштований на сервері.')
+    provider, key, model = cfg
+    return sessions.create(
+        context, Connect(provider=provider, key=key), [model], owner.binding, owner.account, is_server=True
+    )

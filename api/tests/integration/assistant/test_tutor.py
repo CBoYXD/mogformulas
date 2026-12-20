@@ -3,6 +3,7 @@
 import asyncio
 import base64
 import json
+from collections import OrderedDict
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
@@ -16,10 +17,11 @@ from src.services.assistant import sessions
 from src.services.auth.service import SESSION_COOKIE
 from src.services.ratings import minute
 from tests.helpers import register
-from tests.ollama import MODEL, REPLY, ollama
 
 ORIGIN = 'http://localhost:3000'
+MODEL = 'gpt-test'
 KEY = 'stub-secret-for-tests'
+REPLY = 'Спочатку квадрат косинуса, потім мінус і квадрат синуса.'
 PHOTO = base64.b64encode(b'\xff\xd8\xffabc\xff\xd9').decode()
 PROVIDERS = {
     'openai': (
@@ -46,20 +48,22 @@ PROVIDERS = {
         {'content': [{'type': 'thinking', 'text': 'hidden'}, {'type': 'text', 'text': 'ok'}]},
         'https://api.anthropic.com/v1/messages',
     ),
-    'ollama': (
-        'local-test:latest',
-        {'models': [{'name': 'local-test:latest'}, {'name': 'remote:cloud'}]},
-        {'message': {'content': 'ok', 'thinking': 'hidden'}},
-        'http://127.0.0.1:11434/api/chat',
-    ),
 }
 
 
 @pytest.fixture
 def tutor(app, monkeypatch):
-    monkeypatch.delenv('MOG_TUTOR_PERSONAL_ORIGIN', raising=False)
-    monkeypatch.delenv('MOG_TUTOR_OLLAMA_URL', raising=False)
+    for var in (
+        'MOG_TUTOR_PERSONAL_ORIGIN',
+        'MOG_TUTOR_PROVIDER',
+        'MOG_TUTOR_API_KEY',
+        'MOG_TUTOR_MODEL',
+        'MOG_TUTOR_DAILY_LIMIT',
+    ):
+        monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv('ENVIRONMENT', 'local')
+    monkeypatch.setattr(sessions, '_reply_cache', OrderedDict())
+    monkeypatch.setattr(sessions, '_daily_usage', {})
     get_settings.cache_clear()
     return app
 
@@ -70,6 +74,32 @@ def client(tutor, origin=ORIGIN):
         base_url=origin + '/api/assistant/',
         headers={'Origin': origin, 'X-Mog-Tutor': '1'},
     )
+
+
+def stub_openai(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    reply: str = REPLY,
+    fail_first: int = 0,
+) -> list[str]:
+    calls: list[str] = []
+    remaining_failures = fail_first
+
+    async def transport(_, request: httpx.Request) -> httpx.Response:
+        nonlocal remaining_failures
+        if request.method == 'GET':
+            return httpx.Response(200, json={'data': [{'id': MODEL}]})
+        body = json.loads(request.content)
+        calls.append(body['input'][-1]['content'])
+        if remaining_failures > 0:
+            remaining_failures -= 1
+            return httpx.Response(500, json={'error': 'upstream error'})
+        return httpx.Response(
+            200, json={'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': reply}]}]}
+        )
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', transport)
+    return calls
 
 
 @pytest.mark.parametrize('provider', PROVIDERS)
@@ -83,13 +113,12 @@ async def test_connect_ask_forget(tutor, provider, monkeypatch, caplog):
 
     monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', transport)
     async with client(tutor) as tab:
-        assert (await tab.post('availability')).json() == {'personal': True}
-        connected = await tab.post(
-            'connect', json={'provider': provider, 'key': None if provider == 'ollama' else KEY}
-        )
+        assert (await tab.post('availability')).json() == {'personal': True, 'server': False}
+        connected = await tab.post('connect', json={'provider': provider, 'key': KEY})
         assert connected.status_code == 200
         assert connected.headers['cache-control'] == 'no-store'
         assert connected.json()['models'] == [model]
+        assert connected.json()['provider'] == provider
         assert KEY not in connected.text
         assert sent[0].method == 'GET'
         tab.headers['x-tutor-session'] = connected.json()['ticket']
@@ -116,9 +145,6 @@ async def test_connect_ask_forget(tutor, provider, monkeypatch, caplog):
         assert KEY not in raw
         for request in sent:
             assert KEY not in str(request.url)
-            if provider == 'ollama':
-                assert KEY not in str(request.headers)
-                assert not body['stream']
             if provider == 'claude':
                 assert request.headers['x-api-key'] == KEY
                 assert request.headers['anthropic-version']
@@ -144,21 +170,29 @@ async def test_personal_origin_only(tutor, monkeypatch):
             {'X-Mog-Tutor': ''},
             {'Sec-Fetch-Site': 'cross-site'},
         ):
-            assert (await tab.post('availability', headers=headers)).json() == {'personal': False}
+            assert (await tab.post('availability', headers=headers)).json() == {
+                'personal': False,
+                'server': False,
+            }
             assert (
-                await tab.post('connect', headers=headers, json={'provider': 'ollama'})
+                await tab.post('connect', headers=headers, json={'provider': 'openai', 'key': KEY})
             ).status_code == 403
+            assert (await tab.post('connect-server', headers=headers)).status_code == 403
     monkeypatch.setenv('ENVIRONMENT', 'production')
     get_settings.cache_clear()
     async with client(tutor, 'https://personal.test') as tab:
-        assert (await tab.post('availability')).json() == {'personal': False}
+        assert (await tab.post('availability')).json() == {'personal': False, 'server': False}
         monkeypatch.setenv('MOG_TUTOR_PERSONAL_ORIGIN', 'https://other.test')
-        assert (await tab.post('availability')).json() == {'personal': False}
+        assert (await tab.post('availability')).json() == {'personal': False, 'server': False}
         monkeypatch.setenv('MOG_TUTOR_PERSONAL_ORIGIN', 'https://personal.test')
-        assert (await tab.post('availability')).json() == {'personal': True}
+        assert (await tab.post('availability')).json() == {'personal': True, 'server': False}
+        monkeypatch.setenv('MOG_TUTOR_PROVIDER', 'openai')
+        monkeypatch.setenv('MOG_TUTOR_API_KEY', KEY)
+        monkeypatch.setenv('MOG_TUTOR_MODEL', MODEL)
+        assert (await tab.post('availability')).json() == {'personal': True, 'server': True}
     monkeypatch.setenv('MOG_TUTOR_PERSONAL_ORIGIN', ORIGIN)
     async with client(tutor) as tab:
-        assert (await tab.post('availability')).json() == {'personal': False}
+        assert (await tab.post('availability')).json() == {'personal': False, 'server': True}
 
 
 @pytest.mark.parametrize('code', [302, 400, 401, 429, 500])
@@ -177,7 +211,8 @@ async def test_never_echo_upstream_details_or_follow_redirects(tutor, monkeypatc
         assert len(requests) == 1
         for invalid in (
             {'provider': 'openai', 'key': KEY + '\nx'},
-            {'provider': 'ollama', 'key': KEY},
+            {'provider': 'openai', 'key': 'short'},
+            {'provider': 'openai'},
             {'provider': 'unknown', 'key': KEY},
             {'provider': 'claude', 'key': KEY, 'server': 'https://other.test/'},
         ):
@@ -191,58 +226,57 @@ async def test_never_echo_upstream_details_or_follow_redirects(tutor, monkeypatc
 async def test_session_expiry_revokes_the_ticket_before_generation(tutor, monkeypatch):
     # The live duel guard also runs with two authenticated sockets in test_match.
     monkeypatch.setattr(sessions, 'LIFETIME_SECONDS', 0)
-    with ollama() as (url, prompts):
-        monkeypatch.setenv('MOG_TUTOR_OLLAMA_URL', url)
-        async with client(tutor) as tab:
-            connection = await tab.post('connect', json={'provider': 'ollama'})
-            tab.headers['x-tutor-session'] = connection.json()['ticket']
-            expired = asyncio.Event()
-            asyncio.get_running_loop().call_later(0.001, expired.set)
-            await asyncio.wait_for(expired.wait(), 1)
-            assert not tutor.state.tutor_sessions
-            ask = {'question': 'Порадь мнемоніки', 'model': MODEL}
-            assert (await tab.post('ask', json=ask)).status_code == 401
-            assert prompts == []
+    prompts = stub_openai(monkeypatch)
+    async with client(tutor) as tab:
+        connection = await tab.post('connect', json={'provider': 'openai', 'key': KEY})
+        tab.headers['x-tutor-session'] = connection.json()['ticket']
+        expired = asyncio.Event()
+        asyncio.get_running_loop().call_later(0.001, expired.set)
+        await asyncio.wait_for(expired.wait(), 1)
+        assert not tutor.state.tutor_sessions
+        ask = {'question': 'Порадь мнемоніки', 'model': MODEL}
+        assert (await tab.post('ask', json=ask)).status_code == 401
+        assert prompts == []
 
 
 async def test_ranked_minute_guard_checks_kyiv_day_and_completion(tutor, monkeypatch, sessionmaker):
     now = datetime(2026, 12, 21, 22, 30, tzinfo=UTC)
     monkeypatch.setattr(minute, 'clock', lambda: now)
-    with ollama() as (url, calls):
-        monkeypatch.setenv('MOG_TUTOR_OLLAMA_URL', url)
-        async with client(tutor) as tab:
-            tab.base_url = ORIGIN
-            player = await register(tab, 'rival')
-            connected = await tab.post('/api/assistant/connect', json={'provider': 'ollama'})
-            tab.headers['x-tutor-session'] = connected.json()['ticket']
-            ask = {'question': 'Порадь мнемоніки', 'model': MODEL}
-            path = '/api/assistant/ask'
-            root = '/api/ratings/minute'
-            started = (await tab.post(root + '/start')).json()
-            assert started['day'] == '2026-12-22'
-            now += timedelta(seconds=59)
-            blocked = await tab.post(path, json=ask)
-            assert blocked.status_code == 409 and 'хвилини' in blocked.json()['error']
-            assert calls == []
-            now += timedelta(seconds=1)
-            assert (await tab.post(path, json=ask)).json() == {'reply': REPLY}
+    calls = stub_openai(monkeypatch)
+    async with client(tutor) as tab:
+        tab.base_url = ORIGIN
+        player = await register(tab, 'rival')
+        connected = await tab.post('/api/assistant/connect', json={'provider': 'openai', 'key': KEY})
+        tab.headers['x-tutor-session'] = connected.json()['ticket']
+        ask1 = {'question': 'Порадь мнемоніки', 'model': MODEL}
+        ask2 = {'question': 'Поясни похідну', 'model': MODEL}
+        path = '/api/assistant/ask'
+        root = '/api/ratings/minute'
+        started = (await tab.post(root + '/start')).json()
+        assert started['day'] == '2026-12-22'
+        now += timedelta(seconds=59)
+        blocked = await tab.post(path, json=ask1)
+        assert blocked.status_code == 409 and 'хвилини' in blocked.json()['error']
+        assert calls == []
+        now += timedelta(seconds=1)
+        assert (await tab.post(path, json=ask1)).json() == {'reply': REPLY}
 
-            # The next Kyiv day has a fresh contest. Finish all questions before time runs out.
-            now += timedelta(days=1)
-            attempt = (await tab.post(root + '/start')).json()
-            assert attempt['day'] == '2026-12-23'
-            assert (await tab.post(path, json=ask)).status_code == 409
-            for index in range(minute.LIMIT):
-                answer = {'day': attempt['day'], 'index': index, 'choice': 0}
-                saved = await tab.post(root + '/answer', json=answer)
-                assert saved.json()['answered'] == index + 1
-            readback = (await tab.get(root)).json()
-            assert readback['remainingMs'] == 0 and len(readback['reviews']) == minute.LIMIT
-            async with sessionmaker() as db:
-                row = await db.get(RankedMinute, (now.astimezone(minute.KYIV).date(), UUID(player['uid'])))
-                assert row and len(row.choices) == minute.LIMIT and row.started_at == now
-            assert (await tab.post(path, json=ask)).json() == {'reply': REPLY}
-            assert calls == [ask['question'], ask['question']]
+        # The next Kyiv day has a fresh contest. Finish all questions before time runs out.
+        now += timedelta(days=1)
+        attempt = (await tab.post(root + '/start')).json()
+        assert attempt['day'] == '2026-12-23'
+        assert (await tab.post(path, json=ask2)).status_code == 409
+        for index in range(minute.LIMIT):
+            answer = {'day': attempt['day'], 'index': index, 'choice': 0}
+            saved = await tab.post(root + '/answer', json=answer)
+            assert saved.json()['answered'] == index + 1
+        readback = (await tab.get(root)).json()
+        assert readback['remainingMs'] == 0 and len(readback['reviews']) == minute.LIMIT
+        async with sessionmaker() as db:
+            row = await db.get(RankedMinute, (now.astimezone(minute.KYIV).date(), UUID(player['uid'])))
+            assert row and len(row.choices) == minute.LIMIT and row.started_at == now
+        assert (await tab.post(path, json=ask2)).json() == {'reply': REPLY}
+        assert calls == [ask1['question'], ask2['question']]
 
 
 async def test_only_one_request_and_disconnect_stops_pending_work(tutor, monkeypatch):
@@ -251,7 +285,7 @@ async def test_only_one_request_and_disconnect_stops_pending_work(tutor, monkeyp
 
     async def paused(_, request):
         if request.method == 'GET':
-            return httpx.Response(200, json={'models': [{'name': 'local'}]})
+            return httpx.Response(200, json={'data': [{'id': MODEL}]})
         started.set()
         try:
             await asyncio.Event().wait()
@@ -260,12 +294,105 @@ async def test_only_one_request_and_disconnect_stops_pending_work(tutor, monkeyp
 
     monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', paused)
     async with client(tutor) as tab, asyncio.timeout(3):
-        ticket = (await tab.post('connect', json={'provider': 'ollama'})).json()['ticket']
+        ticket = (await tab.post('connect', json={'provider': 'openai', 'key': KEY})).json()['ticket']
         tab.headers['x-tutor-session'] = ticket
-        data = {'model': 'local', 'question': '2 + 2?'}
+        data = {'model': MODEL, 'question': '2 + 2?'}
         first = asyncio.create_task(tab.post('ask', json=data))
         await started.wait()
         assert (await tab.post('ask', json=data)).status_code == 409
         assert (await tab.delete('session')).status_code == 204
         assert (await first).status_code == 401
         assert stopped.is_set()
+
+
+async def test_server_connect_requires_authentication(tutor, monkeypatch):
+    monkeypatch.setenv('MOG_TUTOR_PROVIDER', 'openai')
+    monkeypatch.setenv('MOG_TUTOR_API_KEY', KEY)
+    monkeypatch.setenv('MOG_TUTOR_MODEL', MODEL)
+    async with client(tutor) as tab:
+        tab.base_url = ORIGIN
+        assert (await tab.post('/api/assistant/availability')).json() == {'personal': True, 'server': True}
+
+        unauthenticated = await tab.post('/api/assistant/connect-server')
+        assert unauthenticated.status_code == 401
+        assert 'вхід' in unauthenticated.json()['error']
+        assert getattr(tutor.state, 'tutor_sessions', {}) == {}
+
+        tab.cookies.set(SESSION_COOKIE, 'invalid-cookie-token')
+        assert (await tab.post('/api/assistant/connect-server')).status_code == 401
+        tab.cookies.clear()
+
+        await register(tab, 'server_student')
+        connected = await tab.post('/api/assistant/connect-server')
+        assert connected.status_code == 200
+        assert connected.headers['cache-control'] == 'no-store'
+        assert connected.json()['models'] == [MODEL]
+        assert connected.json()['provider'] == 'openai'
+        assert KEY not in connected.text
+
+        monkeypatch.delenv('MOG_TUTOR_API_KEY')
+        assert (await tab.post('/api/assistant/connect-server')).status_code == 403
+
+
+async def test_server_session_enforces_daily_limit_and_does_not_burn_quota_on_provider_error(
+    tutor, monkeypatch
+):
+    monkeypatch.setenv('MOG_TUTOR_PROVIDER', 'openai')
+    monkeypatch.setenv('MOG_TUTOR_API_KEY', KEY)
+    monkeypatch.setenv('MOG_TUTOR_MODEL', MODEL)
+    monkeypatch.setenv('MOG_TUTOR_DAILY_LIMIT', '2')
+    calls = stub_openai(monkeypatch, fail_first=1)
+
+    async with client(tutor) as tab:
+        tab.base_url = ORIGIN
+        await register(tab, 'quota_student')
+        connected = await tab.post('/api/assistant/connect-server')
+        assert connected.status_code == 200
+        tab.headers['x-tutor-session'] = connected.json()['ticket']
+
+        failed = await tab.post('/api/assistant/ask', json={'model': MODEL, 'question': 'Перше питання'})
+        assert failed.status_code == 502
+        assert len(calls) == 1
+
+        first = await tab.post('/api/assistant/ask', json={'model': MODEL, 'question': 'Перше питання'})
+        assert first.status_code == 200 and first.json() == {'reply': REPLY}
+        second = await tab.post('/api/assistant/ask', json={'model': MODEL, 'question': 'Друге питання'})
+        assert second.status_code == 200 and second.json() == {'reply': REPLY}
+        assert len(calls) == 3
+
+        blocked = await tab.post('/api/assistant/ask', json={'model': MODEL, 'question': 'Третє питання'})
+        assert blocked.status_code == 409
+        assert 'ліміт' in blocked.json()['error']
+        assert len(calls) == 3
+
+        assert (await tab.delete('/api/assistant/session')).status_code == 204
+        reconnected = await tab.post('/api/assistant/connect-server')
+        assert reconnected.status_code == 200
+        tab.headers['x-tutor-session'] = reconnected.json()['ticket']
+        still_blocked = await tab.post(
+            '/api/assistant/ask', json={'model': MODEL, 'question': 'Четверте питання'}
+        )
+        assert still_blocked.status_code == 409
+        assert len(calls) == 3
+
+
+async def test_personal_byok_session_not_blocked_by_daily_limit(tutor, monkeypatch):
+    monkeypatch.setenv('MOG_TUTOR_DAILY_LIMIT', '1')
+    calls = stub_openai(monkeypatch)
+
+    async with client(tutor) as tab:
+        tab.base_url = ORIGIN
+        await register(tab, 'byok_student')
+        connected = await tab.post('/api/assistant/connect', json={'provider': 'openai', 'key': KEY})
+        assert connected.status_code == 200
+        tab.headers['x-tutor-session'] = connected.json()['ticket']
+
+        for idx in range(3):
+            response = await tab.post(
+                '/api/assistant/ask', json={'model': MODEL, 'question': f'Питання {idx}'}
+            )
+            assert response.status_code == 200
+            assert response.json() == {'reply': REPLY}
+
+        assert len(calls) == 3
+        assert sessions._daily_usage == {}

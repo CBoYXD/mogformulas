@@ -6,7 +6,6 @@ from fastapi import Depends, Request, Response
 
 from src.core.config import TutorSettings, get_settings
 from src.core.exceptions import NotAuthenticated
-from src.schemas.assistant import Connect, Permit, Provider
 from src.services.assistant import service, sessions
 from src.services.assistant.sessions import Disabled, Expired, Session
 from src.services.auth.service import SESSION_COOKIE, hash_token
@@ -26,14 +25,6 @@ async def session_context(request: Request) -> sessions.SessionContext:
     )
 
 
-async def permits(request: Request) -> dict[str, service.Owner]:
-    state = request.app.state
-    if not hasattr(state, 'tutor_permits'):
-        state.tutor_permits = {}
-    active: dict[str, service.Owner] = state.tutor_permits
-    return active
-
-
 async def check_battle(request: Request, uid: str | None) -> None:
     if uid:
         state = request.app.state
@@ -41,7 +32,6 @@ async def check_battle(request: Request, uid: str | None) -> None:
 
 
 SessionContext = Annotated[sessions.SessionContext, Depends(session_context)]
-Permits = Annotated[dict[str, service.Owner], Depends(permits)]
 
 
 async def no_store(response: Response) -> None:
@@ -62,13 +52,8 @@ def origin(request: Request) -> str:
     return ''
 
 
-def school(source: str) -> bool:
-    return source.startswith('https://') and source == TutorSettings().school_origin
-
-
 def personal(request: Request, source: str) -> bool:
-    # A shared origin always wins over a conflicting private setting.
-    if not source or school(source):
+    if not source:
         return False
     if get_settings().environment == 'local' and request.url.hostname in LOOPBACK:
         return True
@@ -80,11 +65,6 @@ async def require_site(request: Request) -> str:
     if not source:
         raise Disabled
     return source
-
-
-async def require_companion(request: Request) -> None:
-    if request.headers.get('x-mog-companion') != '1' or request.headers.get('origin'):
-        raise Disabled
 
 
 def owner(request: Request, source: str) -> str:
@@ -104,62 +84,47 @@ async def account_id(request: Request) -> str | None:
 
 async def availability(request: Request) -> dict[str, bool]:
     source = origin(request)
-    result = {'personal': personal(request, source)}
-    if school(source):
-        try:
-            result['school'] = bool(await account_id(request))
-        except Expired:
-            result['school'] = False
-    return result
+    return {
+        'personal': personal(request, source),
+        'server': bool(source and service.server_config() is not None),
+    }
 
 
 SiteOrigin = Annotated[str, Depends(require_site)]
 
 
-async def connection_owner(data: Connect, request: Request, source: SiteOrigin) -> service.Owner:
-    uid = None
-    if school(source):
-        if data.provider is not Provider.OLLAMA:
-            raise Disabled
-        uid = await account_id(request)
-        if not uid:
-            raise NotAuthenticated
-        await check_battle(request, uid)
-    elif not personal(request, source):
+async def connection_owner(request: Request, source: SiteOrigin) -> service.Owner:
+    if not personal(request, source):
         raise Disabled
+    uid = await account_id(request)
+    await check_battle(request, uid)
     return service.Owner(owner(request, source), uid)
 
 
-async def require_disconnect(request: Request, source: SiteOrigin, context: SessionContext) -> None:
-    if school(source):
-        sessions.current(context, owner(request, source))
+async def server_owner(request: Request, source: SiteOrigin) -> service.Owner:
+    if service.server_config() is None:
+        raise Disabled
+    uid = await account_id(request)
+    if uid is None:
+        raise NotAuthenticated
+    await check_battle(request, uid)
+    return service.Owner(owner(request, source), uid)
 
 
 async def current_session(request: Request, source: SiteOrigin, context: SessionContext) -> Session:
     session = sessions.current(context, owner(request, source))
     uid = await account_id(request)
-    if school(source):
-        if not uid or session.account != uid or session.provider is not Provider.OLLAMA:
+    if session.is_server:
+        if service.server_config() is None:
             raise Disabled
+        if uid is None:
+            raise NotAuthenticated
     elif not personal(request, source):
         raise Disabled
     await check_battle(request, uid)
     return session
 
 
-async def permit_owner(request: Request, source: SiteOrigin) -> service.Owner:
-    uid = await account_id(request)
-    await check_battle(request, uid)
-    return service.Owner(owner(request, source), uid)
-
-
-async def permit_binding(request: Request, data: Permit, active: Permits) -> str:
-    grant = service.consume_permit(active, data.permit)
-    await check_battle(request, grant.account)
-    return grant.binding
-
-
-PermitBinding = Annotated[str, Depends(permit_binding)]
 ConnectionOwner = Annotated[service.Owner, Depends(connection_owner)]
-PermitOwner = Annotated[service.Owner, Depends(permit_owner)]
+ServerOwner = Annotated[service.Owner, Depends(server_owner)]
 CurrentSession = Annotated[Session, Depends(current_session)]

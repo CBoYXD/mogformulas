@@ -2,20 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   CircleAlert,
-  ExternalLink,
   Eye,
   EyeOff,
   KeyRound,
   LoaderCircle,
+  Sparkles,
   Unplug,
 } from 'lucide-react';
 import {
-  COMPANION,
   availability,
   clearAssistantSession,
   configure,
   connect,
-  pairCompanion,
+  connectServer,
   providers,
   styles,
   type Availability,
@@ -48,384 +47,237 @@ function Connected({ connection, update, finish }: Props & { connection: Connect
       }}
     >
       <div className="tutor-panel flex items-center gap-3">
-        <Check className="text-good shrink-0" size={20} />
-        <div>
-          <h3 className="ui-heading">{providers[connection.provider]} підключено</h3>
-          {connection.transport !== 'personal' && (
-            <p className="text-ink-2">
-              {connection.transport === 'school'
-                ? 'Через сервер сайту'
-                : 'Через програму на цьому пристрої'}
-            </p>
-          )}
-          <p className="ui-label mt-1">
-            До{' '}
-            {new Date(connection.expires).toLocaleTimeString('uk-UA', {
-              hour: '2-digit',
-              minute: '2-digit',
-            })}{' '}
-            або перезавантаження сторінки
+        <Check size={19} className="shrink-0 text-good" />
+        <div className="min-w-0 grow">
+          <p className="font-semibold">
+            {providers[connection.provider]}
+            {connection.transport === 'server' ? ' · вбудований ключ' : ' · підключено'}
           </p>
+          <p className="ui-label truncate">{model}</p>
         </div>
-      </div>
-      <label className="tutor-label">
-        Модель
-        <select className="ui-input" value={model} onChange={(e) => setModel(e.target.value)}>
-          {connection.models.map((m) => (
-            <option key={m}>{m}</option>
-          ))}
-        </select>
-      </label>
-      <label className="tutor-label">
-        Стиль пояснення
-        <select
-          className="ui-input"
-          value={style}
-          onChange={(e) => setStyle(e.target.value as Style)}
-        >
-          {Object.entries(styles).map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p className="ui-label">
-        Виберіть модель, яка працює з текстом. Для перевірки фото потрібна підтримка зображень.
-        Перевірка підключення лише завантажила список доступних моделей.
-      </p>
-      {error && (
-        <p role="alert" className="ui-alert p-3">
-          {error}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <button type="submit" className="ui-btn ui-btn-primary">
-          Застосувати й перейти до чату
-        </button>
         <button
           type="button"
-          className="ui-btn ui-btn-secondary"
+          className="ui-btn ui-btn-secondary shrink-0"
           onClick={() => {
             clearAssistantSession();
             update(null);
           }}
         >
-          <Unplug size={16} />
-          Від’єднати
+          <Unplug size={15} />
+          Вимкнути
         </button>
       </div>
-    </form>
-  );
-}
 
-function SharedSettings({ school, update }: Pick<Props, 'update'> & Pick<Availability, 'school'>) {
-  const [busy, setBusy] = useState<'school' | 'companion' | null>(null);
-  const [error, setError] = useState('');
-  const pending = useRef<AbortController | null>(null);
-  const code = useRef<HTMLInputElement>(null);
-  useEffect(() => () => pending.current?.abort(), []);
-  async function start(kind: 'school' | 'companion') {
-    if (busy) return;
-    const controller = new AbortController();
-    pending.current = controller;
-    setBusy(kind);
-    setError('');
-    try {
-      const connection =
-        kind === 'school'
-          ? await connect('ollama', '', controller.signal, 'school')
-          : await pairCompanion(code.current?.value ?? '', controller.signal);
-      if (!controller.signal.aborted) update(connection);
-    } catch (failure) {
-      if (!controller.signal.aborted) setError((failure as Error).message);
-    } finally {
-      if (!controller.signal.aborted) setBusy(null);
-    }
-  }
-  return (
-    <div className="tutor-stack">
-      {school !== undefined && (
-        <div className="tutor-panel tutor-stack">
-          <div>
-            <h3 className="ui-heading">Ollama на сервері сайту</h3>
-            <p className="text-ink-2 mt-1">
-              {school
-                ? 'Ключ не потрібен. Після надсилання сервер опрацює ваше запитання й вибрані вкладення.'
-                : 'Увійдіть у свій обліковий запис, щоб користуватися моделлю сайту без власного ключа.'}
-            </p>
-          </div>
-          {school && (
-            <button
-              type="button"
-              className="ui-btn ui-btn-primary"
-              onClick={() => void start('school')}
-              disabled={Boolean(busy)}
-            >
-              {busy === 'school' && <LoaderCircle size={17} className="animate-spin" />}
-              Підключити Ollama
-            </button>
-          )}
-        </div>
-      )}
-      <div className="tutor-panel tutor-stack">
-        <div>
-          <h3 className="ui-heading">Власний ключ або модель</h3>
-          <p className="text-ink-2 mt-1">
-            Підключіть OpenAI, Claude, Gemini або Ollama через локальну програму на цьому ж
-            комп’ютері. Ключ API вводьте лише в ній. Тут потрібен тільки одноразовий код.
-          </p>
-        </div>
-        <details className="tutor-context">
-          <summary>Як отримати код</summary>
-          <div className="tutor-stack mt-3">
-            <p>1. Встановіть uv. У папці api вашої копії mogformulas виконайте цю команду.</p>
-            <code className="tutor-command">
-              uv run --frozen python -m src.api.companion --origin {window.location.origin}
-            </code>
-            <p>
-              2. Відкрийте локальну сторінку, перевірте адресу дозволеного сайту й виберіть
-              провайдера. Врахуйте умови й вартість API.
-            </p>
-            <button
-              className="ui-btn ui-btn-secondary"
-              type="button"
-              onClick={() => window.open(COMPANION, '_blank', 'noopener,noreferrer')}
-            >
-              <ExternalLink size={16} /> Відкрити на пристрої
-            </button>
-            <p>
-              3. Скопіюйте код сюди протягом трьох хвилин. Браузер може попросити дозволу на доступ
-              до локальної мережі.
-            </p>
-          </div>
-        </details>
-        <form
-          className="tutor-stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void start('companion');
-          }}
-        >
-          <label className="tutor-label">
-            Одноразовий код
-            <input
-              ref={code}
-              type="text"
-              className="ui-input"
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              required
-              maxLength={20}
-              disabled={Boolean(busy)}
-              placeholder="mog-…"
-            />
-          </label>
-          <button
-            className={school ? 'ui-btn ui-btn-secondary' : 'ui-btn ui-btn-primary'}
-            disabled={Boolean(busy)}
-            type="submit"
+      {connection.models.length > 1 && (
+        <label className="block space-y-1.5">
+          <span className="text-sm font-semibold">Модель</span>
+          <select
+            className="ui-input"
+            value={model}
+            onChange={(event) => setModel(event.target.value)}
           >
-            {busy === 'companion' && <LoaderCircle size={17} className="animate-spin" />}
-            Підключити за кодом
-          </button>
-        </form>
+            {connection.models.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      <div className="space-y-1.5">
+        <span className="block text-sm font-semibold">Стиль пояснень</span>
+        <div className="ui-segment-track">
+          {(Object.entries(styles) as Array<[Style, string]>).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className="ui-choice"
+              aria-pressed={style === id}
+              onClick={() => setStyle(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
+
       {error && (
-        <p role="alert" className="ui-alert p-3">
+        <p role="alert" className="ui-alert flex items-center gap-2 p-3 text-sm">
+          <CircleAlert size={16} />
           {error}
         </p>
       )}
-      {busy && (
-        <button
-          className="ui-link"
-          onClick={() => {
-            pending.current?.abort();
-            setBusy(null);
-          }}
-        >
-          Скасувати підключення
-        </button>
-      )}
-      <p className="ui-label">Довідка, перевірка й чернетка працюють без підключення.</p>
-    </div>
+      <button type="submit" className="ui-btn ui-btn-gold w-full">
+        До чату
+      </button>
+    </form>
   );
 }
 
-export function Settings(props: Props) {
-  const [provider, setProvider] = useState<Provider>('openai');
-  const [status, setStatus] = useState<'loading' | 'offline' | Availability>('loading');
-  const [shown, setShown] = useState(false);
+export function Settings({ connection, update, finish }: Props) {
+  const [avail, setAvail] = useState<Availability | null>(null);
+  const [provider, setProvider] = useState<Provider>('gemini');
+  const [key, setKey] = useState('');
+  const [showKey, setShowKey] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const key = useRef<HTMLInputElement>(null);
-  const pending = useRef<AbortController | null>(null);
-  useEffect(() => () => pending.current?.abort(), []);
+  const abortRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
-    if (props.connection || status !== 'loading') return;
-    const controller = new AbortController();
-    void availability(controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setStatus(result);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setStatus('offline');
-      });
+    const ctrl = new AbortController();
+    availability(ctrl.signal)
+      .then((res) => setAvail(res))
+      .catch(() => setAvail({ personal: false, server: false }));
     return () => {
-      controller.abort();
+      ctrl.abort();
+      abortRef.current?.abort();
     };
-  }, [status, props.connection]);
-  if (props.connection) return <Connected {...props} connection={props.connection} />;
-  if (typeof status === 'object' && status.personal !== true)
-    return <SharedSettings update={props.update} school={status.school} />;
-  const local = provider === 'ollama';
+  }, []);
+
+  if (connection) {
+    return <Connected connection={connection} update={update} finish={finish} />;
+  }
+
+  async function handleServerConnect() {
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setBusy(true);
+    setError('');
+    try {
+      update(await connectServer(ctrl.signal));
+      finish();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handlePersonalConnect(event: React.FormEvent) {
+    event.preventDefault();
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setBusy(true);
+    setError('');
+    try {
+      update(await connect(provider, key, ctrl.signal));
+      setKey('');
+      finish();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!avail) {
+    return (
+      <div className="flex items-center gap-2 py-6 text-sm text-ink-2">
+        <LoaderCircle size={16} className="animate-spin" />
+        Перевіряємо доступність ШІ-репетитора…
+      </div>
+    );
+  }
+
   return (
-    <form
-      className="tutor-stack"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        if (typeof status !== 'object' || !status.personal || busy) return;
-        const controller = new AbortController();
-        pending.current = controller;
-        setBusy(true);
-        setError('');
-        setShown(false);
-        try {
-          const promise = connect(provider, key.current?.value ?? '', controller.signal);
-          if (key.current) key.current.value = '';
-          const connection = await promise;
-          if (!controller.signal.aborted) props.update(connection);
-        } catch (e) {
-          if (!controller.signal.aborted) setError((e as Error).message);
-        } finally {
-          if (!controller.signal.aborted) setBusy(false);
-        }
-      }}
-    >
+    <div className="tutor-stack">
       <div>
-        <h3 className="ui-heading text-lg">Підключіть ШІ-репетитора</h3>
-        <p className="ui-intro mt-1">
-          Розберіть помилку, попросіть підказку без готової відповіді або покажіть розв’язання на
-          фото.
+        <h3 className="ui-heading text-base">ШІ-репетитор</h3>
+        <p className="mt-1 text-sm text-ink-2">
+          Працює через хмарну модель (OpenAI, Claude або Gemini). Локальна перевірка виразів у
+          вкладці «Перевірка» працює без ключа.
         </p>
       </div>
-      {status === 'loading' && (
-        <p role="status" className="ui-label">
-          Перевіряємо доступність…
-        </p>
-      )}
-      {status === 'offline' && (
-        <div className="tutor-panel tutor-stack">
-          <p className="flex items-start gap-2">
-            <CircleAlert size={18} className="text-mark shrink-0 mt-0.5" />
-            Сервер помічника недоступний. Запустіть API або перевірте з’єднання.
+
+      {avail.server && (
+        <div className="tutor-panel space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-good">
+            <Sparkles size={16} />
+            Серверний ШІ-репетитор готовий
+          </div>
+          <p className="text-sm text-ink-2">
+            Ключ налаштований на сервері — натисніть кнопку, щоб почати чат.
           </p>
-          <p className="text-ink-2">Довідка й перевірка виразів працюють тут без підключення.</p>
           <button
             type="button"
-            className="ui-btn ui-btn-secondary"
-            onClick={() => setStatus('loading')}
+            disabled={busy}
+            className="ui-btn ui-btn-gold w-full"
+            onClick={() => void handleServerConnect()}
           >
-            Спробувати ще раз
+            {busy ? <LoaderCircle size={16} className="animate-spin" /> : <Sparkles size={16} />}
+            Увімкнути ШІ-репетитора
           </button>
         </div>
       )}
-      {typeof status === 'object' && status.personal && (
-        <>
-          <label className="tutor-label">
-            Провайдер
-            <select
-              className="ui-input"
-              value={provider}
-              disabled={busy}
-              onChange={(e) => {
-                setProvider(e.target.value as Provider);
-                setShown(false);
-                setError('');
-              }}
-            >
-              {Object.entries(providers).map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                  {id === 'ollama' ? ' · локально' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!local ? (
-            <div>
-              <label className="tutor-label" htmlFor="tutor-key">
-                Ключ API {providers[provider]}
-              </label>
-              <div className="relative mt-1.5">
-                <input
-                  ref={key}
-                  key={provider}
-                  id="tutor-key"
-                  type={shown ? 'text' : 'password'}
-                  required
-                  disabled={busy}
-                  spellCheck={false}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  autoComplete="off"
-                  minLength={8}
-                  maxLength={512}
-                  className="ui-input !pr-12"
-                  placeholder="Вставте ключ"
-                />
-                <button
-                  type="button"
-                  className="ui-icon-btn absolute right-0.5 top-0.5 !border-0 !bg-transparent"
-                  aria-label={shown ? 'Приховати ключ' : 'Показати ключ'}
-                  onClick={() => setShown((v) => !v)}
-                >
-                  {shown ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
-              </div>
-              <p className="ui-label mt-2">
-                Використовуйте лише власний сервер і ключ. Запити до API можуть оплачуватися окремо
-                від підписки на чат.
-              </p>
-            </div>
-          ) : (
-            <p className="ui-label">
-              Запустіть Ollama на сервері й завантажте локальну модель. Ключ не потрібен.
-            </p>
-          )}
-          <div className="tutor-panel flex items-start gap-3">
-            <KeyRound size={17} className="text-mark shrink-0 mt-0.5" />
-            <p>
-              {local ? 'Підключення' : 'Ключ'} зберігається в пам’яті сервера до 30 хвилин. Під час
-              перевірки завантажиться список моделей. Навчальні дані надійдуть у модель лише коли ви
-              надішлете запитання.
-            </p>
+
+      {avail.personal && (
+        <form className="tutor-panel tutor-stack" onSubmit={(e) => void handlePersonalConnect(e)}>
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <KeyRound size={16} className="text-mark" />
+            Власний API-ключ (локальний / приватний режим)
+          </p>
+          <div className="ui-segment-track">
+            {(Object.entries(providers) as Array<[Provider, string]>).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className="ui-choice"
+                aria-pressed={provider === id}
+                onClick={() => {
+                  setProvider(id);
+                  setError('');
+                }}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-          {error && (
-            <p role="alert" className="ui-alert p-3">
-              {error}
-            </p>
-          )}
-          <button type="submit" disabled={busy} className="ui-btn ui-btn-primary">
-            {busy && <LoaderCircle className="animate-spin" size={17} />}
-            {busy ? 'Перевірка…' : 'Перевірити підключення'}
-          </button>
-          {busy && (
+          <div className="relative">
+            <input
+              type={showKey ? 'text' : 'password'}
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              placeholder={`API-ключ ${providers[provider]}`}
+              autoComplete="off"
+              required
+              minLength={8}
+              className="ui-input pr-11"
+            />
             <button
               type="button"
-              className="ui-link"
-              onClick={() => {
-                pending.current?.abort();
-                setBusy(false);
-              }}
+              aria-label={showKey ? 'Сховати ключ' : 'Показати ключ'}
+              className="ui-icon-btn absolute right-1.5 top-1/2 -translate-y-1/2 !border-transparent !bg-transparent"
+              onClick={() => setShowKey((prev) => !prev)}
             >
-              Скасувати підключення
+              {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
-          )}
-        </>
+          </div>
+          <p className="ui-label">
+            Ключ тримається лише в оперативній пам’яті вкладки/сесії й не зберігається в браузері.
+          </p>
+          <button type="submit" disabled={busy || key.trim().length < 8} className="ui-btn ui-btn-gold w-full">
+            {busy ? <LoaderCircle size={16} className="animate-spin" /> : 'Підключити'}
+          </button>
+        </form>
       )}
-    </form>
+
+      {!avail.server && !avail.personal && (
+        <div className="ui-notice p-4 text-sm text-ink-2">
+          ШІ-репетитор на цьому сервері ще не налаштований. Для запуску задайте змінні середовища{' '}
+          <code>MOG_TUTOR_PROVIDER</code>, <code>MOG_TUTOR_API_KEY</code> та{' '}
+          <code>MOG_TUTOR_MODEL</code>.
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="ui-alert flex items-center gap-2 p-3 text-sm">
+          <CircleAlert size={16} className="shrink-0" />
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

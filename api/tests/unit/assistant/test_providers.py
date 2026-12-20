@@ -15,6 +15,6 @@ def test_text_only_prompt_and_missing_reply(provider):
 
 def test_truncation_is_visible():
     reply = providers.reply_text(
-        Provider.OLLAMA, {'message': {'content': 'Перша частина'}, 'done_reason': 'length'}
+        Provider.CLAUDE, {'content': [{'type': 'text', 'text': 'Перша частина'}], 'stop_reason': 'max_tokens'}
     )
     assert 'скорочено' in reply

@@ -1,15 +1,13 @@
-"""Protocol adapters. No user-supplied URLs, follow-up requests, tools, or raw upstream errors."""
+"""Protocol adapters for cloud AI providers (OpenAI, Claude, Gemini)."""
 
 import asyncio
 import json
 import re
 from typing import Any
-from urllib.parse import urlsplit
 
 import httpx
 from pydantic import SecretStr
 
-from src.core.config import TutorSettings
 from src.core.exceptions import ApiError, BadRequest
 from src.schemas.assistant import Ask, Provider
 from src.services.assistant.prompts import conversation, instructions
@@ -30,27 +28,10 @@ class ProviderError(ApiError):
 
 
 def api_root(provider: Provider) -> str:
-    if provider is not Provider.OLLAMA:
-        return API_ROOTS[provider]
-    # A Docker deployment may use a private Ollama sidecar. Only the operator sets this.
-    host = (TutorSettings().ollama_url or 'http://127.0.0.1:11434').rstrip('/')
-    parts = urlsplit(host)
-    if (
-        parts.scheme not in ('http', 'https')
-        or not parts.hostname
-        or parts.username
-        or parts.password
-        or parts.path
-        or parts.query
-        or parts.fragment
-    ):
-        raise ProviderError('Перевірте адресу Ollama у конфігурації сервера.')
-    return host + '/api'
+    return API_ROOTS[provider]
 
 
 def headers(provider: Provider, key: SecretStr | None) -> dict[str, str]:
-    if provider is Provider.OLLAMA:
-        return {}
     if not key:
         raise BadRequest('Потрібен ключ API.')
     secret = key.get_secret_value()
@@ -99,8 +80,6 @@ async def send(
     except TimeoutError, httpx.TimeoutException:
         raise ProviderError('Відповідь забарилася. Спробуйте коротше запитання.') from None
     except httpx.HTTPError, ValueError, RecursionError:
-        if provider is Provider.OLLAMA:
-            raise ProviderError('Перевірте, чи запущено Ollama на сервері та завантажено модель.') from None
         raise ProviderError from None
 
 
@@ -109,10 +88,10 @@ def items(value: object) -> list[Payload]:
 
 
 async def models(provider: Provider, key: SecretStr | None) -> list[str]:
-    payload = await send(provider, key, '/tags' if provider is Provider.OLLAMA else '/models')
+    payload = await send(provider, key, '/models')
     names: list[str] = []
     for row in items(payload.get('data' if provider in (Provider.OPENAI, Provider.CLAUDE) else 'models')):
-        name = row.get('name') if provider in (Provider.GEMINI, Provider.OLLAMA) else row.get('id')
+        name = row.get('name') if provider is Provider.GEMINI else row.get('id')
         if not isinstance(name, str):
             continue
         if provider is Provider.GEMINI:
@@ -120,12 +99,7 @@ async def models(provider: Provider, key: SecretStr | None) -> list[str]:
             if not isinstance(methods, list) or 'generateContent' not in methods:
                 continue
             name = name.removeprefix('models/')
-        if provider is Provider.OLLAMA:
-            if 'cloud' in name.lower() or row.get('remote_host') or row.get('remote_model'):
-                continue
-            if not re.fullmatch(r'[\w./:-]{1,160}', name, re.ASCII):
-                continue
-        elif not re.fullmatch(r'[a-zA-Z0-9][-a-zA-Z0-9.:_]{0,159}', name):
+        if not re.fullmatch(r'[a-zA-Z0-9][-a-zA-Z0-9.:_]{0,159}', name):
             continue
         if provider is Provider.OPENAI and not re.match(r'^(gpt-|o\d|chatgpt-|ft:)', name):
             continue
@@ -135,7 +109,7 @@ async def models(provider: Provider, key: SecretStr | None) -> list[str]:
             continue
         names.append(name)
     if not names:
-        raise ProviderError('Немає доступних текстових моделей. Перевірте доступ або встановіть модель.')
+        raise ProviderError('Немає доступних текстових моделей. Перевірте ключ або доступ.')
     return list(dict.fromkeys(names))[:200]
 
 
@@ -169,25 +143,16 @@ def generation(provider: Provider, ask: Ask) -> tuple[str, Payload]:
             'messages': messages,
             'max_tokens': OUTPUT_TOKENS,
         }
-    if provider is Provider.GEMINI:
-        contents: list[Payload] = [
-            {'role': 'model' if m['role'] == 'assistant' else 'user', 'parts': [{'text': m['content']}]}
-            for m in messages
-        ]
-        if photo:
-            contents[-1]['parts'].append({'inline_data': {'mime_type': 'image/jpeg', 'data': photo}})
-        return f'/models/{ask.model}:generateContent', {
-            'system_instruction': {'parts': [{'text': system}]},
-            'contents': contents,
-            'generationConfig': {'maxOutputTokens': OUTPUT_TOKENS},
-        }
+    contents: list[Payload] = [
+        {'role': 'model' if m['role'] == 'assistant' else 'user', 'parts': [{'text': m['content']}]}
+        for m in messages
+    ]
     if photo:
-        last['images'] = [photo]
-    return '/chat', {
-        'model': ask.model,
-        'messages': [{'role': 'system', 'content': system}, *messages],
-        'stream': False,
-        'options': {'num_predict': OUTPUT_TOKENS},
+        contents[-1]['parts'].append({'inline_data': {'mime_type': 'image/jpeg', 'data': photo}})
+    return f'/models/{ask.model}:generateContent', {
+        'system_instruction': {'parts': [{'text': system}]},
+        'contents': contents,
+        'generationConfig': {'maxOutputTokens': OUTPUT_TOKENS},
     }
 
 
@@ -203,7 +168,7 @@ def reply_text(provider: Provider, data: Payload) -> str:
         ]
     elif provider is Provider.CLAUDE:
         texts = [part.get('text') for part in items(data.get('content')) if part.get('type') == 'text']
-    elif provider is Provider.GEMINI:
+    else:
         texts = [
             part.get('text')
             for turn in items(data.get('candidates'))[:1]
@@ -211,9 +176,6 @@ def reply_text(provider: Provider, data: Payload) -> str:
             for part in items(turn['content'].get('parts'))
             if not part.get('thought')
         ]
-    else:
-        message = data.get('message')
-        texts = [message.get('content')] if isinstance(message, dict) else []
     reply = '\n'.join(s for s in texts if isinstance(s, str)).strip()
     if not reply:
         raise ProviderError('Модель не повернула текст. Спробуйте уточнити питання або змінити модель.')
@@ -221,7 +183,6 @@ def reply_text(provider: Provider, data: Payload) -> str:
         len(reply) > 12_000
         or data.get('status') == 'incomplete'
         or data.get('stop_reason') == 'max_tokens'
-        or data.get('done_reason') == 'length'
         or any(row.get('finishReason') == 'MAX_TOKENS' for row in items(data.get('candidates')))
     )
     if truncated:

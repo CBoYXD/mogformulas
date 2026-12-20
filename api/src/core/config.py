@@ -28,11 +28,15 @@ def get_settings() -> Settings:
 
 
 class TutorSettings(BaseSettings):
-    """Provider settings shared by the optional companion and the site."""
+    """Server-hosted AI tutor settings (`MOG_TUTOR_*`)."""
 
     model_config = SettingsConfigDict(env_prefix='MOG_TUTOR_', env_file=None, extra='ignore')
 
+    # Optional private BYOK HTTPS origin.
     personal_origin: str = ''
-    school_origin: str = ''
-    school_model: str = ''
-    ollama_url: str = ''
+    # Optional built-in server AI provider ('openai' | 'claude' | 'gemini').
+    provider: str = ''
+    api_key: str = ''
+    model: str = ''
+    # Daily per-user message limit when using the built-in server AI key.
+    daily_limit: int = 25

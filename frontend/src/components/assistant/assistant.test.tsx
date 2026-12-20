@@ -3,18 +3,16 @@ import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AssistantContent } from './AssistantContent';
 import { TutorText } from './TutorText';
-import { Guide } from './Guide';
 import { CORE_FORMULA_MAP } from '../../data/curatedCatalog';
 import { createInitialSrsRecord } from '../../engine/srs';
 import {
-  COMPANION,
   availability,
   askTutor,
   clearAssistantSession,
   configure,
   connect,
+  connectServer,
   getConnection,
-  pairCompanion,
   preparePhoto,
 } from '../../services/tutor';
 import {
@@ -29,19 +27,10 @@ test('tutor has interactive tools without a connection', () => {
   const markup = renderToStaticMarkup(
     <AssistantContent onClose={() => {}} formulaId="m-trig-a9" question="Як запам’ятати?" />,
   );
-  for (const text of [
-    'Довідка',
-    'Перевірка',
-    'Чернетка',
-    'ШІ-репетитор',
-    'Перевірити себе',
-    'Аркуш для розв’язання',
-    'Зберегти PNG',
-    'Гумка',
-    'Скасувати',
-    'Варіант 1 − 2cos²α',
-  ])
+  for (const text of ['Перевірка', 'ШІ-репетитор'])
     assert.ok(markup.includes(text), text);
+  assert.ok(!markup.includes('Чернетка'));
+  assert.ok(!markup.includes('Аркуш для розв’язання'));
   assert.ok(!markup.includes('type="password"'));
   assert.ok(!markup.includes('type="file"'));
 });
@@ -69,14 +58,6 @@ test('the formula guide covers common confusions and prioritizes personal review
   assert.ok(targeted.length && targeted.every((f) => f.topicId === 'alg-integ'));
   const foundation = recommendations({}, 100, 'alg-linear');
   assert.ok(foundation.length && foundation.every((f) => f.topicId === 'alg-linear'));
-  const basics = renderToStaticMarkup(
-    <AssistantContent onClose={() => {}} formulaId={foundation[0].id} />,
-  );
-  assert.ok(basics.includes(foundation[0].title));
-  const markup = renderToStaticMarkup(
-    <Guide mode="plan" connected={false} discuss={() => {}} choose={() => {}} context="" />,
-  );
-  assert.ok(markup.includes('День 7'));
 });
 
 test('provider text renders supported math without accepting HTML or arbitrary links', () => {
@@ -140,8 +121,6 @@ test('a key goes to connect only, conversations are bounded and a logout revokes
     assert.equal(sent[2].init.method, 'DELETE');
     await assert.rejects(askTutor(question, signal));
     assert.equal(sent.length, 3);
-    await connect('ollama', key, signal);
-    assert.deepEqual(JSON.parse(String(sent[3].init.body)), { provider: 'ollama' });
   } finally {
     clearAssistantSession();
     globalThis.fetch = original;
@@ -156,96 +135,54 @@ test('blocked or oversized files do not reach the image decoder', async () => {
   await assert.rejects(preparePhoto({ type: 'image/png', size: 11000000 } as File), /10 МБ/);
 });
 
-test('shared sites need a deliberate pairing and only the local program receives the code and questions', async () => {
+test('server-hosted AI tutor connects with one click and never exposes a key', async () => {
   const original = globalThis.fetch;
   const signal = new AbortController().signal;
   const sent: { url: string; init: RequestInit }[] = [];
-  const code = 'mog-' + 'a'.repeat(16);
-  const ticket = 'ticket-from-companion';
-  let permitNumber = 0;
-  let playing = false;
+  const ticket = 'ticket-from-server';
   try {
     globalThis.fetch = async (input, init = {}) => {
       const url = String(input);
       sent.push({ url, init });
-      if (url.endsWith('/availability')) return Response.json({ personal: false, school: false });
-      if (url.endsWith('/permit')) {
-        if (playing) return Response.json({ error: 'Під час дуелі' }, { status: 409 });
-        return Response.json({ permit: String(++permitNumber).repeat(43) });
-      }
-      if (url.endsWith('/redeem'))
+      if (url.endsWith('/availability')) return Response.json({ personal: false, server: true });
+      if (url.endsWith('/connect-server'))
         return Response.json({
-          provider: 'claude',
+          provider: 'gemini',
           ticket,
-          models: ['claude-haiku'],
+          models: ['gemini-2.5-flash'],
           lifetime: 1800,
         });
       if (url.endsWith('/ask')) return Response.json({ reply: 'Крок' });
       return new Response(null, { status: 204 });
     };
-    assert.deepEqual(await availability(signal), { personal: false, school: false });
-    await assert.rejects(pairCompanion('not-a-code', signal));
-    await assert.rejects(connect('openai', 'not-for-the-site', signal, 'school'));
-    assert.equal(sent.length, 1);
-    const link = await pairCompanion(code, signal);
-    assert.equal(link.transport, 'companion');
-    assert.equal(link.provider, 'claude');
-    const turn = {
-      question: 'Що далі?',
-      photo: 'jpeg',
-      mode: 'check' as const,
-      history: [],
-      context: 'Формула',
-    };
-    assert.equal(await askTutor(turn, signal), 'Крок');
-    playing = true;
-    await assert.rejects(askTutor(turn, signal), /дуелі/);
-    clearAssistantSession();
-    const site = sent.filter((entry) => entry.url.startsWith('/api/'));
-    assert.deepEqual(
-      site.map(({ url }) => url.split('/').pop()),
-      ['availability', 'permit', 'permit', 'permit'],
+    assert.deepEqual(await availability(signal), { personal: false, server: true });
+    const link = await connectServer(signal);
+    assert.equal(link.transport, 'server');
+    assert.equal(link.provider, 'gemini');
+    assert.equal(
+      await askTutor(
+        { question: 'Що далі?', mode: 'check', history: [], context: 'Формула' },
+        signal,
+      ),
+      'Крок',
     );
-    for (const { init } of site) {
-      assert.equal(init.credentials, 'same-origin');
-      assert.equal(init.body, '{}');
-      assert.ok(!new Headers(init.headers).has('X-Tutor-Session'));
-    }
-    const local = sent.filter((entry) => entry.url.startsWith(COMPANION + '/api/'));
-    assert.equal(local.length, 3);
-    for (const { init } of local) {
-      assert.equal(init.credentials, 'omit');
-      assert.equal(init.mode, 'cors');
-      assert.equal(init.redirect, 'error');
-    }
-    assert.equal(JSON.parse(String(local[0].init.body)).code, code);
-    assert.equal(new Headers(local[0].init.headers).get('X-Tutor-Permit'), '1'.repeat(43));
-    assert.equal(new Headers(local[1].init.headers).get('X-Tutor-Permit'), '2'.repeat(43));
-    assert.equal(new Headers(local[1].init.headers).get('X-Tutor-Session'), ticket);
-    assert.equal(JSON.parse(String(local[1].init.body)).photo, 'jpeg');
-    assert.equal(local[2].init.method, 'DELETE');
-  } finally {
     clearAssistantSession();
-    globalThis.fetch = original;
-  }
-});
-
-test('switching accounts while the site checks permission prevents a localhost request', async () => {
-  const original = globalThis.fetch;
-  let count = 0;
-  try {
-    globalThis.fetch = async () => {
-      count++;
-      clearAssistantSession();
-      return Response.json({ permit: 'x'.repeat(43) });
-    };
-    await assert.rejects(
-      pairCompanion('mog-' + 'b'.repeat(16), new AbortController().signal),
-      /скасовано/,
-    );
-    assert.equal(count, 1);
     assert.equal(getConnection(), null);
+    assert.deepEqual(
+      sent.map(({ url }) => url),
+      [
+        '/api/assistant/availability',
+        '/api/assistant/connect-server',
+        '/api/assistant/ask',
+        '/api/assistant/session',
+      ],
+    );
+    for (const { init } of sent) {
+      assert.equal(init.credentials, 'same-origin');
+      assert.equal(init.mode, 'same-origin');
+    }
   } finally {
+    clearAssistantSession();
     globalThis.fetch = original;
   }
 });

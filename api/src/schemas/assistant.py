@@ -5,41 +5,30 @@ import binascii
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 
 class Provider(StrEnum):
     OPENAI = 'openai'
     CLAUDE = 'claude'
     GEMINI = 'gemini'
-    OLLAMA = 'ollama'
 
 
 class RequestBody(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
 
 
-class Redeem(RequestBody):
-    code: str = Field(pattern=r'^mog-[a-zA-Z0-9_-]{16}$', repr=False)
-
-
-class Permit(RequestBody):
-    permit: str = Field(pattern=r'^[a-zA-Z0-9_-]{43}$', repr=False)
-
-
 class Connect(RequestBody):
     provider: Provider
-    key: SecretStr | None = Field(default=None, exclude=True, repr=False)
+    key: SecretStr = Field(exclude=True, repr=False)
 
-    @model_validator(mode='after')
-    def check_key(self) -> Connect:
-        value = self.key.get_secret_value() if self.key else ''
-        if self.provider is Provider.OLLAMA:
-            if value:
-                raise ValueError('Ollama needs no key')
-        elif not 8 <= len(value) <= 512 or not all(33 <= ord(c) <= 126 for c in value):
+    @field_validator('key')
+    @classmethod
+    def check_key(cls, key: SecretStr) -> SecretStr:
+        value = key.get_secret_value()
+        if not 8 <= len(value) <= 512 or not all(33 <= ord(c) <= 126 for c in value):
             raise ValueError('Invalid key')
-        return self
+        return key
 
 
 class Exchange(RequestBody):

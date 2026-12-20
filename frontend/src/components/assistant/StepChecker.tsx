@@ -146,7 +146,7 @@ export function StepChecker({
           Вводьте x, π, e, +, −, *, /, ^, sin(x), cos(x), tan(x), ln(x), exp(x), sqrt(x) або abs(x).
           Кути в радіанах.{kind === 'integral' ? ' Довільну сталу +C можна опустити.' : ''}
         </p>
-        <button className="ui-btn ui-btn-primary" type="submit">
+        <button className="ui-btn ui-btn-gold" type="submit">
           Перевірити {kind === 'integral' ? 'похідною' : 'у точках'}
         </button>
       </form>

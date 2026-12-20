@@ -1,21 +1,17 @@
 import { useSyncExternalStore, useState } from 'react';
 import {
-  BookOpen,
   Calculator,
   MessageCircleQuestion,
-  PenLine,
+  MessageSquareText,
   Settings2,
-  Sparkles,
   X,
 } from 'lucide-react';
 import type { FormulaItem } from '../../types/curriculum';
 import { getConnection, subscribeConnection, type Mode } from '../../services/tutor';
 import { findGuideFormula, inferMode, tutorContext } from '../../engine/assistant/studySupport';
-import { Guide } from './Guide';
 import { StepChecker } from './StepChecker';
 import { Chat, prompts } from './Chat';
 import { Settings } from './Settings';
-import { Scratchpad } from './Scratchpad';
 import './assistant.css';
 
 interface Props {
@@ -28,15 +24,12 @@ interface Props {
 }
 
 const tools = [
-  ['guide', 'Довідка', BookOpen],
   ['verify', 'Перевірка', Calculator],
-  ['write', 'Чернетка', PenLine],
-  ['chat', 'ШІ-репетитор', Sparkles],
+  ['chat', 'ШІ-репетитор', MessageSquareText],
 ] as const;
 type Tab = (typeof tools)[number][0] | 'settings';
 
 export function AssistantContent({
-  playerId,
   onClose,
   question = '',
   formulaId,
@@ -44,7 +37,7 @@ export function AssistantContent({
   settings = false,
 }: Props) {
   const connection = useSyncExternalStore(subscribeConnection, getConnection, () => null);
-  const [tab, setTab] = useState<Tab>(settings ? 'settings' : connection ? 'chat' : 'guide');
+  const [tab, setTab] = useState<Tab>(settings ? 'settings' : connection ? 'chat' : 'verify');
   const [formula, setFormula] = useState<FormulaItem | undefined>(() =>
     formulaId ? findGuideFormula(formulaId) : undefined,
   );
@@ -52,19 +45,16 @@ export function AssistantContent({
   const [text, setText] = useState(question.slice(0, 2000) || (formulaId ? prompts.explain : ''));
   const [extra, setExtra] = useState(context);
   const [photo, setPhoto] = useState('');
-  function choose(next?: FormulaItem) {
-    setFormula(next);
-    const returnToPlan = !next && inferMode(question) === 'plan';
-    setMode(returnToPlan ? 'plan' : 'explain');
-    setText(returnToPlan ? question.slice(0, 2000) : next ? prompts.explain : '');
-    setExtra(returnToPlan ? context : '');
-    setPhoto('');
-  }
+
   function discuss(nextMode: Mode, prompt: string) {
+    setFormula(undefined);
+    setExtra('');
+    setPhoto('');
     setMode(nextMode);
     if (prompt) setText(prompt);
     setTab(connection ? 'chat' : 'settings');
   }
+
   const showSettings = tab === 'settings' || (tab === 'chat' && !connection);
   return (
     <>
@@ -72,16 +62,18 @@ export function AssistantContent({
         <header>
           <MessageCircleQuestion size={21} className="text-mark" />
           <h2 className="ui-heading grow text-lg">Помічник</h2>
-          <button
-            type="button"
-            title="Налаштування ШІ"
-            aria-label="Налаштування ШІ"
-            aria-pressed={showSettings}
-            className="ui-icon-btn"
-            onClick={() => setTab(showSettings ? (connection ? 'chat' : 'guide') : 'settings')}
-          >
-            <Settings2 size={17} />
-          </button>
+          {connection && (
+            <button
+              type="button"
+              title="Налаштування ШІ"
+              aria-label="Налаштування ШІ"
+              aria-pressed={showSettings}
+              className="ui-icon-btn"
+              onClick={() => setTab(showSettings ? 'chat' : 'settings')}
+            >
+              <Settings2 size={17} />
+            </button>
+          )}
           <button
             type="button"
             className="ui-icon-btn"
@@ -99,63 +91,27 @@ export function AssistantContent({
           {tools.map(([id, label, Icon]) => (
             <button
               key={id}
+              type="button"
               className="ui-choice"
               aria-label={label}
               aria-pressed={tab === id || (id === 'chat' && showSettings)}
               onClick={() => setTab(id === 'chat' && !connection ? 'settings' : id)}
             >
               <Icon size={16} />
-              {id === 'chat' ? (
-                <>
-                  <span className="tutor-wide">{label}</span>
-                  <span className="tutor-narrow">ШІ</span>
-                </>
-              ) : (
-                label
-              )}
+              <span>{label}</span>
             </button>
           ))}
         </div>
       </div>
-      <div className="tutor-body" hidden={tab !== 'guide'}>
-        <Guide
-          playerId={playerId}
-          formula={formula}
-          choose={choose}
-          mode={mode}
-          context={extra}
-          connected={Boolean(connection)}
-          discuss={discuss}
-        />
-      </div>
       <div className="tutor-body" hidden={tab !== 'verify'}>
         <StepChecker
           discuss={(prompt) => {
-            choose();
             discuss('check', prompt);
-          }}
-        />
-      </div>
-      <div className="tutor-body" hidden={tab !== 'write'}>
-        <Scratchpad
-          replacing={Boolean(photo)}
-          attach={(jpeg) => {
-            setPhoto(jpeg);
-            if (!text.trim() || Object.values(prompts).includes(text)) {
-              setMode('check');
-              setText(prompts.check);
-            }
-            setTab(connection ? 'chat' : 'settings');
           }}
         />
       </div>
       {showSettings && (
         <div className="tutor-body">
-          {photo && (
-            <p className="ui-label mb-3">
-              Знімок готовий до перевірки. Підключіть модель і перегляньте запит перед надсиланням.
-            </p>
-          )}
           <Settings
             connection={connection}
             update={(value) => {
@@ -177,7 +133,6 @@ export function AssistantContent({
             setText={setText}
             photo={photo}
             setPhoto={setPhoto}
-            onWrite={() => setTab('write')}
             title={formula?.title}
             context={tutorContext(formula, extra)}
             settings={() => setTab('settings')}

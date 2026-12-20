@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { PenLine, ImagePlus, LoaderCircle, Send, Settings2, Square, Trash2, X } from 'lucide-react';
+import { ImagePlus, LoaderCircle, Send, Settings2, Square, Trash2, X } from 'lucide-react';
 import {
   actions,
   askTutor,
@@ -19,7 +19,6 @@ interface Props {
   setText: Dispatch<SetStateAction<string>>;
   photo: string;
   setPhoto: Dispatch<SetStateAction<string>>;
-  onWrite: () => void;
   context: string;
   title?: string;
   settings: () => void;
@@ -54,7 +53,6 @@ export function Chat({
   setText,
   photo,
   setPhoto,
-  onWrite,
   title,
   settings,
 }: Props) {
@@ -286,10 +284,6 @@ export function Chat({
             <ImagePlus size={17} />
             {reading ? 'Обробка…' : photo ? 'Змінити фото' : 'Додати фото'}
           </button>
-          <button type="button" className="ui-link" disabled={waiting || reading} onClick={onWrite}>
-            <PenLine size={16} />
-            Чернетка
-          </button>
           {waiting ? (
             <button
               type="button"
@@ -312,12 +306,8 @@ export function Chat({
         </div>
         <p className="ui-label">
           До {providers[connection.provider]}
-          {connection.transport === 'companion'
-            ? ' через локальну програму'
-            : connection.transport === 'school'
-              ? ' на сервері сайту'
-              : ''}{' '}
-          надсилаються запитання, додані дані й до 4 останніх пар реплік. Перевіряйте відповіді ШІ.
+          {connection.transport === 'server' ? ' через сервер сайту' : ''} надсилаються запитання,
+          додані дані й до 4 останніх пар реплік. Перевіряйте відповіді ШІ.
         </p>
       </form>
     </section>
