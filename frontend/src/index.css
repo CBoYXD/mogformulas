@@ -367,7 +367,7 @@
       color 140ms ease;
   }
 
-  .ui-choice:hover:not(:disabled) {
+  .ui-choice:where(:hover:not(:disabled)) {
     border-color: var(--ui-line);
     color: var(--ui-ink);
   }
@@ -395,13 +395,13 @@
     background: transparent;
   }
 
-  .ui-segment-track > .ui-choice:hover:not(:disabled) {
+  .ui-segment-track > .ui-choice:where(:hover:not(:disabled)) {
     border-color: transparent;
     background: rgba(255, 255, 255, 0.04);
     color: var(--ui-ink);
   }
 
-  [data-theme='light'] .ui-segment-track > .ui-choice:hover:not(:disabled) {
+  [data-theme='light'] .ui-segment-track > .ui-choice:where(:hover:not(:disabled):not([aria-pressed='true'], [aria-selected='true'])) {
     background: rgba(22, 20, 18, 0.05);
   }
 
@@ -1196,4 +1196,40 @@
       margin: 12px auto 0;
     }
   }
+}
+
+/* Navigation stays reachable on phones without covering the study area. */
+@media (max-width: 1023px) {
+  .ui-bar .ui-tab { flex-direction:column; padding: 3px 0; gap:4px; font-size:clamp(10px,2.65vw,13px); min-height:42px; }
+  .ui-bar .ui-tab svg { width:18px; height:18px }
+}
+@media (min-width: 1024px) and (max-width: 1260px) {
+  .ui-bar .ui-tab {font-size:13px;padding-inline:6px}
+  .ui-bar .ui-tab svg {display:none}
+  .ui-bar .nav-profile > span {display:none}
+}
+@media (min-width:1261px) {
+  .ui-bar .nav-inner {width:min(calc(100% - 56px),80rem)}
+  .ui-bar .nav-profile > span {max-width:6rem}
+}
+@media (max-width:420px) {
+  .ui-bar .nav-inner {width:calc(100% - 20px)}
+  .ui-bar .ui-tag {padding:2px!important}
+}
+.study #library {margin-top:1.5rem}
+
+/* A full row prevents one long expression from displacing a single answer. */
+[data-world='classic'] .ui-answers:has([data-latex]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+}
+[data-world='classic'] .ui-answer[data-latex] {
+  flex-direction:row;
+  min-height:4.25rem;
+}
+[data-world='classic'] .ui-answer[data-latex] .ui-answer-key {
+  margin:0 0 0 .7rem;
+}
+[data-world='classic'] .ui-answer[data-latex]>span:nth-child(2) {
+  align-items:flex-start;
 }

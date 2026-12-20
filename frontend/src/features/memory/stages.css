@@ -1,0 +1,18 @@
+[data-stage='0'] {
+  --stage: color-mix(in srgb, var(--ui-ink) 15%, var(--ui-page));
+}
+[data-stage='1'] {
+  --stage: #d2926d;
+}
+[data-stage='2'] {
+  --stage: #3acc91;
+}
+[data-stage='3'] {
+  --stage: #69affb;
+}
+[data-stage='4'] {
+  --stage: #b492ff;
+}
+[data-stage='5'] {
+  --stage: #efb73d;
+}

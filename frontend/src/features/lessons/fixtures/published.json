@@ -1,0 +1,498 @@
+{
+  "alg-fsu": {
+    "square": ["m-fsu-1", "m-fsu-2", "m-fsu-3", "m-fsu-8"],
+    "cubes": ["m-fsu-4", "m-fsu-5", "m-fsu-6", "m-fsu-7"],
+    "percent": ["m-fsu-9", "m-fsu-10", "m-fsu-11"]
+  },
+  "alg-powers": {
+    "exponents": [
+      "m-pow-1",
+      "m-pow-2",
+      "m-pow-3",
+      "m-pow-4",
+      "m-pow-5",
+      "m-pow-6",
+      "m-pow-14",
+      "m-pow-15",
+      "m-pow-16"
+    ],
+    "roots": [
+      "m-pow-7",
+      "m-pow-8",
+      "m-pow-9",
+      "m-pow-10",
+      "m-pow-11",
+      "m-pow-12",
+      "m-pow-13",
+      "m-pow-17",
+      "m-pow-18"
+    ]
+  },
+  "alg-quad": {
+    "quadratic": [
+      "m-quad-1",
+      "m-quad-2",
+      "m-quad-3",
+      "m-quad-11",
+      "m-quad-12",
+      "m-quad-13",
+      "m-quad-14",
+      "m-quad-15",
+      "m-quad-16"
+    ],
+    "vieta": ["m-quad-4", "m-quad-5", "m-quad-6", "m-quad-7", "m-quad-8"],
+    "slope": ["m-quad-9", "m-quad-10", "m-quad-17", "m-quad-18", "m-quad-19", "m-quad-20"]
+  },
+  "alg-prog": {
+    "arithmetic": ["m-prog-1", "m-prog-2", "m-prog-3", "m-prog-4"],
+    "geometric": ["m-prog-5", "m-prog-6", "m-prog-7", "m-prog-8", "m-prog-9"]
+  },
+  "alg-num": { "fractions": ["m-num-1", "m-num-2"], "base": ["m-num-3", "m-num-4", "m-num-5"] },
+  "alg-linear": {
+    "solve": ["m-lin-1", "m-lin-2", "m-lin-3", "m-lin-4", "m-lin-5"],
+    "systems": ["m-lin-6", "m-lin-7", "m-lin-8", "m-lin-9", "m-lin-10", "m-lin-11"]
+  },
+  "alg-rat": {
+    "domain": ["m-rat-1", "m-rat-2"],
+    "intervals": ["m-ineq-1", "m-ineq-2", "m-ineq-3", "m-ineq-4"]
+  },
+  "alg-func": {
+    "input": ["m-fun-1", "m-fun-2", "m-fun-3", "m-fun-4", "m-fun-5"],
+    "graph-shift": ["m-fun-6", "m-fun-7"]
+  },
+  "alg-fn10": {
+    "composition": ["m-fn10-4", "m-fn10-5", "m-fn10-6", "m-fn10-7", "m-fn10-8"],
+    "domains": ["m-fn10-1", "m-fn10-2", "m-fn10-3", "m-root-1", "m-root-2"]
+  },
+  "alg-log": {
+    "log": ["m-log-1", "m-log-2", "m-log-7", "m-log-8", "m-log-9", "m-exp-1", "m-exp-2"],
+    "log-properties": [
+      "m-log-3",
+      "m-log-4",
+      "m-log-5",
+      "m-log-6",
+      "m-exp-3",
+      "m-exp-4",
+      "m-exp-5",
+      "m-exp-6"
+    ]
+  },
+  "alg-trig-base": {
+    "ratios": ["m-trig-b2", "m-trig-b3"],
+    "radians": ["m-trig-b7"],
+    "circle": ["m-ext-1"],
+    "values": [
+      "m-trig-t1",
+      "m-trig-t2",
+      "m-trig-t3",
+      "m-trig-t4",
+      "m-trig-t5",
+      "m-trig-t6",
+      "m-trig-t7",
+      "m-trig-t8",
+      "m-trig-t9",
+      "m-trig-t10",
+      "m-trig-t11",
+      "m-trig-t12",
+      "m-trig-t13",
+      "m-trig-t14",
+      "m-trig-t15",
+      "m-trig-t16",
+      "m-trig-t17",
+      "m-trig-t18",
+      "m-trig-t19",
+      "m-trig-t20",
+      "m-trig-t21",
+      "m-trig-t22",
+      "m-trig-t23",
+      "m-trig-t24",
+      "m-trig-t25",
+      "m-trig-t26",
+      "m-trig-t27",
+      "m-trig-t28",
+      "m-trig-t29",
+      "m-trig-t30",
+      "m-trig-t31",
+      "m-trig-t32",
+      "m-trig-t33",
+      "m-trig-t34",
+      "m-trig-t35",
+      "m-trig-t36",
+      "m-trig-t37",
+      "m-trig-t38"
+    ],
+    "identity": ["m-trig-b1", "m-trig-b4", "m-trig-b5"],
+    "reduction": [
+      "m-trig-b6",
+      "m-trig-b8",
+      "m-trig-b9",
+      "m-trig-b10",
+      "m-trig-b11",
+      "m-trig-b12",
+      "m-trig-b13",
+      "m-trig-b14",
+      "m-trig-b15",
+      "m-trig-b16",
+      "m-trig-b17",
+      "m-trig-b18",
+      "m-trig-b19",
+      "m-ext-2",
+      "m-ext-3"
+    ],
+    "period": ["m-trig-b20", "m-trig-p1", "m-trig-p2"]
+  },
+  "alg-trig-adv": {
+    "sum": ["m-trig-a1", "m-trig-a2", "m-trig-a3", "m-trig-a4"],
+    "tan-sum": ["m-trig-a5", "m-trig-a6", "m-ext-12", "m-ext-5"],
+    "double-cos": ["m-trig-a8", "m-trig-a9"],
+    "double-sin": ["m-trig-a7", "m-trig-a10", "m-trig-a29"],
+    "triple": ["m-trig-a14", "m-trig-a15"],
+    "reduce": ["m-trig-a11"],
+    "half": ["m-trig-a27", "m-trig-a28", "m-ext-4"],
+    "tan-half": ["m-trig-a12", "m-trig-a13"],
+    "sum-product": ["m-trig-a16", "m-trig-a17", "m-trig-a18", "m-trig-a19"],
+    "product-sum": ["m-trig-a20", "m-trig-a21", "m-trig-a22"],
+    "equations": ["m-trig-a23", "m-trig-a24", "m-trig-a25", "m-trig-a26"],
+    "inequalities": [],
+    "combined": ["m-ext-6"]
+  },
+  "alg-deriv": {
+    "slope": ["m-der-16", "m-der-17"],
+    "powers": ["m-der-1", "m-der-2", "m-der-3", "m-der-4", "m-der-18", "m-der-19", "m-der-20"],
+    "trig": ["m-der-9", "m-der-10", "m-der-11", "m-der-12", "m-ext-7"],
+    "exponential": ["m-der-5", "m-der-6", "m-der-7", "m-der-8"],
+    "product": ["m-der-13"],
+    "quotient": ["m-der-14"],
+    "chain": ["m-der-15", "m-der-24"],
+    "extrema": ["m-der-21", "m-der-22", "m-der-23"]
+  },
+  "alg-integ": {
+    "primitive": ["m-int-12", "m-int-13"],
+    "power-integral": ["m-int-1", "m-int-2", "m-int-3"],
+    "table-int": ["m-int-4", "m-int-5", "m-int-6", "m-int-7", "m-int-14", "m-ext-8"],
+    "linear-int": ["m-int-15", "m-int-16"],
+    "method": [],
+    "linear-arg": ["m-int-8", "m-int-17"],
+    "substitution": ["m-int-18"],
+    "parts": ["m-int-19"],
+    "trig-integral": [],
+    "rational": ["m-int-20"],
+    "riemann": [],
+    "fundamental": ["m-int-9"],
+    "area": ["m-int-10"],
+    "rotation": ["m-int-11"],
+    "mixed": []
+  },
+  "alg-comb": {
+    "counting": [
+      "m-comb-1",
+      "m-comb-2",
+      "m-comb-3",
+      "m-comb-9",
+      "m-comb-10",
+      "m-comb-13",
+      "m-ext-11"
+    ],
+    "probability": ["m-comb-4", "m-comb-5", "m-comb-6", "m-comb-7", "m-comb-11", "m-comb-12"],
+    "statistics": [
+      "m-stat-1",
+      "m-stat-2",
+      "m-stat-3",
+      "m-stat-4",
+      "m-stat-5",
+      "m-stat-6",
+      "m-comb-8"
+    ]
+  },
+  "geo-angles": {
+    "adjacent": ["m-ang-1", "m-ang-2", "m-ang-3"],
+    "angles": ["m-ang-4", "m-ang-5", "m-ang-6", "m-ang-7", "m-ang-8"]
+  },
+  "geo-tri": {
+    "pythagoras": [
+      "m-tri-2",
+      "m-tri-4",
+      "m-tri-11",
+      "m-tri-14",
+      "m-tri-27",
+      "m-tri-28",
+      "m-tri-29",
+      "m-tri-30"
+    ],
+    "triangle-area": [
+      "m-tri-1",
+      "m-tri-3",
+      "m-tri-5",
+      "m-tri-6",
+      "m-tri-7",
+      "m-tri-8",
+      "m-tri-9",
+      "m-tri-10"
+    ],
+    "sides": ["m-tri-12", "m-tri-13"],
+    "similar": [
+      "m-tri-15",
+      "m-tri-16",
+      "m-tri-17",
+      "m-tri-18",
+      "m-tri-19",
+      "m-tri-20",
+      "m-tri-21",
+      "m-tri-22",
+      "m-tri-23",
+      "m-tri-24",
+      "m-tri-25",
+      "m-tri-26",
+      "m-ext-10"
+    ]
+  },
+  "geo-quad": {
+    "parallel": [
+      "m-quad-g1",
+      "m-quad-g2",
+      "m-quad-g3",
+      "m-quad-g4",
+      "m-quad-g5",
+      "m-quad-g6",
+      "m-quad-g7"
+    ],
+    "polygon": [
+      "m-quad-g8",
+      "m-quad-g9",
+      "m-quad-g10",
+      "m-quad-g11",
+      "m-quad-g12",
+      "m-quad-g13",
+      "m-quad-g14"
+    ]
+  },
+  "geo-circ": {
+    "sector": ["m-circ-1", "m-circ-2", "m-circ-3", "m-circ-4", "m-circ-5", "m-circ-6"],
+    "tangent": ["m-circ-7", "m-circ-8", "m-circ-9", "m-circ-10", "m-circ-11"]
+  },
+  "geo-vec": {
+    "vectors": [
+      "m-vec-1",
+      "m-vec-2",
+      "m-vec-3",
+      "m-vec-4",
+      "m-vec-5",
+      "m-vec-6",
+      "m-vec-13",
+      "m-vec-14",
+      "m-vec-15",
+      "m-vec-16"
+    ],
+    "dot": ["m-vec-7", "m-vec-8", "m-vec-9", "m-vec-10", "m-vec-17", "m-vec-18", "m-vec-19"],
+    "coordinates": [
+      "m-vec-11",
+      "m-vec-12",
+      "m-vec-20",
+      "m-vsp-1",
+      "m-vsp-2",
+      "m-vsp-3",
+      "m-vsp-4",
+      "m-ext-9"
+    ]
+  },
+  "geo-transf": {
+    "reflection": ["m-tr-1", "m-tr-2", "m-tr-3", "m-tr-4"],
+    "turn": ["m-tr-5", "m-tr-6"]
+  },
+  "geo-space": {
+    "projection": ["m-sp-3", "m-sp-4", "m-sp-5", "m-sp-7", "m-sp-8", "m-sp-10"],
+    "space-lines": ["m-sp-1", "m-sp-2", "m-sp-6", "m-sp-9"]
+  },
+  "geo-stereo-poly": {
+    "prism": ["m-stp-1", "m-stp-2", "m-stp-3", "m-stp-4", "m-stp-9"],
+    "pyramid": ["m-stp-5", "m-stp-6", "m-stp-7", "m-stp-8"]
+  },
+  "geo-stereo-round": {
+    "cylinder": [
+      "m-str-1",
+      "m-str-2",
+      "m-str-3",
+      "m-str-4",
+      "m-str-5",
+      "m-str-10",
+      "m-str-12",
+      "m-str-13",
+      "m-str-15"
+    ],
+    "sphere": ["m-str-6", "m-str-7", "m-str-8", "m-str-9", "m-str-11", "m-str-14"]
+  },
+  "phy-measure": {
+    "scale": [
+      "p-meas-1",
+      "p-meas-4",
+      "p-meas-5",
+      "p-meas-6",
+      "p-meas-7",
+      "p-meas-8",
+      "p-meas-9",
+      "p-meas-10",
+      "p-meas-11",
+      "p-meas-12",
+      "p-meas-13",
+      "p-meas-14",
+      "p-meas-15",
+      "p-meas-16",
+      "p-meas-17",
+      "p-meas-18"
+    ],
+    "uncertainty": ["p-meas-2", "p-meas-3"]
+  },
+  "phy-kin": {
+    "motion": [
+      "p-kin-1",
+      "p-kin-2",
+      "p-kin-3",
+      "p-kin-4",
+      "p-kin-5",
+      "p-kin-10",
+      "p-kin-11",
+      "p-kin-12",
+      "p-kin-13",
+      "p-ext-1"
+    ],
+    "projectile": ["p-kin-8", "p-kin-9", "p-kin-17", "p-kin-18"],
+    "rotation": ["p-kin-6", "p-kin-7", "p-kin-14", "p-kin-15", "p-kin-16", "p-kin-19"]
+  },
+  "phy-dyn": {
+    "force": [
+      "p-dyn-1",
+      "p-dyn-2",
+      "p-dyn-3",
+      "p-dyn-4",
+      "p-dyn-7",
+      "p-dyn-8",
+      "p-dyn-11",
+      "p-dyn-12",
+      "p-dyn-13",
+      "p-dyn-14",
+      "p-ext-2"
+    ],
+    "gravity": ["p-dyn-5", "p-dyn-6", "p-dyn-9", "p-dyn-10"]
+  },
+  "phy-stat": {
+    "lever": ["p-stat-2", "p-stat-6", "p-stat-7", "p-stat-11", "p-stat-12"],
+    "pressure": [
+      "p-stat-1",
+      "p-stat-3",
+      "p-stat-4",
+      "p-stat-5",
+      "p-stat-8",
+      "p-stat-9",
+      "p-stat-10"
+    ]
+  },
+  "phy-cons": {
+    "energy": [
+      "p-cons-2",
+      "p-cons-3",
+      "p-cons-4",
+      "p-cons-5",
+      "p-cons-6",
+      "p-cons-7",
+      "p-cons-8",
+      "p-cons-10",
+      "p-ext-3"
+    ],
+    "momentum": ["p-cons-1", "p-cons-9", "p-cons-11", "p-cons-12"]
+  },
+  "phy-osc": {
+    "waves": ["p-osc-1", "p-osc-4", "p-osc-5", "p-osc-6", "p-osc-7"],
+    "pendulum": ["p-osc-2", "p-osc-3"]
+  },
+  "phy-mkt": {
+    "ideal-gas": [
+      "p-mkt-1",
+      "p-mkt-2",
+      "p-mkt-3",
+      "p-mkt-4",
+      "p-mkt-7",
+      "p-mkt-8",
+      "p-mkt-9",
+      "p-mkt-10",
+      "p-mkt-21"
+    ],
+    "process": ["p-mkt-5", "p-mkt-16", "p-mkt-17", "p-mkt-18"],
+    "matter": [
+      "p-mkt-6",
+      "p-mkt-11",
+      "p-mkt-12",
+      "p-mkt-13",
+      "p-mkt-14",
+      "p-mkt-15",
+      "p-mkt-19",
+      "p-mkt-20",
+      "p-mkt-22"
+    ]
+  },
+  "phy-thermo": {
+    "warming": ["p-th-1", "p-th-2", "p-th-6", "p-th-7", "p-th-8", "p-th-9", "p-th-13"],
+    "first-law": ["p-th-3", "p-th-4", "p-th-5", "p-th-10", "p-th-11", "p-th-12", "p-th-14"]
+  },
+  "phy-estat": {
+    "coulomb": [
+      "p-es-1",
+      "p-es-2",
+      "p-es-3",
+      "p-es-6",
+      "p-es-7",
+      "p-es-8",
+      "p-es-9",
+      "p-es-10",
+      "p-es-15",
+      "p-es-16",
+      "p-es-17",
+      "p-es-18",
+      "p-es-19",
+      "p-es-20"
+    ],
+    "capacitor": ["p-es-4", "p-es-5", "p-es-11", "p-es-12", "p-es-13", "p-es-14", "p-ext-4"]
+  },
+  "phy-dc": {
+    "ohm": [
+      "p-dc-1",
+      "p-dc-2",
+      "p-dc-4",
+      "p-dc-10",
+      "p-dc-11",
+      "p-dc-12",
+      "p-dc-13",
+      "p-dc-14",
+      "p-dc-15",
+      "p-dc-16"
+    ],
+    "power": ["p-dc-3", "p-dc-5", "p-dc-6", "p-dc-7", "p-dc-8", "p-dc-9"]
+  },
+  "phy-media": { "drift": ["p-med-1", "p-med-2"], "electrolysis": ["p-med-3", "p-med-4"] },
+  "phy-mag": {
+    "magnetic-force": ["p-mag-1", "p-mag-2", "p-mag-8", "p-mag-9", "p-mag-10", "p-mag-11"],
+    "flux": ["p-mag-3", "p-mag-4", "p-mag-5", "p-mag-6", "p-mag-7"]
+  },
+  "phy-emw": {
+    "circuit-wave": [
+      "p-emw-1",
+      "p-emw-4",
+      "p-emw-5",
+      "p-emw-6",
+      "p-emw-8",
+      "p-emw-10",
+      "p-emw-11",
+      "p-ext-5"
+    ],
+    "transformer": ["p-emw-2", "p-emw-3", "p-emw-7", "p-emw-9"]
+  },
+  "phy-opt": {
+    "refraction": ["p-opt-1", "p-opt-5", "p-opt-8", "p-opt-9", "p-ext-6"],
+    "lens": ["p-opt-2", "p-opt-3"],
+    "interference": ["p-opt-4", "p-opt-6", "p-opt-7"]
+  },
+  "phy-rel-q": {
+    "relativity": ["p-rq-1", "p-rq-7", "p-rq-8", "p-rq-12", "p-rq-15", "p-rq-16", "p-ext-7"],
+    "photon": ["p-rq-2", "p-rq-3", "p-rq-4", "p-rq-9", "p-rq-14", "p-ext-8"],
+    "decay": ["p-rq-5", "p-rq-6", "p-rq-10", "p-rq-11", "p-rq-13"]
+  }
+}

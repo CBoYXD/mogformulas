@@ -1,5 +1,5 @@
 import type { SessionType } from '../types/curriculum';
-import type { ActiveTab } from './TopNav';
+import type { ActiveTab } from '../navigation';
 
 /** Unified Pro Arena treatment used across every tab and session. */
 export type UiArea = 'arena';

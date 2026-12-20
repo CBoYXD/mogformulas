@@ -18,3 +18,10 @@ __pycache__/
 
 .DS_Store
 *.log
+
+# Local test evidence
+api/.coverage*
+api/coverage/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/

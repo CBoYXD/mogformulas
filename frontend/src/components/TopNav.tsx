@@ -1,19 +1,35 @@
 import React from 'react';
-import { BookOpen, Moon, Sun, Swords, Trophy, User, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { Avatar } from '../features/profile/components/Avatar';
+import type { Appearance } from '../features/profile/engine/appearance';
+import {
+  BookOpen,
+  GraduationCap,
+  Gamepad2,
+  ChartNoAxesCombined,
+  MessageCircleQuestion,
+  Moon,
+  Sun,
+  Swords,
+  Trophy,
+  Volume2,
+  VolumeX,
+  WifiOff,
+} from 'lucide-react';
 import { APP_NAME } from '../brand';
 import type { PlayerProfile } from '../types/curriculum';
+import type { ActiveTab } from '../navigation';
 import { ratingTier } from './battle/battlePresenter';
-
-export type ActiveTab = 'curriculum' | 'duels' | 'leaderboard';
 
 interface TopNavProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   profile: PlayerProfile;
+  appearance?: Appearance;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  onAssistant?: () => void;
   onOpenProfile: () => void;
   onSignIn: () => void;
   isOffline: boolean;
@@ -24,8 +40,11 @@ const NAV_ITEMS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'curriculum', label: 'Навчання', icon: BookOpen },
+  { id: 'courses', label: 'Курси', icon: GraduationCap },
+  { id: 'curriculum', label: 'Довідник', icon: BookOpen },
+  { id: 'games', label: 'Тренування', icon: Gamepad2 },
   { id: 'duels', label: 'Дуелі', icon: Swords },
+  { id: 'progress', label: 'Прогрес', icon: ChartNoAxesCombined },
   { id: 'leaderboard', label: 'Рейтинг', icon: Trophy },
 ];
 
@@ -33,10 +52,12 @@ export const TopNav: React.FC<TopNavProps> = ({
   activeTab,
   onSelectTab,
   profile,
+  appearance,
   theme,
   onToggleTheme,
   soundEnabled,
   onToggleSound,
+  onAssistant,
   onOpenProfile,
   onSignIn,
   isOffline,
@@ -54,7 +75,8 @@ export const TopNav: React.FC<TopNavProps> = ({
         className="ui-tab"
       >
         <Icon className="h-4 w-4 shrink-0" />
-        {label}
+        <span className={id === 'games' ? 'hidden sm:block' : undefined}>{label}</span>
+        {id === 'games' && <span className="sm:hidden">Ігри</span>}
       </button>
     ));
 
@@ -64,7 +86,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         <div className="nav-home">
           <button
             type="button"
-            onClick={() => onSelectTab('curriculum')}
+            onClick={() => onSelectTab('courses')}
             className="ui-brand"
             aria-label={APP_NAME}
           >
@@ -75,12 +97,23 @@ export const TopNav: React.FC<TopNavProps> = ({
 
         <nav
           aria-label="Головна навігація"
-          className="hidden h-full items-stretch gap-5 lg:inline-flex"
+          className="hidden h-full items-stretch gap-1 lg:inline-flex"
         >
           {tabs(true)}
         </nav>
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
+          {onAssistant && (
+            <button
+              type="button"
+              aria-label="Помічник"
+              title="Помічник"
+              className="ui-icon-btn !border-transparent !bg-transparent hover:!bg-sheet-2"
+              onClick={onAssistant}
+            >
+              <MessageCircleQuestion size={18} />
+            </button>
+          )}
           {isOffline && (
             <span
               title="Офлайн-режим: навчання працює локально"
@@ -130,7 +163,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             aria-label="Відкрити профіль гравця"
             className="nav-profile"
           >
-            <User className="shrink-0" aria-hidden="true" />
+            <Avatar avatar={appearance?.avatar} frame={appearance?.frame} small />
             <span
               className={
                 profile.isAuthenticated ? 'hidden min-w-0 leading-tight sm:block' : 'sr-only'
@@ -155,7 +188,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 
       <nav
         aria-label="Мобільна навігація"
-        className="grid grid-cols-[repeat(3,1fr)] gap-1 border-t border-hair px-2 py-1.5 lg:hidden"
+        className="grid grid-cols-[repeat(6,minmax(0,1fr))] gap-1 border-t border-hair px-2 py-1.5 lg:hidden"
       >
         {tabs(false)}
       </nav>

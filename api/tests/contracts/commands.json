@@ -1,0 +1,132 @@
+[
+  {
+    "wire": {
+      "type": "hello"
+    },
+    "values": {},
+    "action": "Hello"
+  },
+  {
+    "wire": {
+      "type": "queue_join",
+      "format": "duel"
+    },
+    "values": {
+      "format": "duel",
+      "mode": "sapper",
+      "topic": "all",
+      "difficulty": "medium"
+    },
+    "action": "QueueJoin"
+  },
+  {
+    "wire": {
+      "type": "queue_leave"
+    },
+    "values": {},
+    "action": "QueueLeave"
+  },
+  {
+    "wire": {
+      "type": "create_room",
+      "format": "race"
+    },
+    "values": {
+      "format": "race",
+      "mode": "sapper",
+      "topic": "all",
+      "difficulty": "medium"
+    },
+    "action": "CreateRoom"
+  },
+  {
+    "wire": {
+      "type": "join_room",
+      "roomCode": "a123bc"
+    },
+    "values": {
+      "code": "A123BC"
+    },
+    "action": "JoinRoom"
+  },
+  {
+    "wire": {
+      "type": "switch_team",
+      "team": "B"
+    },
+    "values": {
+      "team_id": "B"
+    },
+    "action": "SwitchTeam"
+  },
+  {
+    "wire": {
+      "type": "set_ready",
+      "ready": true
+    },
+    "values": {
+      "ready": true
+    },
+    "action": "SetReady"
+  },
+  {
+    "wire": {
+      "type": "leave_room"
+    },
+    "values": {},
+    "action": "LeaveRoom"
+  },
+  {
+    "wire": {
+      "type": "use_hint",
+      "roundId": "1"
+    },
+    "values": {
+      "round_id": "1"
+    },
+    "action": "UseHint"
+  },
+  {
+    "wire": {
+      "type": "submit_answer",
+      "roundId": "2",
+      "choiceId": "3"
+    },
+    "values": {
+      "round_id": "2",
+      "choice_id": "3"
+    },
+    "action": "SubmitAnswer"
+  },
+  {
+    "wire": {
+      "type": "collect_loot",
+      "waveId": "4",
+      "dropId": "5"
+    },
+    "values": {
+      "wave_id": "4",
+      "drop_id": "5"
+    },
+    "action": "CollectLoot"
+  },
+  {
+    "wire": {
+      "type": "resume",
+      "roomCode": "b456de",
+      "seed": 42
+    },
+    "values": {
+      "room_code": "B456DE",
+      "seed": 42
+    },
+    "action": "Resume"
+  },
+  {
+    "wire": {
+      "type": "retry_settlement"
+    },
+    "values": {},
+    "action": "RetrySettlement"
+  }
+]

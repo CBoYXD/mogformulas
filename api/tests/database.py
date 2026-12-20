@@ -7,6 +7,7 @@ import os
 import secrets
 from argparse import Namespace
 from collections.abc import AsyncIterator, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
@@ -38,8 +39,9 @@ def _maintenance_url(url: str) -> str:
     )
 
 
-@pytest.fixture(scope='session')
-def database_url() -> Iterator[str]:
+@contextmanager
+def temporary_database() -> Iterator[str]:
+    """Use the same migrated, disposable database for pytest and real-process browser tests."""
     url = _unique_url()
     name = make_url(url).database
     assert name
@@ -56,6 +58,12 @@ def database_url() -> Iterator[str]:
         if created:
             with psycopg.connect(_maintenance_url(url), autocommit=True) as conn:
                 conn.execute(sql.SQL('DROP DATABASE {} WITH (FORCE)').format(sql.Identifier(name)))
+
+
+@pytest.fixture(scope='session')
+def database_url() -> Iterator[str]:
+    with temporary_database() as url:
+        yield url
 
 
 @pytest.fixture

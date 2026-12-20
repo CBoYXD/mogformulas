@@ -6,9 +6,10 @@ interface SessionResultsProps {
   theme: WorldTheme;
   correctCount: number;
   answeredCount: number;
-  bestStreak: number;
   isPractice?: boolean;
-  modeScore?: number;
+  errors: string[];
+  onReview: (ids: string[]) => void;
+  onProgress: () => void;
   onExit: () => void;
   onOpenDuels: () => void;
   onPlayAgain: () => void;
@@ -18,20 +19,23 @@ export const SessionResults: React.FC<SessionResultsProps> = ({
   theme,
   correctCount,
   answeredCount,
-  bestStreak,
   isPractice = false,
-  modeScore,
+  onProgress,
+  onReview,
+  errors,
   onExit,
   onOpenDuels,
   onPlayAgain,
 }) => {
+  React.useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
 
   const stats = [
-    ...(modeScore === undefined ? [] : [{ label: 'Бали за дії в 3D', value: String(modeScore) }]),
     { label: `Точність (${correctCount}/${answeredCount})`, value: `${accuracy}%` },
-    { label: 'Найкраща серія', value: `${bestStreak}` },
-    { label: isPractice ? 'Розв’язано задач' : 'Оновлено карток SRS', value: `${answeredCount}` },
+    { label: 'Варто повторити', value: String(errors.length) },
+    { label: isPractice ? 'Розв’язано задач' : 'Відповідей', value: `${answeredCount}` },
   ];
 
   return (
@@ -40,11 +44,7 @@ export const SessionResults: React.FC<SessionResultsProps> = ({
         <div className={`p-5 sm:p-8 ${theme.cardBg}`}>
           <div className="flex items-center justify-between gap-3">
             <span className="ui-label">
-              {modeScore !== undefined
-                ? 'Тренування в 3D · без рейтингу'
-                : isPractice
-                  ? 'Генератор задач · без очок'
-                  : 'Самоперевірка SRS · без очок'}
+              {isPractice ? 'Генератор задач · без очок' : 'Класика · самоперевірка'}
             </span>
             <CheckCircle2 className="h-5 w-5 shrink-0 text-good" aria-hidden="true" />
           </div>
@@ -55,7 +55,7 @@ export const SessionResults: React.FC<SessionResultsProps> = ({
           <p className="mt-2 text-sm leading-relaxed text-ink-2">
             {isPractice
               ? 'Можете одразу згенерувати новий набір задач з іншими числами або перейти в дуель 1 на 1.'
-              : 'Ваш прогрес засвоєння формул (SRS) оновлено. Готові перевірити себе проти суперника?'}
+              : 'Результати збережено на цьому пристрої. У розділі «Прогрес» можна переглянути помилки та план повторення.'}
           </p>
 
           <dl className="ui-board mt-5">
@@ -67,6 +67,16 @@ export const SessionResults: React.FC<SessionResultsProps> = ({
             ))}
           </dl>
 
+          <div className="mt-5 flex flex-wrap gap-3">
+            {errors.length > 0 && (
+              <button type="button" className="ui-btn ui-btn-gold" onClick={() => onReview(errors)}>
+                Повторити помилки ({errors.length})
+              </button>
+            )}
+            <button type="button" className="ui-link" onClick={onProgress}>
+              Переглянути прогрес
+            </button>
+          </div>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
@@ -77,7 +87,7 @@ export const SessionResults: React.FC<SessionResultsProps> = ({
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               {isPractice ? 'Нові задачі' : 'Ще раз'}
             </button>
-            <button type="button" onClick={onOpenDuels} className="ui-btn ui-btn-gold flex-1">
+            <button type="button" onClick={onOpenDuels} className="ui-btn ui-btn-secondary flex-1">
               <Swords className="h-4 w-4" aria-hidden="true" />
               До дуелей
             </button>

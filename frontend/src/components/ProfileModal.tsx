@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import type React from 'react';
 import { CheckCircle2, LogIn, LogOut, Trash2, User, X } from 'lucide-react';
 import type { PlayerProfile, SrsMap, WorldMode } from '../types/curriculum';
-import { CORE_FORMULAS } from '../data/curatedCatalog';
-import { updateAccount } from '../services/api';
+import { ALL_FORMULAS } from '../data/formulas';
+import { useProfileForm } from '../features/profile/hooks/useProfileForm';
 import { ratingTier } from './battle/battlePresenter';
+import { countsByStage } from '../features/memory/engine/report';
 import { Modal } from './Modal';
 
 interface ProfileModalProps {
@@ -11,10 +12,12 @@ interface ProfileModalProps {
   selectedWorld: WorldMode;
   srs: SrsMap;
   onClose: () => void;
-  onUpdateProfile: (profile: PlayerProfile) => void;
+  onRename: (callsign: string) => void;
   onSignIn: () => void;
   onSignOut: () => Promise<void>;
+  onAssistant?: () => void;
   onResetProgress: () => void;
+  onCustomize?: () => void;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -22,53 +25,26 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   selectedWorld,
   srs,
   onClose,
-  onUpdateProfile,
+  onRename,
   onSignIn,
   onSignOut,
+  onAssistant,
   onResetProgress,
+  onCustomize,
 }) => {
-  const [callsign, setCallsign] = useState(profile.callsign);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
-
-  const studiedCount = Object.keys(srs).length;
-  const masteredCount = CORE_FORMULAS.filter((f) => (srs[f.id]?.mastery ?? 0) >= 80).length;
+  const {
+    confirmReset,
+    setConfirmReset,
+    handleReset,
+    callsign,
+    setCallsign,
+    statusMsg,
+    errorMsg,
+    busy,
+    handleSave,
+    masteredCount,
+  } = useProfileForm(profile, selectedWorld, srs, onRename, onResetProgress);
   const tier = ratingTier(profile.onlineRatingPoints);
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-    setStatusMsg(null);
-    const trimmed = callsign.trim();
-    if (trimmed.length < 2 || trimmed.length > 24) {
-      setErrorMsg('Позивний має містити від 2 до 24 символів.');
-      return;
-    }
-
-    const cleanName = trimmed.replace(/\s+/g, ' ');
-    setBusy(true);
-    try {
-      if (profile.isAuthenticated && profile.uid) {
-        const account = await updateAccount({
-          callsign: cleanName,
-          preferredWorld: selectedWorld,
-          studiedCount,
-          masteredCount,
-        });
-        onUpdateProfile({ ...profile, callsign: account.callsign });
-        setStatusMsg('Позивний збережено.');
-      } else {
-        onUpdateProfile({ ...profile, callsign: cleanName });
-        setStatusMsg('Позивний збережено локально. Увійдіть, щоб грати в дуелях на рейтинг.');
-      }
-    } catch {
-      setErrorMsg('Не вдалося зберегти профіль. Перевірте з’єднання.');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Modal label="Профіль гравця" onClose={onClose} className="max-w-lg">
@@ -101,10 +77,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           <div className="basis-28">
             <dt>Вивчено (80%+)</dt>
             <dd>
-              {masteredCount}/{CORE_FORMULAS.length}
+              {masteredCount}/{ALL_FORMULAS.length}
+            </dd>
+          </div>
+          <div className="basis-28">
+            <dt>Легенда</dt>
+            <dd>
+              {countsByStage(srs)[5]}/{ALL_FORMULAS.length}
             </dd>
           </div>
         </dl>
+        {onCustomize && (
+          <button type="button" onClick={onCustomize} className="ui-btn ui-btn-secondary w-full">
+            Оформлення та вітрина
+          </button>
+        )}
 
         {/* Account card */}
         <div className="ui-card p-3.5">
@@ -113,7 +100,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <div className="min-w-0 flex-1 basis-48">
                 <div className="text-sm font-semibold text-good">Ви увійшли в акаунт</div>
                 <div className="mt-1 text-sm text-balance text-ink-2">
-                  Результати всіх дуелей автоматично зберігаються у загальному рейтингу.
+                  На рейтинг впливають лише залікові дуелі. Тренувальні кімнати та привиди не
+                  змінюють Elo.
                 </div>
               </div>
               <button
@@ -178,16 +166,22 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </button>
         </form>
 
-        {/* Danger Zone: Reset SRS */}
+        {onAssistant && (
+          <button type="button" onClick={onAssistant} className="ui-btn ui-btn-secondary w-full">
+            Налаштувати ШІ-помічника
+          </button>
+        )}
         <div className="border-t border-hair pt-2">
           {!confirmReset ? (
             <button type="button" onClick={() => setConfirmReset(true)} className="ui-link text-sm">
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Скинути локальний прогрес SRS
+              Скинути локальний прогрес
             </button>
           ) : (
             <div className="ui-alert flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
-              <span className="font-bold">Скинути статистику вивчення формул?</span>
+              <span className="font-bold">
+                Скинути формули, помилки, план, курси та ігрові досягнення на цьому пристрої?
+              </span>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -198,11 +192,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    onResetProgress();
-                    setConfirmReset(false);
-                    setStatusMsg('Локальний прогрес формул скинуто.');
-                  }}
+                  onClick={handleReset}
                   className="ui-btn ui-btn-secondary !border-bad"
                 >
                   Так, скинути

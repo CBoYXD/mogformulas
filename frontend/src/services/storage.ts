@@ -1,73 +1,12 @@
-import { isWorldMode } from '../types/curriculum';
-import type { OfflineSyncItem, PlayerProfile, SrsMap, WorldMode } from '../types/curriculum';
+import { idbSet, idbGet } from './indexedStore';
+import { learningKey, pinLegacyProgress } from './learningKey';
+import type { OfflineSyncItem, PlayerProfile, SrsMap } from '../types/curriculum';
 import { STARTING_ONLINE_RATING } from '../engine/scoring';
 
 // These identifiers belong to existing installations, including their unsynced offline progress.
-const DB_NAME = 'formularium_uk_db';
-const DB_VERSION = 2;
-const STORE_KV = 'kv';
-
 const LS_PROFILE = 'formularium_profile_v2';
 const LS_SRS = 'formularium_srs_v1';
 const LS_SYNC = 'formularium_sync_queue_v2';
-const LS_PREFS = 'formularium_prefs_v2';
-
-export interface UserPrefs {
-  world: WorldMode;
-  soundEnabled: boolean;
-  selectedTopicIds: string[];
-}
-
-function openDb(): Promise<IDBDatabase | null> {
-  if (typeof window === 'undefined' || !('indexedDB' in window)) {
-    return Promise.resolve(null);
-  }
-  return new Promise((resolve) => {
-    try {
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_KV)) {
-          db.createObjectStore(STORE_KV);
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-    } catch {
-      resolve(null);
-    }
-  });
-}
-
-async function idbSet(key: string, value: unknown): Promise<void> {
-  const db = await openDb();
-  if (!db) return;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(STORE_KV, 'readwrite');
-      tx.objectStore(STORE_KV).put(value, key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    } catch {
-      resolve();
-    }
-  });
-}
-
-async function idbGet<T>(key: string): Promise<T | null> {
-  const db = await openDb();
-  if (!db) return null;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(STORE_KV, 'readonly');
-      const req = tx.objectStore(STORE_KV).get(key);
-      req.onsuccess = () => resolve((req.result as T) ?? null);
-      req.onerror = () => resolve(null);
-    } catch {
-      resolve(null);
-    }
-  });
-}
 
 export function createDefaultProfile(): PlayerProfile {
   const rand = Math.floor(1000 + Math.random() * 9000);
@@ -97,6 +36,7 @@ export function loadProfileSync(): PlayerProfile {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PlayerProfile>;
       if (parsed && parsed.id && parsed.callsign) {
+        pinLegacyProgress(parsed.uid);
         return {
           ...createDefaultProfile(),
           ...parsed,
@@ -106,6 +46,7 @@ export function loadProfileSync(): PlayerProfile {
   } catch {
     // ignore
   }
+  pinLegacyProgress();
   const fresh = createDefaultProfile();
   saveProfile(fresh);
   return fresh;
@@ -120,41 +61,37 @@ export function saveProfile(profile: PlayerProfile): void {
   void idbSet(LS_PROFILE, profile);
 }
 
-export function loadSrsSync(): SrsMap {
+export const srsKey = (playerId?: string) => learningKey(LS_SRS, playerId);
+
+export function readSrsCache(playerId?: string): SrsMap | null {
   try {
-    const raw = localStorage.getItem(LS_SRS);
-    if (raw) return JSON.parse(raw) as SrsMap;
+    const raw = localStorage.getItem(srsKey(playerId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
   } catch {
-    // ignore
+    // Use the IndexedDB backup for a missing or damaged cache.
   }
-  return {};
+  return null;
 }
 
-export function saveSrs(srs: SrsMap): void {
+export function loadSrsSync(playerId?: string): SrsMap {
+  return readSrsCache(playerId) ?? {};
+}
+
+export async function saveSrs(srs: SrsMap, playerId?: string): Promise<void> {
+  const key = srsKey(playerId);
   try {
-    localStorage.setItem(LS_SRS, JSON.stringify(srs));
+    localStorage.setItem(key, JSON.stringify(srs));
   } catch {
-    // ignore
+    // Retain the IndexedDB copy even if the synchronous cache is full.
   }
-  void idbSet(LS_SRS, srs);
+  await idbSet(key, srs);
 }
 
-export async function hydrateFromIndexedDb(): Promise<{
-  profile: PlayerProfile | null;
-  srs: SrsMap | null;
-  syncQueue: OfflineSyncItem[] | null;
-}> {
-  const [profile, srs, syncQueue] = await Promise.all([
-    idbGet<PlayerProfile>(LS_PROFILE),
-    idbGet<SrsMap>(LS_SRS),
-    idbGet<OfflineSyncItem[]>(LS_SYNC),
-  ]);
-  return { profile, srs, syncQueue };
-}
-
-export function loadSyncQueue(): OfflineSyncItem[] {
+export function loadSyncQueue(playerId?: string): OfflineSyncItem[] {
   try {
-    const raw = localStorage.getItem(LS_SYNC);
+    const raw = localStorage.getItem(learningKey(LS_SYNC, playerId));
     if (raw) return JSON.parse(raw) as OfflineSyncItem[];
   } catch {
     // ignore
@@ -162,41 +99,35 @@ export function loadSyncQueue(): OfflineSyncItem[] {
   return [];
 }
 
-export function saveSyncQueue(items: OfflineSyncItem[]): void {
-  try {
-    localStorage.setItem(LS_SYNC, JSON.stringify(items));
-  } catch {
-    // ignore
-  }
-  void idbSet(LS_SYNC, items);
+export async function savedQueue(playerId: string) {
+  return idbGet<OfflineSyncItem[]>(learningKey(LS_SYNC, playerId));
 }
 
-export function loadPrefs(): UserPrefs {
+export function saveSyncQueue(items: OfflineSyncItem[], playerId: string) {
+  const key = learningKey(LS_SYNC, playerId);
   try {
-    const raw = localStorage.getItem(LS_PREFS);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<UserPrefs>;
-      const w = isWorldMode(parsed.world) ? parsed.world : 'sapper';
-      return {
-        world: w,
-        soundEnabled: parsed.soundEnabled ?? true,
-        selectedTopicIds: Array.isArray(parsed.selectedTopicIds) ? parsed.selectedTopicIds : [],
-      };
-    }
+    localStorage.setItem(key, JSON.stringify(items));
   } catch {
     // ignore
   }
-  return {
-    world: 'sapper',
-    soundEnabled: true,
-    selectedTopicIds: [],
+  return idbSet(key, items);
+}
+
+function ownerOf(value: string | null): string | null {
+  try {
+    const profile = value ? (JSON.parse(value) as PlayerProfile) : null;
+    return profile?.uid ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Storage events are raised in other tabs only. Changes to a player's score are not a sign-out. */
+export function onOwnerChanged(endSession: () => void) {
+  const onChange = ({ key, oldValue, newValue }: StorageEvent) => {
+    if (key === null || (key === LS_PROFILE && ownerOf(oldValue) !== ownerOf(newValue)))
+      endSession();
   };
-}
-
-export function savePrefs(prefs: UserPrefs): void {
-  try {
-    localStorage.setItem(LS_PREFS, JSON.stringify(prefs));
-  } catch {
-    // ignore
-  }
+  window.addEventListener('storage', onChange);
+  return () => window.removeEventListener('storage', onChange);
 }

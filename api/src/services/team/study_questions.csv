@@ -1,0 +1,95 @@
+formula_id;level;stem;correct;wrong_1;wrong_2;wrong_3
+m-fsu-1;1;Розкрийте дужки $(a+b)^2$;a^2+2ab+b^2;a^2+b^2;a^2+ab+b^2;a^2-2ab+b^2
+m-fsu-2;1;Знайдіть квадрат різниці $(a-b)^2$;a^2-2ab+b^2;a^2-b^2;a^2+2ab+b^2;a^2-ab+b^2
+m-fsu-3;1;Розкладіть $a^2-b^2$ на множники;(a-b)(a+b);(a-b)^2;(a+b)^2;a(a-b)
+m-fsu-4;3;Який доданок містить $a^2$ у розкладі $(a+b)^3$?;3a^2b;2a^2b;a^2b;-3a^2b
+m-pow-1;1;Спростіть $a^m\cdot a^n$ для додатного $a$;a^{m+n};a^{mn};a^{m-n};2a^{m+n}
+m-quad-1;1;Дискримінант рівняння $ax^2+bx+c=0$;b^2-4ac;b^2+4ac;4ac-b^2;b-4ac
+m-prog-1;2;Член арифметичної прогресії з номером $n$;a_1+d(n-1);a_1+dn;a_1d^{n-1};a_1+(n+1)d
+m-prog-3;2;Сума перших $n$ членів арифметичної прогресії;\frac{(a_1+a_n)n}2;\frac{(a_n-a_1)n}2;(a_1+a_n)n;\frac{a_1+a_n}2
+m-prog-5;2;Член геометричної прогресії з номером $n$;b_1q^{n-1};b_1q^n;b_1+q(n-1);(b_1q)^{n-1}
+m-log-3;2;Розкрийте $\log_a(xy)$ за додатних $x,y$;\log_a x+\log_a y;\log_a x\log_a y;\log_a x-\log_a y;\log_a(x+y)
+m-log-5;2;Спростіть $\log_a(x^k)$ для $x>0$;k\log_a x;(\log_a x)^k;\log_a x+k;\log_a(kx)
+m-der-2;2;Яка похідна $x^n$ для натурального $n$?;nx^{n-1};nx^{n+1};x^{n-1};\frac{x^{n+1}}{n+1}
+m-der-3;3;Знайдіть похідну $\sqrt{x}$ для $x>0$;\frac{1}{2\sqrt{x}};\frac{\sqrt{x}}{2};2\sqrt{x};\frac{1}{\sqrt{x}}
+m-tri-2;1;Квадрат гіпотенузи за катетами $a,b$;a^2+b^2;(a+b)^2;a^2-b^2;2ab
+m-tri-3;1;Площа трикутника за основою $a$ і висотою $h_a$;\frac{ah_a}2;ah_a;2ah_a;\frac{a+h_a}{2}
+m-tri-5;2;Площа трикутника за двома сторонами та кутом між ними;\frac{ab\sin\gamma}2;\frac{ab\cos\gamma}2;ab\sin\gamma;ab\cos\gamma
+m-circ-1;1;Довжина кола радіуса $R$;2\pi R;\pi R^2;\pi R;4\pi R^2
+m-circ-2;1;Площа круга радіуса $R$;\pi R^2;2\pi R;\pi R;2\pi R^2
+m-circ-4;2;Довжина дуги для кута $\alpha$ у радіанах;R\alpha;\frac{R\alpha}2;\pi R\alpha;R^2\alpha
+m-stp-1;2;Просторова діагональ куба з ребром $a$;a\sqrt3;a\sqrt2;3a;2a
+m-str-1;2;Об’єм циліндра з радіусом основи $R$ та висотою $h$;\pi R^2h;\frac{\pi R^2h}3;2\pi Rh;\pi Rh^2
+p-kin-1;1;Швидкість рівномірного руху за шляхом $s$ і часом $t$;\frac{s}{t};st;\frac{t}{s};\frac{s}{t^2}
+p-kin-2;1;Стале прискорення за початковою та кінцевою швидкостями;\frac{v-v_0}{t};\frac{v+v_0}{t};(v-v_0)t;\frac{v-v_0}{2t}
+p-kin-3;2;Переміщення за сталого прискорення вздовж осі;v_0t+\frac{at^2}2;v_0t+at^2;v_0+at;v_0t+\frac{at}2
+p-dyn-1;1;Рівнодійна сил за другим законом Ньютона;m\vec a;\frac{\vec a}{m};m\vec v;m\vec a^2
+p-dyn-5;3;Модуль сили тяжіння між двома матеріальними точками;G\frac{m_1m_2}{r^2};G\frac{m_1m_2}r;G\frac{m_1+m_2}{r^2};Gm_1m_2r^2
+p-stat-1;1;Густина однорідного тіла;\frac{m}{V};mV;\frac{V}{m};\frac{m}{V^2}
+p-cons-2;2;Робота сталої сили під кутом $\alpha$ до переміщення;Fs\cos\alpha;Fs\sin\alpha;\frac{Fs}{2};\frac{F}{s}\cos\alpha
+p-cons-4;1;Кінетична енергія поступального руху;\frac{mv^2}{2};mv;mv^2;\frac{m^2v}{2}
+p-osc-1;1;Частота коливань за періодом $T$;\frac{1}{T};\frac{2\pi}{T};2\pi T;T^2
+p-th-1;2;Кількість теплоти для нагрівання без зміни агрегатного стану;cm\Delta t;\frac{cm}{\Delta t};c\Delta t;\frac{c\Delta t}{m}
+p-dc-2;1;Сила струму через резистор за напругою $U$ та опором $R$;\frac{U}{R};UR;\frac{R}{U};\frac{U^2}{R}
+p-dc-4;2;Опір двох паралельно з’єднаних резисторів;\frac{R_1R_2}{R_1+R_2};R_1+R_2;\frac{R_1+R_2}{R_1R_2};\frac{R_1R_2}{2}
+p-mag-1;3;Модуль сили Ампера, якщо кут між струмом і полем дорівнює $\alpha$;BIl\sin\alpha;BIl\cos\alpha;BI\sin\alpha;\frac{BI}{l}
+p-emw-1;3;Період власних коливань ідеального LC-контуру;2\pi\sqrt{LC};\frac1{2\pi\sqrt{LC}};2\pi LC;\sqrt{\frac LC}
+p-rq-1;2;Енергія спокою тіла;mc^2;\frac{mc^2}2;mc;m^2c
+m-trig-b1;1;Спростіть $\sin^2 x+\cos^2 x$;1;0;\sin 2x;\cos 2x
+m-trig-b2;1;Виразіть $\tan x$ через синус і косинус;\frac{\sin x}{\cos x};\frac{\cos x}{\sin x};\sin x\cos x;\sin x+\cos x
+m-trig-b3;1;Знайдіть $\tan x\cdot\cot x$ там, де обидві функції визначені;1;0;-1;\tan^2 x
+m-trig-b4;2;Спростіть $1+\tan^2 x$;\frac{1}{\cos^2 x};\frac{1}{\sin^2 x};\cos^2 x;\sin^2 x
+m-trig-b5;2;Спростіть $1+\cot^2 x$;\frac{1}{\sin^2 x};\frac{1}{\cos^2 x};\cos^2 x;\sin^2 x
+m-trig-b6;1;Чому дорівнює $\cos(-x)$?;\cos x;-\cos x;\sin x;-\sin x
+m-trig-b7;1;Переведіть $150^\circ$ у радіани;\frac{5\pi}{6};\frac{\pi}6;\frac{2\pi}3;\frac{3\pi}4
+m-trig-b8;1;Спростіть $\sin(\pi/2-x)$;\cos x;-\cos x;\sin x;-\sin x
+m-trig-b9;2;Спростіть $\cos(\pi/2+x)$;-\sin x;\cos x;\sin x;-\cos x
+m-trig-b10;1;Спростіть $\cos(\pi-x)$;-\cos x;\cos x;\sin x;-\sin x
+m-trig-b12;2;Спростіть $\tan(\pi/2+x)$;-\cot x;\cot x;\tan x;-\tan x
+m-trig-p1;1;Найменший додатний період $\sin x$;2\pi;\pi;\frac\pi2;4\pi
+m-trig-p2;1;Найменший додатний період $\tan x$;\pi;2\pi;\frac\pi2;3\pi
+m-trig-a1;2;Розкрийте $\sin(x+y)$;\sin x\cos y+\cos x\sin y;\sin x\sin y+\cos x\cos y;\sin x\cos y-\cos x\sin y;\sin x+\sin y
+m-trig-a3;2;Розкрийте $\cos(x+y)$;\cos x\cos y-\sin x\sin y;\cos x\cos y+\sin x\sin y;\sin x\cos y+\cos x\sin y;\cos x+\cos y
+m-trig-a4;2;Розкрийте $\cos(x-y)$;\cos x\cos y+\sin x\sin y;\cos x\cos y-\sin x\sin y;\cos x-\cos y;\sin x\cos y-\cos x\sin y
+m-trig-a7;1;Виразіть $\sin 2x$ через функції кута $x$;2\sin x\cos x;\sin^2 x-\cos^2 x;2\sin x;\sin^2 x+\cos^2 x
+m-trig-a8;1;Яка різниця дорівнює $\cos 2x$?;\cos^2 x-\sin^2 x;\sin^2 x-\cos^2 x;\cos x-\sin x;1-\cos^2 x
+m-trig-a9;2;Виразіть $\cos 2x$ через $\cos x$;2\cos^2 x-1;1-2\cos^2 x;1-\cos^2 x;2\cos x-1
+m-trig-a9;2;Виразіть $\cos 2x$ через $\sin x$;1-2\sin^2 x;2\sin^2 x-1;1-\sin^2 x;1+2\sin^2 x
+m-trig-a10;3;Покладіть $t=\tan x$. Знайдіть $\tan 2x$;\frac{2t}{1-t^2};\frac{2t}{1+t^2};\frac{1-t^2}{1+t^2};2t
+m-trig-a11;2;Знизьте степінь $\sin^2 x$;\frac{1-\cos 2x}2;\frac{1+\cos 2x}2;\frac{1-\cos x}2;1-\cos 2x
+m-trig-a12;3;Виразіть $\tan(x/2)$ через функції кута $x$;\frac{\sin x}{1+\cos x};\frac{\sin x}{1-\cos x};\frac{\cos x}{1+\sin x};\frac{\sin x}{2}
+m-trig-a14;3;Який многочлен від $s=\sin x$ дорівнює $\sin 3x$?;3s-4s^3;4s^3-3s;3s-3s^3;3s+4s^3
+m-trig-a15;3;Який многочлен від $c=\cos x$ дорівнює $\cos 3x$?;4c^3-3c;3c-4c^3;3c^3-4c;4c^3+3c
+m-trig-a16;3;Перетворіть $\sin 3x+\sin x$ на добуток;2\sin 2x\cos x;2\cos 2x\sin x;2\sin 2x\sin x;2\cos 2x\cos x
+m-trig-a21;3;Перетворіть $2\cos x\cos y$ на суму;\cos(x-y)+\cos(x+y);\cos(x-y)-\cos(x+y);\sin(x-y)+\sin(x+y);\cos x+\cos y
+m-trig-a27;2;Спростіть $\sin^2(x/2)$;\frac{1-\cos x}2;\frac{1+\cos x}2;\frac{1-\cos 2x}2;\frac{\sin^2 x}2
+m-trig-a28;2;Спростіть $\cos^2(x/2)$;\frac{1+\cos x}2;\frac{1-\cos x}2;\frac{1+\cos 2x}2;\frac{\cos^2 x}2
+m-trig-a28;3;Якщо $x=240^\circ$, оберіть значення $\cos(x/2)$;-\frac12;\frac12;\frac{\sqrt3}{2};-\frac{\sqrt3}{2}
+m-trig-a29;3;Покладіть $t=\tan x$. Знайдіть $\cos 2x$;\frac{1-t^2}{1+t^2};\frac{1+t^2}{1-t^2};\frac{2t}{1+t^2};\frac{2t}{1-t^2}
+m-int-1;1;Знайдіть $\int x^2\,dx$;\frac{x^3}3+C;2x+C;x^3+C;\frac{x^2}2+C
+m-int-1;1;Знайдіть $\int 5x^4\,dx$;x^5+C;20x^3+C;5x^5+C;\frac{x^5}5+C
+m-int-2;1;Знайдіть $\int \frac1x\,dx$ для $x<0$;\ln|x|+C;\ln x+C;-\frac1{x^2}+C;-\ln|x|+C
+m-int-3;1;Знайдіть $\int \frac{dx}{\sqrt x}$;2\sqrt{x}+C;\frac{\sqrt{x}}2+C;\frac1{2\sqrt x}+C;\frac23 x^{3/2}+C
+m-int-4;2;Знайдіть $\int 2^x\,dx$;\frac{2^x}{\ln 2}+C;2^x\ln 2+C;2^x+C;x2^{x-1}+C
+m-int-5;1;Знайдіть $\int\sin x\,dx$;-\cos x+C;\cos x+C;\sin x+C;-\sin x+C
+m-int-6;1;Знайдіть $\int\cos x\,dx$;\sin x+C;-\sin x+C;\cos x+C;-\cos x+C
+m-int-7;2;Знайдіть $\int\frac{dx}{\sin^2 x}$;-\cot x+C;\cot x+C;\tan x+C;-\tan x+C
+m-int-8;2;Знайдіть $\int\cos(3x+1)\,dx$;\frac13\sin(3x+1)+C;3\sin(3x+1)+C;-\frac13\sin(3x+1)+C;\sin(3x+1)+C
+m-int-9;1;Нехай $F'=f$. Чому дорівнює $\int_a^b f(x)\,dx$?;F(b)-F(a);F(a)-F(b);F(a)+F(b);f(b)-f(a)
+m-int-9;1;Обчисліть $\int_1^3 2x\,dx$;8;9;4;6
+m-int-10;2;На $[a,b]$ маємо $f\ge g$. Підінтегральний вираз для площі між графіками;f(x)-g(x);g(x)-f(x);f(x)+g(x);f(x)g(x)
+m-int-11;3;Площу під невід’ємною $f$ на $[a,b]$ обертають навколо осі $Ox$. Вираз під інтегралом для об’єму;\pi f^2(x);2\pi f(x);\pi f(x);\pi^2 f(x)
+m-int-12;1;Загальний вигляд первісної для нульової функції;C;x+C;x^2+C;e^x+C
+m-int-13;1;Знайдіть $\int 1\,dx$;x+C;1+C;\ln|x|+C;\frac{x^2}2+C
+m-int-14;1;Знайдіть $\int e^x\,dx$;e^x+C;xe^x+C;e^{x+1}+C;xe^{x-1}+C
+m-int-15;2;Знайдіть $\int (2x+\cos x)\,dx$;x^2+\sin x+C;x^2-\sin x+C;x^2\sin x+C;2+\sin x+C
+m-int-15;2;Знайдіть $\int(e^x-\sin x)\,dx$;e^x+\cos x+C;e^x-\cos x+C;e^x+\sin x+C;-e^x\cos x+C
+m-int-16;1;Знайдіть $\int 4\cos x\,dx$;4\sin x+C;-4\sin x+C;\frac14\sin x+C;4\cos x+C
+m-int-17;2;Знайдіть $\int\sin(2x)\,dx$;-\frac12\cos(2x)+C;\frac12\cos(2x)+C;-2\cos(2x)+C;-\cos(2x)+C
+m-int-18;2;Знайдіть $\int 2x\cos(x^2)\,dx$;\sin(x^2)+C;2x\sin(x^2)+C;-\sin(x^2)+C;\frac12\sin(x^2)+C
+m-int-18;3;Знайдіть $\int\frac{2x}{x^2+1}\,dx$;\ln(x^2+1)+C;\frac1{x^2+1}+C;2x\ln(x^2+1)+C;\frac12\ln(x^2+1)+C
+m-int-19;2;Інтегрування частинами. Чому дорівнює $\int u\,dv$?;uv-\int v\,du;uv+\int v\,du;\int v\,du;u\int v\,du
+m-int-19;3;Знайдіть $\int xe^x\,dx$;(x-1)e^x+C;(x+1)e^x+C;xe^x+C;\frac{x^2}2e^x+C
+m-int-19;3;Знайдіть $\int x\cos x\,dx$;x\sin x+\cos x+C;x\sin x-\cos x+C;x\cos x+\sin x+C;\frac{x^2}2\sin x+C
+m-int-19;3;Знайдіть $\int\ln x\,dx$ для $x>0$;x\ln x-x+C;x\ln x+x+C;\frac1x+C;\frac{(\ln x)^2}2+C
+m-int-20;3;Розкладіть на прості дроби $\frac{1}{x(x+1)}$;\frac1x-\frac1{x+1};\frac1x+\frac1{x+1};\frac1{x+1}-\frac1x;\frac1x-1

@@ -1,11 +1,33 @@
-// Wire types for the online battle socket (`/ws/team`). Mirrors api/src/team/schemas.py and protocol.py.
+// Wire types for the online battle socket (`/ws/team`). Mirrors api/src/schemas/team.py and api/src/api/team_protocol.py.
 // The server is authoritative: the client renders these views and sends intents, never scores or answer keys.
 
 import type { ModeDifficulty, WorldMode } from './curriculum';
+import type { LootDrop } from '../engine/games/loot';
 
-export type BattleFormat = 'duel';
+export type DuelPage = 'play' | 'friends' | 'season' | 'ghost' | 'room';
+export type RoomSettings =
+  | { kind: 'custom'; seconds: number; rounds: number; formulaIds: string[] }
+  | { kind: 'weakness'; seconds: number; rounds: number; friendId: string };
+export interface MatchSettings {
+  kind: 'custom' | 'weakness' | 'ghost';
+  seconds: number;
+  rounds: number;
+  formulaIds: string[];
+  ranked: false;
+}
+
+export type BattleFormat = 'duel' | 'race' | 'battle' | 'sudden';
 export type DuelTopic =
-  'all' | 'math' | 'physics' | 'algebra' | 'geometry' | 'mechanics' | 'thermo_electro';
+  | 'all'
+  | 'math'
+  | 'physics'
+  | 'formulas'
+  | 'trigonometry'
+  | 'integrals'
+  | 'algebra'
+  | 'geometry'
+  | 'mechanics'
+  | 'thermo_electro';
 export type BattleTeamId = 'alpha' | 'omega';
 export type BattleStatus = 'waiting' | 'playing' | 'settling' | 'failed' | 'finished' | 'cancelled';
 export type BattleOrigin = 'queue' | 'friend';
@@ -78,6 +100,24 @@ export interface BattleResult {
   seats: BattleResultSeat[];
 }
 
+/** The viewer's own timeline. Only scores are shared with the other player. */
+export interface BattleTreasure {
+  deadlineInMs: number;
+  progress: number;
+  correct: number;
+  answered: number;
+  waves: number;
+  retry: boolean;
+  done: boolean;
+  wave: {
+    id: string;
+    elapsedMs: number;
+    drops: LootDrop[];
+    taken: string[];
+    boostLeftMs: number;
+  } | null;
+}
+
 export interface BattleView {
   roomCode: string;
   seed: number;
@@ -85,6 +125,7 @@ export interface BattleView {
   mode?: WorldMode | null;
   topic?: DuelTopic | null;
   difficulty?: ModeDifficulty | null;
+  settings?: MatchSettings | null;
   eloMultiplier?: number;
   origin: BattleOrigin | null;
   status: BattleStatus;
@@ -92,7 +133,16 @@ export interface BattleView {
   seats: BattleSeat[];
   teams: BattleTeam[];
   round: BattleRound | null;
+  treasure?: BattleTreasure | null;
   result: BattleResult | null;
+  /** Only this player's answers, after the final score has been settled. */
+  reviews?: {
+    stem: string;
+    given: string | null;
+    expected: string;
+    elapsedMs: number;
+    formulaId?: string | null;
+  }[];
   /** Waiting-room or failed-settlement window left, in ms. */
   deadlineInMs: number | null;
   settleRetryable: boolean;
@@ -117,7 +167,7 @@ export type ServerFrame =
   | { type: 'error'; code: string; message: string };
 
 export type ClientFrame =
-  | { type: 'hello' }
+  | { type: 'hello'; expectedUid?: string }
   | {
       type: 'queue_join';
       format: BattleFormat;
@@ -128,16 +178,21 @@ export type ClientFrame =
   | { type: 'queue_leave' }
   | {
       type: 'create_room';
+      settings?: RoomSettings;
       format: BattleFormat;
       mode?: WorldMode;
       topic?: DuelTopic;
       difficulty?: ModeDifficulty;
     }
   | { type: 'join_room'; roomCode: string }
+  | { type: 'play_ghost'; recordingId: string }
   | { type: 'switch_team'; team: BattleTeamId }
   | { type: 'set_ready'; ready: boolean }
   | { type: 'leave_room' }
   | { type: 'use_hint'; roundId: string }
   | { type: 'submit_answer'; roundId: string; choiceId: string }
+  | { type: 'collect_loot'; waveId: string; dropId: string }
   | { type: 'resume'; roomCode: string; seed: number }
   | { type: 'retry_settlement' };
+
+export type ConnectionState = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'closed';

@@ -1634,5 +1634,135 @@
       "connector": "=",
       "conditions": "k \\ne 0"
     }
+  },
+  {
+    "id": "m-int-18",
+    "subject": "math",
+    "topicId": "alg-integ",
+    "title": "Заміна змінної в невизначеному інтегралі",
+    "grade": 11,
+    "difficulty": 2.3,
+    "latex": "\\int f(g(x))g'(x)\\,dx = F(g(x)) + C",
+    "lhs": "\\int f(g(x))g'(x)\\,dx",
+    "rhsTokens": [
+      "F(g(x))",
+      "+",
+      "C"
+    ],
+    "wrongLatex": "\\int f(g(x))g'(x)\\,dx = F(x)+C",
+    "errorHint": "Не загубіть внутрішню функцію. Диференціюючи F(g(x)), отримаємо множник g′(x).",
+    "detectiveClue": "У виразі є внутрішня функція та її похідна.",
+    "alchemistIngredients": [
+      "F(g(x))",
+      "+",
+      "C"
+    ],
+    "variables": [
+      {
+        "symbol": "g",
+        "name": "Внутрішня функція",
+        "unit": "—"
+      },
+      {
+        "symbol": "F",
+        "name": "Первісна функції f",
+        "unit": "—"
+      },
+      {
+        "symbol": "C",
+        "name": "Довільна стала",
+        "unit": "—"
+      }
+    ],
+    "intuition": "Позначте t = g(x). Тоді dt = g′(x) dx. Інтегруйте f(t), а наприкінці поверніться до x. На проміжку g диференційовна, F — первісна f на області значень g.",
+    "sources": [
+      "lamar-substitution"
+    ],
+    "relation": {
+      "kind": "equality",
+      "connector": "=",
+      "conditions": "F'=f"
+    }
+  },
+  {
+    "id": "m-int-19",
+    "subject": "math",
+    "topicId": "alg-integ",
+    "title": "Інтегрування частинами",
+    "grade": 11,
+    "difficulty": 2.3,
+    "latex": "\\int u\\,dv = uv - \\int v\\,du",
+    "lhs": "\\int u\\,dv",
+    "rhsTokens": [
+      "uv",
+      "-",
+      "\\int v\\,du"
+    ],
+    "wrongLatex": "\\int u\\,dv = uv+\\int v\\,du",
+    "errorHint": "При перенесенні інтеграла в іншу частину рівності знак змінюється на мінус.",
+    "detectiveClue": "Добуток, у якому один множник спрощується при диференціюванні.",
+    "alchemistIngredients": [
+      "uv",
+      "-",
+      "\\int v\\,du"
+    ],
+    "variables": [
+      {
+        "symbol": "u",
+        "name": "Функція, яку диференціюємо",
+        "unit": "—"
+      },
+      {
+        "symbol": "v",
+        "name": "Вибрана первісна для другого множника",
+        "unit": "—"
+      }
+    ],
+    "intuition": "Для неперервно диференційовних функцій d(uv) = u dv + v du. Проінтегруйте обидві частини та відніміть інтеграл v du. Додайте одну сталу C до остаточної первісної.",
+    "sources": [
+      "lamar-parts"
+    ]
+  },
+  {
+    "id": "m-int-20",
+    "subject": "math",
+    "topicId": "alg-integ",
+    "title": "Розклад на прості дроби для інтегрування",
+    "grade": 11,
+    "difficulty": 2.3,
+    "latex": "\\frac{1}{(x-a)(x-b)} = \\frac{1}{a-b} \\left(\\frac{1}{x-a}-\\frac{1}{x-b}\\right)",
+    "lhs": "\\frac{1}{(x-a)(x-b)}",
+    "rhsTokens": [
+      "\\frac{1}{a-b}",
+      "\\left(\\frac{1}{x-a}-\\frac{1}{x-b}\\right)"
+    ],
+    "wrongLatex": "\\frac{1}{(x-a)(x-b)} = \\frac{1}{a-b}\\left(\\frac{1}{x-a}+\\frac{1}{x-b}\\right)",
+    "errorHint": "Якщо поміняти дроби місцями, змініть також знак множника перед дужками.",
+    "detectiveClue": "Знаменник має два різні лінійні множники.",
+    "alchemistIngredients": [
+      "\\frac{1}{a-b}",
+      "\\left(\\frac{1}{x-a}-\\frac{1}{x-b}\\right)"
+    ],
+    "variables": [
+      {
+        "symbol": "a,b",
+        "name": "Різні корені знаменника",
+        "unit": "—"
+      },
+      {
+        "symbol": "x",
+        "name": "Змінна",
+        "unit": "—"
+      }
+    ],
+    "intuition": "Зведіть різницю до спільного знаменника. У чисельнику отримаємо (x − b) − (x − a) = a − b. Інтегруйте кожен дріб через логарифм модуля.",
+    "sources": [
+      "lamar-fractions"
+    ],
+    "relation": {
+      "kind": "equality",
+      "connector": "=",
+      "conditions": "a\\ne b,\\quad x\\ne a,\\quad x\\ne b"
+    }
   }
 ]

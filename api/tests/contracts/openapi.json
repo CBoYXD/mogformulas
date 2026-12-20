@@ -1,0 +1,1428 @@
+{
+  "components": {
+    "schemas": {
+      "Ask": {
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Context",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Exchange"
+            },
+            "maxItems": 4,
+            "title": "History",
+            "type": "array"
+          },
+          "mode": {
+            "default": "explain",
+            "enum": [
+              "explain",
+              "memory",
+              "mistake",
+              "practice",
+              "plan",
+              "check",
+              "socratic"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "model": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "maxLength": 1400000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "style": {
+            "default": "simple",
+            "enum": [
+              "simple",
+              "detail",
+              "brief"
+            ],
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "question"
+        ],
+        "title": "Ask",
+        "type": "object"
+      },
+      "Attempt": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Prompt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remainingMs": {
+            "title": "Remainingms",
+            "type": "integer"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "remainingMs",
+          "score",
+          "answered",
+          "prompt",
+          "reviews"
+        ],
+        "title": "Attempt",
+        "type": "object"
+      },
+      "Board": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/Standing"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "day",
+          "entries"
+        ],
+        "title": "Board",
+        "type": "object"
+      },
+      "Connect": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "anyOf": [
+              {
+                "format": "password",
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          }
+        },
+        "required": [
+          "provider"
+        ],
+        "title": "Connect",
+        "type": "object"
+      },
+      "Exchange": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "reply": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Reply",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "reply"
+        ],
+        "title": "Exchange",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "activeRooms": {
+            "title": "Activerooms",
+            "type": "integer"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "activeRooms"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "password": {
+            "maxLength": 128,
+            "title": "Password",
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 32,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "OfflineEntry": {
+        "properties": {
+          "bestScore": {
+            "title": "Bestscore",
+            "type": "integer"
+          },
+          "bestStreak": {
+            "title": "Beststreak",
+            "type": "integer"
+          },
+          "callsign": {
+            "title": "Callsign",
+            "type": "string"
+          },
+          "gamesPlayed": {
+            "title": "Gamesplayed",
+            "type": "integer"
+          },
+          "totalAnswered": {
+            "title": "Totalanswered",
+            "type": "integer"
+          },
+          "totalCorrect": {
+            "title": "Totalcorrect",
+            "type": "integer"
+          },
+          "totalScore": {
+            "title": "Totalscore",
+            "type": "integer"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "callsign",
+          "totalScore",
+          "bestScore",
+          "gamesPlayed",
+          "totalCorrect",
+          "totalAnswered",
+          "bestStreak"
+        ],
+        "title": "OfflineEntry",
+        "type": "object"
+      },
+      "OfflineLeaderboard": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "OfflineLeaderboard",
+        "type": "object"
+      },
+      "OfflineResult": {
+        "description": "One finished offline session as reported by the client; values are clamped server-side.",
+        "properties": {
+          "answeredCount": {
+            "title": "Answeredcount",
+            "type": "integer"
+          },
+          "bestStreak": {
+            "title": "Beststreak",
+            "type": "integer"
+          },
+          "correctCount": {
+            "title": "Correctcount",
+            "type": "integer"
+          },
+          "sessionScore": {
+            "title": "Sessionscore",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sessionScore",
+          "correctCount",
+          "answeredCount",
+          "bestStreak"
+        ],
+        "title": "OfflineResult",
+        "type": "object"
+      },
+      "OfflineStats": {
+        "properties": {
+          "bestScore": {
+            "default": 0,
+            "title": "Bestscore",
+            "type": "integer"
+          },
+          "bestStreak": {
+            "default": 0,
+            "title": "Beststreak",
+            "type": "integer"
+          },
+          "gamesPlayed": {
+            "default": 0,
+            "title": "Gamesplayed",
+            "type": "integer"
+          },
+          "totalAnswered": {
+            "default": 0,
+            "title": "Totalanswered",
+            "type": "integer"
+          },
+          "totalCorrect": {
+            "default": 0,
+            "title": "Totalcorrect",
+            "type": "integer"
+          },
+          "totalScore": {
+            "default": 0,
+            "title": "Totalscore",
+            "type": "integer"
+          }
+        },
+        "title": "OfflineStats",
+        "type": "object"
+      },
+      "OnlineEntry": {
+        "properties": {
+          "callsign": {
+            "title": "Callsign",
+            "type": "string"
+          },
+          "matchesPlayed": {
+            "title": "Matchesplayed",
+            "type": "integer"
+          },
+          "ratingPoints": {
+            "title": "Ratingpoints",
+            "type": "integer"
+          },
+          "totalOnlineScore": {
+            "title": "Totalonlinescore",
+            "type": "integer"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uid",
+          "callsign",
+          "ratingPoints",
+          "totalOnlineScore",
+          "wins",
+          "matchesPlayed"
+        ],
+        "title": "OnlineEntry",
+        "type": "object"
+      },
+      "OnlineLeaderboard": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/OnlineEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "OnlineLeaderboard",
+        "type": "object"
+      },
+      "OnlineStats": {
+        "properties": {
+          "matchesPlayed": {
+            "default": 0,
+            "title": "Matchesplayed",
+            "type": "integer"
+          },
+          "ratingPoints": {
+            "default": 1000,
+            "title": "Ratingpoints",
+            "type": "integer"
+          },
+          "totalOnlineScore": {
+            "default": 0,
+            "title": "Totalonlinescore",
+            "type": "integer"
+          },
+          "wins": {
+            "default": 0,
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "title": "OnlineStats",
+        "type": "object"
+      },
+      "Permit": {
+        "additionalProperties": false,
+        "properties": {
+          "permit": {
+            "pattern": "^[a-zA-Z0-9_-]{43}$",
+            "title": "Permit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permit"
+        ],
+        "title": "Permit",
+        "type": "object"
+      },
+      "Pick": {
+        "properties": {
+          "choice": {
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Choice",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "index": {
+            "exclusiveMaximum": 60.0,
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "index",
+          "choice"
+        ],
+        "title": "Pick",
+        "type": "object"
+      },
+      "PlayerAccount": {
+        "properties": {
+          "callsign": {
+            "title": "Callsign",
+            "type": "string"
+          },
+          "masteredCount": {
+            "default": 0,
+            "title": "Masteredcount",
+            "type": "integer"
+          },
+          "offline": {
+            "$ref": "#/components/schemas/OfflineStats"
+          },
+          "online": {
+            "$ref": "#/components/schemas/OnlineStats"
+          },
+          "preferredWorld": {
+            "default": "sapper",
+            "title": "Preferredworld",
+            "type": "string"
+          },
+          "studiedCount": {
+            "default": 0,
+            "title": "Studiedcount",
+            "type": "integer"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "username",
+          "callsign",
+          "offline",
+          "online"
+        ],
+        "title": "PlayerAccount",
+        "type": "object"
+      },
+      "ProfileUpdate": {
+        "properties": {
+          "callsign": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callsign"
+          },
+          "masteredCount": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Masteredcount"
+          },
+          "preferredWorld": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/World"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "studiedCount": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studiedcount"
+          }
+        },
+        "title": "ProfileUpdate",
+        "type": "object"
+      },
+      "Prompt": {
+        "properties": {
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "choices"
+        ],
+        "title": "Prompt",
+        "type": "object"
+      },
+      "Provider": {
+        "enum": [
+          "openai",
+          "claude",
+          "gemini",
+          "ollama"
+        ],
+        "title": "Provider",
+        "type": "string"
+      },
+      "RegisterRequest": {
+        "properties": {
+          "callsign": {
+            "maxLength": 24,
+            "minLength": 2,
+            "title": "Callsign",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 32,
+            "minLength": 3,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password",
+          "callsign"
+        ],
+        "title": "RegisterRequest",
+        "type": "object"
+      },
+      "Review": {
+        "properties": {
+          "expected": {
+            "title": "Expected",
+            "type": "string"
+          },
+          "formulaId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formulaid"
+          },
+          "given": {
+            "title": "Given",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formulaId",
+          "text",
+          "given",
+          "expected"
+        ],
+        "title": "Review",
+        "type": "object"
+      },
+      "Standing": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "callsign": {
+            "title": "Callsign",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "uid": {
+            "format": "uuid",
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "callsign",
+          "score",
+          "answered"
+        ],
+        "title": "Standing",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "World": {
+        "enum": [
+          "classic",
+          "sapper",
+          "terminal",
+          "treasure",
+          "tower",
+          "bureau",
+          "alchemist"
+        ],
+        "type": "string"
+      }
+    }
+  },
+  "info": {
+    "title": "mogformulas API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/assistant/ask": {
+      "post": {
+        "operationId": "ask_api_assistant_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ask"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Ask Api Assistant Ask Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/assistant/availability": {
+      "post": {
+        "operationId": "availability_api_assistant_availability_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Availability Api Assistant Availability Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Availability",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/assistant/connect": {
+      "post": {
+        "operationId": "connect_api_assistant_connect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Connect"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Connect Api Assistant Connect Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/assistant/consume": {
+      "post": {
+        "operationId": "consume_api_assistant_consume_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Permit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Consume Api Assistant Consume Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consume",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/assistant/permit": {
+      "post": {
+        "operationId": "permit_api_assistant_permit_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Permit Api Assistant Permit Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Permit",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/assistant/session": {
+      "delete": {
+        "operationId": "disconnect_api_assistant_session_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Disconnect",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerAccount"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout_api_auth_logout_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "me_api_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerAccount"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "register_api_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerAccount"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/leaderboards/offline": {
+      "get": {
+        "operationId": "offline_api_leaderboards_offline_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfflineLeaderboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Offline",
+        "tags": [
+          "leaderboards"
+        ]
+      }
+    },
+    "/api/leaderboards/online": {
+      "get": {
+        "operationId": "online_api_leaderboards_online_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlineLeaderboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Online",
+        "tags": [
+          "leaderboards"
+        ]
+      }
+    },
+    "/api/ratings/minute": {
+      "get": {
+        "operationId": "state_api_ratings_minute_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Attempt"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response State Api Ratings Minute Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "State",
+        "tags": [
+          "ratings"
+        ]
+      }
+    },
+    "/api/ratings/minute/answer": {
+      "post": {
+        "operationId": "answer_api_ratings_minute_answer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pick"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer",
+        "tags": [
+          "ratings"
+        ]
+      }
+    },
+    "/api/ratings/minute/board": {
+      "get": {
+        "operationId": "board_api_ratings_minute_board_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Board"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Board",
+        "tags": [
+          "ratings"
+        ]
+      }
+    },
+    "/api/ratings/minute/start": {
+      "post": {
+        "operationId": "start_api_ratings_minute_start_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "ratings"
+        ]
+      }
+    },
+    "/api/ratings/offline": {
+      "post": {
+        "operationId": "submit_offline_api_ratings_offline_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfflineResult"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfflineStats"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Offline",
+        "tags": [
+          "ratings"
+        ]
+      }
+    },
+    "/api/users/me": {
+      "put": {
+        "operationId": "update_me_api_users_me_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerAccount"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Me",
+        "tags": [
+          "users"
+        ]
+      }
+    }
+  }
+}

@@ -84,7 +84,7 @@ done
 password=$(value_of POSTGRES_PASSWORD)
 [ -n "$password" ] || fail "POSTGRES_PASSWORD is empty; generate one with: openssl rand -hex 32"
 case $password in
-change-me | edumaster)
+change-me | mogformulas)
 	fail "POSTGRES_PASSWORD is an example or development value; generate a new one"
 	;;
 esac

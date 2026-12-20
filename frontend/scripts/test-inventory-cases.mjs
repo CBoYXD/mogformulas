@@ -1,0 +1,316 @@
+// A manual audit of what each test *asserts*. Test file extensions, imports and
+// functions used solely to build fixtures are insufficient evidence of behavior.
+// Each key is relative to src/ with the .test.ts[x] suffix removed.
+export const suites = {
+  source: ['architecture'],
+  // Imported catalogue content, sources, grades, links, formulae or test-local
+  // arithmetic. KaTeX validity of static content also belongs here.
+  data: ['engine/physicsConcepts', 'engine/physicsSheet'],
+  // Markup, possibly checked against data. No independently tested app rule.
+  ssr: [
+    'components/CurriculumGraphs',
+    'components/DuelsHub',
+    'components/ModeTutorialView',
+    'components/battle/ThemedRound',
+    'components/games/Catch',
+    'components/games/legacySetup',
+    'components/session/QuestionStep',
+    'features/curriculum/components/library.render',
+    'features/physics/components/laboratory.render',
+  ],
+  // These compare static fields and also assert generated tasks or lesson routes.
+  dataAndBehavior: [
+    'components/battle/studyLinks', // CSV validation plus positionFor/resolvePosition
+    'engine/mathSheetTriangle',
+    'engine/measurementBoundary',
+    'engine/trigLogBoundary',
+    'features/memory/engine/legacy',
+  ],
+  // Includes unit tests with doubles (e.g. fake hotkey page and WS transport).
+  // A generated task's fields or TeX validity are assertions on runtime output.
+  behavior: [
+    'navigation',
+    'components/battle/battlePresenter',
+    'components/games/progressPersistence',
+    'components/modes/three/studyModels',
+    'components/uiArea', // Calls getUiArea, despite "renders" in the title.
+    'components/useGameHotkeys',
+    'engine/actionScore',
+    'engine/assistant/mathCheck',
+    'engine/courseProblems',
+    'engine/curriculumSearch',
+    'engine/games/legacyRoutes',
+    'engine/games/loot',
+    'engine/games/treasure',
+    'engine/taskGenerator',
+    'engine/volumeProblem',
+    'features/classic/engine/session',
+    'features/collection/engine/album',
+    'features/profile/engine/offline',
+    'features/profile/engine/account',
+    'features/competition/engine/lobby',
+    'features/competition/engine/rooms',
+    'features/curriculum/engine/search',
+    'features/lessons/engine/catalog',
+    'features/lessons/engine/quiz',
+    'features/memory/engine/mastery',
+    'features/memory/engine/reconcile',
+    'features/minute/engine/reviews',
+    'features/modes/engine/rounds',
+    'features/physics/engine/models',
+    'features/practice/engine/routes',
+    'features/practice/engine/session',
+    'features/problems/engine/generation',
+    'services/battleSocket',
+  ],
+};
+
+// In heterogeneous files choose by title prefix, independent of test order.
+// Every reported title must match exactly one rule. Keep fixture use separate
+// from explicit assertions on both static data or markup and app behavior.
+export const cases = {
+  'features/lessons/legacyLinks': {
+    behavior: ['published lesson steps'],
+    dataAndBehavior: ['published formula links'],
+  },
+  'components/MathFormula': {
+    ssr: ['wrapped display'],
+    ssrAndBehavior: ['multiline reference'], // Also checks referenceFormulaLayout fallback.
+    behavior: ['condition clauses', 'displayed statements', 'every catalog condition'],
+  },
+  'components/assistant/assistant': {
+    ssr: ['tutor has', 'provider text'],
+    ssrAndBehavior: ['the formula guide'], // Search, intent and recommendations.
+    behavior: ['a key goes', 'blocked or oversized', 'shared sites', 'switching accounts'],
+  },
+  'components/battle/TreasureDuel': {
+    ssr: ['wave snapshots'], // Drops only supply props.
+    ssrAndBehavior: ['each player', 'retries appear'], // remainingFor and battleMistakes
+  },
+  'components/courses/courses': {
+    ssr: ['render all explanations'],
+    dataAndBehavior: ['every topic has a course', 'review routes'],
+    behavior: [
+      'all lesson expressions',
+      'signed fractions',
+      'diagrams preserve',
+      'spaced review',
+      'lesson storage',
+    ],
+  },
+  'components/courses/expressionDrills': {
+    dataAndBehavior: ['expression exercises'],
+    ssrAndBehavior: ['lesson checker'], // Also runs checkExpressions on two solutions.
+  },
+  'components/games/games': {
+    ssr: ['training hub', 'treasure setup'],
+    dataAndBehavior: ['cosmetics cost'], // Includes a separate badge catalogue audit.
+    behavior: [
+      'all catalog games',
+      'mistakes explain',
+      'difficulty and survival',
+      'daily decks',
+      'score rules',
+      'all reactor',
+      'the lab accepts',
+      'the half-angle',
+      'treasure banks',
+    ],
+  },
+  'components/session/Classic': {
+    ssr: ['classic practice', 'free recall'],
+    data: ['every identity'],
+    behavior: ['reordered sums'],
+  },
+  'engine/catalogSweep': {
+    data: ['all catalog cards', 'topic labels'],
+    dataAndBehavior: ['exact duplicate'],
+    behavior: ['fixed-seed generation'],
+  },
+  'engine/engine': {
+    data: ['JSON formula catalog'],
+    behavior: [
+      'Deterministic PRNG',
+      'Solo Score',
+      'Unified online',
+      'Sapper bomb',
+      'Cyber Terminal',
+      'Treasure Trove',
+      'Tallest Tower',
+      'Bureau forensic',
+      'SRS updates',
+      'Procedural mental',
+      'All 4 worlds',
+      'summarizeAnswerEvents',
+    ],
+  },
+  'engine/formulaContract': {
+    data: ['ledger entries', 'stable IDs'],
+    behavior: [
+      'topLevelConnectors',
+      'inferRelation',
+      'resolveRelation',
+      'premiseLatex',
+      'answerKey',
+      'sameAnswer',
+      'isDistractorCandidate',
+      'validateFormulaSeeds',
+      'catalog validation',
+      'answer keys',
+      'another true relation',
+    ],
+  },
+  'engine/foundations': {
+    data: ['source registry', 'relation kind', 'ledger:', 'filters: no card'],
+    dataAndBehavior: ['filters: every new topic'],
+    behavior: [
+      'every foundation card',
+      'premise and connector',
+      'filters: a multi-topic',
+      'SRS persistence',
+    ],
+  },
+  'engine/mathAdvanced': {
+    data: [
+      'every math card',
+      'every catalog card',
+      'selected algebra',
+      'parity quantifies',
+      'grade-nine obtuse',
+      'isosceles',
+      'inherited math',
+      'grade placement',
+      'grade changes',
+      '3D coordinate',
+      'boundary conditions',
+      'quadrant mnemonics',
+      'family tags',
+      'reference sheet',
+      'grade-nine probability',
+      'logarithm bases',
+      'critical points',
+      'calculus interpretations',
+      'circle and sphere',
+      'intersecting-chord',
+      'logarithm and spatial',
+      'math distractors',
+      'velocity distractor',
+    ],
+    dataAndBehavior: ['function domains', 'acute and axis', 'senior and NMT', 'NMT matching'],
+    behavior: ['SRS:', 'choice tasks'],
+  },
+  'engine/mathCircleBoundary': {
+    data: ['zero-angle'],
+    dataAndBehavior: ['circle and polygon'],
+  },
+  'engine/numericChoiceAudit': {
+    data: ['angle-table numeric oracle'], // Self-check of a test-local parser only.
+    dataAndBehavior: ['half-angle and integer-ratio'],
+    behavior: ['generated table fragments', 'every supported literal'],
+  },
+  'engine/physicsCorrections': {
+    data: [
+      'mechanics variables',
+      'thermal and electrical',
+      'magnetism, optics',
+      'remaining inherited',
+      'variable audit',
+      'physical model',
+      'corrected physics',
+      'corrected sign',
+      'reviewed wrong',
+    ],
+    behavior: ['corrected conditions', 'proportionality tasks'],
+  },
+  'engine/physicsIncline': {
+    data: ['thermal expansion'],
+    dataAndBehavior: ['inclined-plane'],
+  },
+  'engine/physicsProcesses': {
+    data: [
+      'process domains',
+      'every physics card',
+      'reference-sheet',
+      'every inherited',
+      'grade-nine current',
+      'mechanics placement',
+      'added mechanics',
+      'escape speed',
+      'static friction',
+      'relativistic length',
+      'coil moment',
+      'standard-level special',
+      'measurement topic',
+      'special-angle reference',
+      'average induction',
+      'selected circuit',
+      'special cases name',
+      'capillary and AC',
+      'field and wave',
+      'meter models',
+      'buoyancy and efficiency',
+      'reviewed decoys',
+      'projectile and inherited',
+      'added thermal',
+      'junior physics',
+      'senior physics',
+      'added physics errors',
+      'vector error',
+      'photoelectric energy',
+      'radioactive activity',
+      'grade-nine radar',
+    ],
+    dataAndBehavior: [
+      'new process',
+      'audited inherited',
+      'grade-eight heat',
+      'grade-seven circular',
+      'grade-eleven de Broglie',
+      'table drills',
+      'reviewed false',
+      'prefix conversions',
+      'mass-energy fragments',
+      'grade-seven weight',
+      'grade-seven collinear',
+    ],
+    behavior: ['overlapping general'], // Dynamic import of isDistractorCandidate.
+  },
+  'engine/problemGenerator': {
+    data: ['curated core catalog', 'every single core topic'],
+    behavior: ['every procedural problem', 'practice sessions'],
+  },
+  'engine/progress/review': {
+    dataAndBehavior: ['trig table values'],
+    behavior: [
+      'diagnosis keeps',
+      'the daily target',
+      'focused practice',
+      'procedural problems',
+      'half-angle exercise',
+      'recognition practice',
+      'targeted recall',
+      'only final personal',
+      'ranked minute',
+      'classic priority',
+    ],
+  },
+  'features/practice/engine/tasks': {
+    dataAndBehavior: ['a marathon visits', 'the reverse questions'],
+    behavior: [
+      'the blocks of every',
+      'builder preserves',
+      'twins respect',
+      'truth alternates',
+      'every topic can',
+      'topic filters',
+      'mistakes from earlier',
+      'a pair of equivalent',
+      'builder keeps',
+      'a mistaken sign',
+      'a real builder error',
+      'an earlier cross-topic',
+      'a mismatched control',
+      'the sign follows its term',
+    ],
+  },
+};

@@ -24,20 +24,30 @@ export interface InterrogationCase {
 }
 
 export function normalizeNumericAnswer(raw: string): string {
-  return raw.trim().replace(',', '.').replace(/\s+/g, '');
+  return raw
+    .trim()
+    .replace(',', '.')
+    .replace(/−/g, '-')
+    .replace(/\s*\/\s*/g, '/');
+}
+
+export function parseNumericAnswer(raw: string): number {
+  const source = normalizeNumericAnswer(raw);
+  const parts = source.split('/');
+  if (
+    parts.length > 2 ||
+    parts.some((part) => !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(part))
+  )
+    return NaN;
+  const numerator = Number(parts[0]);
+  const denominator = Number(parts[1] ?? 1);
+  return Number.isFinite(numerator) && Number.isFinite(denominator) && denominator !== 0
+    ? numerator / denominator
+    : NaN;
 }
 
 export function isNumericMatch(userRaw: string, expected: string): boolean {
-  const u = normalizeNumericAnswer(userRaw);
-  const e = normalizeNumericAnswer(expected);
-  if (!u) return false;
-  if (u === e) return true;
-  const un = Number(u);
-  const en = Number(e);
-  if (!Number.isNaN(un) && !Number.isNaN(en)) {
-    return Math.abs(un - en) < 1e-6;
-  }
-  return false;
+  return Math.abs(parseNumericAnswer(userRaw) - parseNumericAnswer(expected)) < 1e-6;
 }
 
 export function generateMentalMath(rng: Rng, preferredSubject?: Subject): MentalMathProblem {

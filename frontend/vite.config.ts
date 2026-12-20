@@ -8,8 +8,25 @@ const apiUrl = process.env.API_URL ?? 'http://localhost:4100';
 const site = process.env.SITE_ADDRESS;
 
 export default defineConfig({
+  cacheDir: process.env.MOG_VITE_CACHE,
   define: {
     'import.meta.env.VITE_PUBLIC_ORIGIN': JSON.stringify(site ? `https://${site}` : ''),
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Keep the formula collections cacheable across UI-only releases and load the
+        // WebGL renderer only when the reference book is opened.
+        codeSplitting: {
+          groups: [
+            { name: 'formula-physics', test: /[/\\]formulas[/\\]physics_.*\.json$/ },
+            { name: 'formula-math', test: /[/\\]formulas[/\\]math_.*\.json$/ },
+            { name: 'katex', test: /[/\\]node_modules[/\\]katex[/\\]/ },
+            { name: 'three-core', test: /[/\\]three[/\\]build[/\\]three\.core\.js$/ },
+          ],
+        },
+      },
+    },
   },
   plugins: [
     react(),
@@ -28,7 +45,7 @@ export default defineConfig({
         name: `${APP_NAME} — математика й фізика`,
         short_name: APP_NAME,
         description:
-          'Математика й фізика для 7–11 класів. Тренуйте формули, досліджуйте 3D-моделі та змагайтеся в чотирьох режимах дуелей.',
+          'Курси математики й фізики для 7–11 класів. Досліджуйте моделі, повторюйте формули та змагайтеся в дуелях.',
         theme_color: '#0a0b0d',
         background_color: '#0a0b0d',
         display: 'standalone',
@@ -57,7 +74,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globIgnores: ['images/worlds/*.jpg', 'mogformulas.png'],
+        // Large props and textures from the old game scenes are not used by the course models.
+        globIgnores: ['images/worlds/*.jpg', 'mogformulas.png', 'models/**'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,glb,woff,woff2}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallbackDenylist: [/^\/api\//, /^\/ws\//],
@@ -65,6 +83,7 @@ export default defineConfig({
     }),
   ],
   server: {
+    ...(process.env.MOG_VITE_CACHE ? { watch: null, hmr: false as const } : {}),
     host: '0.0.0.0',
     port: 3000,
     // In Docker the API is reachable as http://api:4100; locally on the host port.

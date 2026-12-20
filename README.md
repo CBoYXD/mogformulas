@@ -1,26 +1,37 @@
 # mogformulas<img src="frontend/public/icon.svg" alt="" align="right" width="40" height="40">
 
-Тренажер формул з математики й фізики для 7–11 класів. Досліджуйте інтерактивні 3D-моделі,
-розв’язуйте задачі й повторюйте формули з інтервалами. Встановіть застосунок для тренувань
-без інтернету або змагайтеся онлайн у чотирьох режимах — Класика, Сапер, Кібер-термінал і Скарбничка.
+Тренажер формул з математики й фізики для 7–11 класів. У 39 курсах є 123 інтерактивні уроки, розібрані приклади та 254 запитання для самоперевірки. Повторюйте формули з інтервалами, працюйте над помилками й змагайтеся в онлайн-дуелях.
+
+[Курси, робота над помилками й оновлення](LEARNING.md) · [Тренування та скарбничка](frontend/src/components/games/README.md) · [Сезони, друзі та кімнати](docs/competition.md) · [Підключення ШІ-помічника](api/ASSISTANT.md) · [Перевірка змін](docs/testing.md)
 
 ## Архітектура
 
 ```
 frontend/   React 19 + Vite + Tailwind 4 (PWA). Шрифти, KaTeX і всі ресурси — локальні, без зовнішніх CDN.
-  src/engine/       чиста ігрова логіка: генератори завдань, оцінювання, SRS, режими (з тестами)
-  src/hooks/        стан застосунку: профіль, SRS, командна кімната (WebSocket)
-  src/components/   екрани й UI; session/ і modes/ — частини ігрової сесії
-  src/services/     API-клієнт, localStorage/IndexedDB, звук
+  src/features/     курси, довідник, задачі, фізика, вправи, пам’ять, колекції, профілі, хвилина й дуелі
+  src/components/   екрани, уроки, класика, ігри, дуелі, прогрес і помічник
+  src/context/      PlayerProvider для активного профілю, налаштувань і навчального прогресу
+  src/hooks/        навігація, життєвий цикл вправ і підключення до матчу
+  src/data/         каталог формул та матеріали курсів
+  src/engine/       обчислення, генератори вправ, перевірка, інтервали повторення та правила ігор
+  src/services/     HTTP, підключення ШІ, localStorage, IndexedDB та звук
 api/        Python 3.14 + FastAPI + SQLAlchemy + Alembic
-  src/auth, users, ratings, leaderboards   акаунти (логін/пароль, сесії в cookie) і два рейтинги
-  src/team/         живі командні кімнати: HTTP /api/rooms та WebSocket /ws/team (стан у пам’яті)
-  src/database/     моделі та міграції
+  src/main.py       створення застосунку та життєвий цикл БД
+  src/api/          маршрути /api, WebSocket /ws/team, залежності та окрема локальна програма
+  src/core/         налаштування, спільні константи й винятки предметної області
+  src/schemas/      контракти запитів, відповідей і подій
+  src/services/     правила навчання й матчів, авторизація, рейтинги та провайдери ШІ
+  src/crud/         читання та запис даних через SQLAlchemy
+  src/models/       моделі PostgreSQL
+  src/database/     з’єднання, сесії та міграції Alembic
 config/     шаблон змінних оточення
 ```
 
-Дані гравця зберігаються локально (localStorage + IndexedDB), тож гра працює офлайн; для зареєстрованих
-гравців результати синхронізуються з сервером. Результати рейтингових командних матчів записує сам сервер.
+[Як додати урок, режим чи маршрут API](docs/architecture.md)
+
+У меню тренувань доступні «Навчання», «Аркада» й «Змагання». На [карті знань](LEARNING.md#майстерність-формул) можна знайти кожну з 616 карток, переглянути помилки, додати асоціацію та перевірити пам’ять за тиждень і за місяць. Класика зберігає попередні завдання й правила нарахування балів. Колекції та оформлення впливають тільки на вигляд.
+
+Навчальний прогрес зберігається в поточному браузері (localStorage та IndexedDB) окремо для кожного профілю. Результати дуелей і рейтингової хвилини записує сервер. Друзям, кімнатам і сезонам потрібна міграція `006_competition`. Активні матчі належать одному процесу API.
 
 ## Запуск (Docker Compose)
 
@@ -33,15 +44,16 @@ cp config/.env.example config/.env
 just up        # або: docker compose --env-file config/.env up -d --build
 ```
 
-**Оновлення наявної інсталяції.** Збережіть свій `config/.env` без змін. Новий шаблон задає
-`MOGFORMULAS_STACK=mogformulas`. Без цієї змінної Compose використовує попередні назви
-`edumaster` і `edumaster-prod`, щоб підключити ті самі томи з базою, копіями та сертифікатами.
-Назви бази, ролі Postgres і ключів у браузері збережено. Для наявного клону змініть адресу
+**Оновлення наявної інсталяції.** Перед запуском збережіть резервну копію та перенесіть дані
+у томи нового проєкту (`mogformulas` або `mogformulas-prod`), включно з копіями та сертифікатами.
+Перейменуйте базу й роль PostgreSQL на `mogformulas`, узгодьте пароль із `config/.env`.
+Для старих дампів змініть префікс на `mogformulas-`, зберігши дату й час без перезапису файлів.
+Для наявного клону змініть адресу
 командою `git remote set-url origin https://github.com/CBoYXD/mogformulas.git`.
 
 - застосунок: http://localhost:3000 (Vite проксіює `/api` та `/ws` на API)
 - API: http://localhost:4100/api/docs
-- Postgres: `127.0.0.1:5433` (користувач, пароль і база: `edumaster`)
+- Postgres: `127.0.0.1:5433` (користувач, пароль і база: `mogformulas`)
 
 Код `api/` і `frontend/` змонтовано в контейнери, зміни підхоплюються без перезапуску.
 `just` без аргументів показує всі команди (логи, міграції, перевірки, консоль бази тощо).
@@ -54,7 +66,7 @@ just up        # або: docker compose --env-file config/.env up -d --build
 
 - Сервер з Docker Engine і Docker Compose v2 та [just](https://just.systems).
 - DNS: запис домену, що стоїть у `SITE_ADDRESS`, вказує на сервер. Порти 80 і 443 відкриті назовні (80 потрібен для переадресації на HTTPS і видачі сертифіката).
-- Файл змінних `config/.env` (він у `.gitignore`) або інший файл, вказаний через `EDU_ENV_FILE`. Файл не потрапляє в репозиторій.
+- Файл змінних `config/.env` (він у `.gitignore`) або інший файл, вказаний через `MOGFORMULAS_ENV_FILE`. Файл не потрапляє в репозиторій.
 
 У файлі мають бути такі значення (шаблон — `config/.env.example`):
 
@@ -87,7 +99,7 @@ docker compose --env-file config/.env -f docker-compose.prod.yml logs --tail 100
 
 **Перевірка на локальному хості (loopback)**
 
-Для перевірки без домену задайте `SITE_ADDRESS=localhost`, `ALLOWED_ORIGINS=https://localhost:<порт HTTPS>`, `EDU_BIND_ADDRESS=127.0.0.1` і вільні `EDU_HTTP_PORT` та `EDU_HTTPS_PORT`. Сертифікат тоді видає локальний CA Caddy; його копіюють у приватний каталог поза репозиторієм, який створює `mktemp -d` (змінна `TMPDIR` на сервері зазвичай не задана):
+Для перевірки без домену задайте `SITE_ADDRESS=localhost`, `ALLOWED_ORIGINS=https://localhost:<порт HTTPS>`, `MOGFORMULAS_BIND_ADDRESS=127.0.0.1` і вільні `MOGFORMULAS_HTTP_PORT` та `MOGFORMULAS_HTTPS_PORT`. Сертифікат тоді видає локальний CA Caddy; його копіюють у приватний каталог поза репозиторієм, який створює `mktemp -d` (змінна `TMPDIR` на сервері зазвичай не задана):
 
 ```bash
 CHECK_DIR=$(mktemp -d)   # приватний каталог (0700) поза репозиторієм
@@ -100,7 +112,7 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' "http://localhost:<п�
 
 **Резервні копії**
 
-- Перший дамп створюється, щойно Postgres готовий, далі — кожні `BACKUP_INTERVAL_SECONDS`. Нові файли мають назву `mogformulas-YYYYMMDDTHHMMSSZ.dump` (дата й час UTC) і права 0600. У томі `backups` зберігаються 7 останніх повних дампів за часом створення. Копії з префіксом `edumaster-` також враховуються та доступні для відновлення. Новий дамп спочатку записується у тимчасовий файл, перевіряється і лише потім перейменовується. Якщо дамп не вдався, попередні копії зберігаються.
+- Перший дамп створюється, щойно Postgres готовий, далі — кожні `BACKUP_INTERVAL_SECONDS`. Нові файли мають назву `mogformulas-YYYYMMDDTHHMMSSZ.dump` (дата й час UTC) і права 0600. У томі `backups` зберігаються 7 останніх повних дампів за часом створення. Новий дамп спочатку записується у тимчасовий файл, перевіряється і лише потім перейменовується. Якщо дамп не вдався, попередні копії зберігаються.
 - Список дампів (`<файл>` у командах нижче — повне ім’я з цього списку, з розширенням `.dump`):
 
 ```bash
@@ -118,8 +130,8 @@ docker compose --env-file config/.env -f docker-compose.prod.yml cp backup:/back
 
 ```bash
 docker compose --env-file config/.env -f docker-compose.prod.yml exec -T backup sh /opt/mogformulas/backup.sh restore <файл> restore_check
-docker compose --env-file config/.env -f docker-compose.prod.yml exec -T db psql -U edumaster -d restore_check -v ON_ERROR_STOP=1 -Atc 'select version_num from alembic_version'
-docker compose --env-file config/.env -f docker-compose.prod.yml exec -T db dropdb -U edumaster restore_check   # коли перевірку завершено
+docker compose --env-file config/.env -f docker-compose.prod.yml exec -T db psql -U mogformulas -d restore_check -v ON_ERROR_STOP=1 -Atc 'select version_num from alembic_version'
+docker compose --env-file config/.env -f docker-compose.prod.yml exec -T db dropdb -U mogformulas restore_check   # коли перевірку завершено
 ```
 
 - Обмеження: дампи лежать на тому самому сервері, тож вони рятують від випадкового видалення або псування даних, але не від втрати диска чи сервера. Копію за межі сервера (інший хост або сховище) налаштуйте окремо; ця інструкція не визначає призначення. Дамп містить хеші паролів і сесій, тому його не можна публікувати або додавати в репозиторій. Кімнати та матчі командної гри живуть у пам’яті процесу API: дамп їх не містить, і після перезапуску API вони зникають.
@@ -133,11 +145,25 @@ docker compose --env-file config/.env -f docker-compose.prod.yml exec -T db drop
 
 ## Перевірки
 
+Потрібні `just`, `uv` з Python 3.14, Bun, Node.js та Docker або окремий сервер PostgreSQL для тестів. Команди запускаються з кореня репозиторію. Вони не потребують `config/.env` чи запущеного Compose.
+
 ```bash
-just front-check   # tsc, oxlint, тести рушія
-just api-check     # ruff, mypy
-just api-test      # pytest (потрібен Postgres, див. api/tests)
+(cd api && uv sync --frozen)
+(cd frontend && bun install --frozen-lockfile)
+(cd frontend && node node_modules/@playwright/test/cli.js install --with-deps --only-shell chromium)
+just api-check
+just api-test
+just front-check
+(cd frontend && bun run build)
+just coverage
+just e2e
+just e2e-dev learning.e2e.ts
+just mutations
 ```
+
+За відсутності `TEST_DATABASE_URL` перевірки самі запускають тимчасовий PostgreSQL 17 у Docker. Якщо задаєте цю змінну, використайте окремий тестовий сервер з правом створювати бази. [Методика й результати](docs/testing.md) пояснюють, що вимірюють ці команди та як повторити окремий сценарій.
+
+Для ручного перегляду після встановлення залежностей виконайте `just preview-test`. Команда друкує локальну адресу збірки Vite та запускає API з порожньою тестовою базою. Створені акаунти видаляються разом з нею після Ctrl+C. Прогрес і кеш PWA належать браузеру. Перевага надається адресі `[::1]`, щоб відокремити cookie від `localhost` і `127.0.0.1`. Без IPv6 відкривайте тестову адресу в окремому профілі браузера. Цей запуск використовує справжні налаштування провайдерів ШІ.
 
 ## Ліцензія
 

@@ -17,8 +17,7 @@ KEEP=7
 DUMP_TIMEOUT=1800
 DB_WAIT_SECONDS=300
 INTERVAL=${BACKUP_INTERVAL_SECONDS:-86400}
-# Legacy dumps remain available for restore and count towards the same retention limit.
-DUMP_PATTERN='(mogformulas|edumaster)-[0-9]{8}T[0-9]{6}Z\.dump$'
+DUMP_PATTERN='mogformulas-[0-9]{8}T[0-9]{6}Z\.dump$'
 
 log() {
 	printf '%s backup: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"

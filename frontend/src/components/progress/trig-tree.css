@@ -1,0 +1,117 @@
+.identity-tree {
+  margin-top: 24px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-sheet);
+}
+.identity-tree summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 16px;
+  list-style: none;
+}
+.identity-tree summary::-webkit-details-marker {
+  display: none;
+}
+.identity-tree summary svg:first-child,
+.identity-links > svg {
+  color: var(--ui-mark);
+}
+.identity-tree summary svg:last-child {
+  margin-left: auto;
+}
+.identity-tree[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.identity-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  border-top: 1px solid var(--ui-hair);
+}
+.identity-links,
+.identity-practice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  font-size: 0.92rem;
+  align-items: start;
+  line-height: 1.5;
+}
+.identity-links {
+  align-items: center;
+  background: var(--ui-well);
+  text-align: center;
+  justify-content: center;
+}
+.identity-links label {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.identity-links small,
+.identity-tree label,
+.identity-formula small {
+  font-size: 0.82rem;
+  color: var(--ui-ink-2);
+}
+.identity-links strong {
+  color: var(--ui-mark);
+  padding: 8px 16px;
+  border: 1px solid var(--ui-mark);
+  border-radius: 12px;
+}
+.identity-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.identity-links .identity-row {
+  justify-content: center;
+}
+.identity-row button {
+  padding: 9px 12px;
+  font-size: 0.875rem;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-sheet);
+  color: var(--ui-ink);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.identity-row button:hover {
+  border-color: var(--ui-mark);
+}
+.identity-row button[data-right='true'] {
+  color: var(--ui-good);
+  border-color: currentColor;
+}
+.identity-row button[data-right='false'] {
+  color: var(--ui-bad);
+  border-color: currentColor;
+}
+.identity-formula {
+  display: grid;
+  text-align: center;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--ui-well);
+  width: 100%;
+  border-radius: 9px;
+  cursor: pointer;
+  padding: 14px 8px;
+}
+.identity-practice [role='status'] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 740px) {
+  .identity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

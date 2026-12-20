@@ -1,9 +1,5 @@
-"""PostgreSQL connection (SQLAlchemy 2 async + psycopg 3), the declarative base and the request session."""
+"""PostgreSQL connection (SQLAlchemy 2 async + psycopg 3) and the declarative base."""
 
-from collections.abc import AsyncIterator
-from typing import Annotated
-
-from fastapi import Depends, Request
 from sqlalchemy import MetaData
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
@@ -28,13 +24,3 @@ def create_engine_and_sessionmaker(
     """`database_url` is `postgresql+psycopg://…`."""
     engine = create_async_engine(database_url, pool_size=10, max_overflow=5, pool_pre_ping=True)
     return engine, async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
-
-
-async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
-    """One session per request; services commit explicitly, unfinished work rolls back."""
-    sessionmaker: async_sessionmaker[AsyncSession] = request.app.state.sessionmaker
-    async with sessionmaker() as session:
-        yield session
-
-
-DbSession = Annotated[AsyncSession, Depends(get_session)]

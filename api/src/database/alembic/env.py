@@ -1,4 +1,4 @@
-"""Alembic: applying and generating migrations for the models in src/database/models/."""
+"""Alembic: applying and generating migrations for the models in src/models/."""
 
 import asyncio
 from logging.config import fileConfig
@@ -7,7 +7,7 @@ from alembic import context
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from src.config import get_settings
+from src.core.config import get_settings
 from src.database import Base
 
 config = context.config

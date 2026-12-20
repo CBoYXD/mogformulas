@@ -299,6 +299,7 @@ test('p-kin-3 targets in generated sessions keep exactly one displacement across
     for (const sessionType of SESSION_TYPES) {
       for (let seed = 1; seed <= 60; seed++) {
         const tasks = generateSessionTasks({
+          now: 1_790_000_000_000,
           world,
           sessionType,
           topicIds: PHYSICS_SCOPE,
@@ -419,8 +420,8 @@ test('the global fallback always offers enough eligible wrong options for every 
 // ---- Determinism and stable identifiers --------------------------------------------------
 
 test('same seed gives identical tasks; task IDs keep the card ID', () => {
-  const a = generateSessionTasks({ world: 'treasure', sessionType: 'survival', topicIds: PHYSICS_SCOPE, srs: {}, seed: 66 });
-  const b = generateSessionTasks({ world: 'treasure', sessionType: 'survival', topicIds: PHYSICS_SCOPE, srs: {}, seed: 66 });
+  const a = generateSessionTasks({ now: 1_790_000_000_000, world: 'treasure', sessionType: 'survival', topicIds: PHYSICS_SCOPE, srs: {}, seed: 66 });
+  const b = generateSessionTasks({ now: 1_790_000_000_000, world: 'treasure', sessionType: 'survival', topicIds: PHYSICS_SCOPE, srs: {}, seed: 66 });
   assert.deepEqual(a, b);
   for (const [idx, task] of a.entries()) {
     if (task.formulaId) assert.equal(task.id, `task-${idx}-${task.formulaId}`);
@@ -428,7 +429,7 @@ test('same seed gives identical tasks; task IDs keep the card ID', () => {
 });
 
 test('the card ID in an SRS record matches the task formulaId', () => {
-  const tasks = generateSessionTasks({ world: 'terminal', sessionType: 'training', topicIds: PHYSICS_SCOPE, srs: {}, seed: 12 });
+  const tasks = generateSessionTasks({ now: 1_790_000_000_000, world: 'terminal', sessionType: 'training', topicIds: PHYSICS_SCOPE, srs: {}, seed: 12 });
   for (const task of tasks) {
     if (task.formulaId) assert.ok(FORMULA_MAP[task.formulaId], `unknown formulaId ${task.formulaId}`);
   }
@@ -436,6 +437,7 @@ test('the card ID in an SRS record matches the task formulaId', () => {
 
 test('all modes receive identical formula tasks for the same seed and topic pool', () => {
   const baseline = generateSessionTasks({
+    now: 1_790_000_000_000,
     world: 'classic',
     sessionType: 'timed',
     topicIds: PHYSICS_SCOPE,
@@ -444,6 +446,7 @@ test('all modes receive identical formula tasks for the same seed and topic pool
   });
   for (const world of WORLDS) {
     const other = generateSessionTasks({
+      now: 1_790_000_000_000,
       world,
       sessionType: 'timed',
       topicIds: PHYSICS_SCOPE,

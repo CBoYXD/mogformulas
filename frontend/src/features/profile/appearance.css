@@ -1,0 +1,134 @@
+/* Accent and paper choices belong to this viewer. They never change puzzle content. */
+[data-accent='mint'] {
+  --ui-mark: #62dfbb;
+  --ui-focus: #79ead1;
+  --ui-page: #080f10;
+  --ui-well: #081110;
+  --ui-sheet: #101c1c;
+  --ui-sheet-2: #192927;
+}
+[data-accent='ocean'] {
+  --ui-mark: #72bcff;
+  --ui-focus: #77b4ff;
+  --ui-page: #080e17;
+  --ui-well: #0b1120;
+  --ui-sheet: #101b2b;
+  --ui-sheet-2: #1b2b40;
+}
+[data-accent='iris'] {
+  --ui-mark: #c9a1ff;
+  --ui-focus: #d7baff;
+  --ui-page: #100c16;
+  --ui-well: #120f1b;
+  --ui-sheet: #1b1525;
+  --ui-sheet-2: #292134;
+}
+[data-theme='light'][data-accent='mint'] {
+  --ui-mark: #13725d;
+  --ui-focus: #127b67;
+  --ui-page: #eef7f3;
+  --ui-well: #e6f4ee;
+  --ui-sheet: #fafefd;
+  --ui-sheet-2: #d7ebe4;
+}
+[data-theme='light'][data-accent='ocean'] {
+  --ui-mark: #175ca9;
+  --ui-focus: #1353ad;
+  --ui-page: #eff5fc;
+  --ui-well: #e4effb;
+  --ui-sheet: #fbfdff;
+  --ui-sheet-2: #dcebf7;
+}
+[data-theme='light'][data-accent='iris'] {
+  --ui-mark: #7242a7;
+  --ui-focus: #7744b9;
+  --ui-page: #f6f0fc;
+  --ui-well: #ede3f8;
+  --ui-sheet: #fcf9ff;
+  --ui-sheet-2: #e8dff1;
+}
+html[data-formula='chalk'] {
+  --math-fg: #f1fff5;
+  --math-bg: radial-gradient(ellipse at 70% 30%, #204e45, #123c35);
+}
+html[data-formula='paper'] {
+  --math-fg: #18396d;
+  --math-bg:
+    repeating-linear-gradient(0deg, #b4cdef55 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, #b4cdef55 0 1px, #fffdf6 1px 16px);
+}
+html[data-formula='terminal'] {
+  --math-fg: #85f8b4;
+  --math-bg: repeating-linear-gradient(0deg, #0c1c18 0 2px, #0d211c 2px 4px);
+}
+html:is([data-formula='chalk'], [data-formula='paper'], [data-formula='terminal'])
+  [data-formula-segment] {
+  background: var(--math-bg);
+  color: var(--math-fg);
+  padding: 0.13em 0.3em;
+  border-radius: 0.23em;
+}
+html[data-formula='chalk'] [data-formula-segment] {
+  text-shadow:
+    0.04em 0 0.04em #b2ffdb44,
+    -0.03em 0.02em 0.05em #b2ffdb44;
+}
+html[data-formula='terminal'] [data-formula-segment] {
+  text-shadow: 0 0 0.28em #80ffb644;
+}
+.mf-avatar {
+  --diameter: 4.25rem;
+  display: inline-flex;
+  flex: none;
+  background: var(--ui-line);
+  border-radius: 50%;
+  width: var(--diameter);
+  height: var(--diameter);
+  padding: 2px;
+}
+.mf-avatar[data-small='true'] {
+  --diameter: 35px;
+  padding: 1px;
+}
+.mf-avatar > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  background: var(--ui-sheet-2);
+  color: var(--ui-ink);
+}
+.mf-avatar svg {
+  height: 60%;
+  width: 60%;
+}
+.mf-avatar[data-border='silver'] {
+  background: linear-gradient(125deg, #e7f1ff, #637495 34%, #f1fdff 66%, #8aa3c9);
+  padding: 3px;
+}
+.mf-avatar[data-border='prism'] {
+  background: conic-gradient(#ffb6aa, #eb8eff, #67c6fc, #66edb5, #ffb6aa);
+  padding: 3px;
+}
+.mf-avatar[data-border='laurel'] {
+  background: repeating-conic-gradient(#f3ad30 0deg 9deg, #ffe29d 9deg 17deg);
+  padding: 4px;
+  box-shadow:
+    0 0 0 1px #92621e,
+    0 0 1.1rem #d19a3550;
+}
+.mf-avatar[data-small='true']:not([data-border='plain']) {
+  padding: 2px;
+}
+.mf-laurel {
+  display: none;
+}
+[data-frame='laurel'] .mf-laurel {
+  display: inline;
+}
+@media (max-width: 40rem) {
+  .mf-avatar[data-small='true'] {
+    --diameter: 32px;
+  }
+}

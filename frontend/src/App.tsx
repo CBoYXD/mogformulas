@@ -1,246 +1,85 @@
 import './arena.css';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import './features/profile/appearance.css';
+import { Activity, lazy, Suspense } from 'react';
+import { AppScreen } from './components/AppScreen';
 import { AuthModal } from './components/AuthModal';
-import { CurriculumView } from './components/CurriculumView';
-import { DuelsHub } from './components/DuelsHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { GameSessionView } from './components/GameSessionView';
-import { LeaderboardView } from './components/LeaderboardView';
-import { ModeTutorialView } from './components/ModeTutorialView';
+import { Modal } from './components/Modal';
 import { ProfileModal } from './components/ProfileModal';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
-import { BattleView } from './components/battle/BattleView';
-import { TopNav, type ActiveTab } from './components/TopNav';
+import { TopNav } from './components/TopNav';
 import { getUiArea } from './components/uiArea';
-import { generateSessionTasks } from './engine/taskGenerator';
-import { useBattleSocket } from './hooks/useBattleSocket';
-import { useOnlineStatus } from './hooks/useOnlineStatus';
-import { usePlayerProfile } from './hooks/usePlayerProfile';
-import { useSrsProgress } from './hooks/useSrsProgress';
-import { soundEngine } from './services/sound';
-import { loadPrefs, savePrefs } from './services/storage';
-import { isWorldMode, type GameTask, type SessionType, type WorldMode } from './types/curriculum';
+import { PlayerProvider, usePlayer } from './context/PlayerContext';
+import { useWorkspace } from './hooks/useWorkspace';
+import { useTabSession } from './features/profile/hooks/useTabSession';
+import { SessionChanged } from './features/profile/components/SessionChanged';
+import { clearAssistantSession } from './services/tutor';
 
-interface ActiveSession {
-  world: WorldMode;
-  sessionType: SessionType;
-  topicIds: string[];
-  tasks: GameTask[];
-  playMode: boolean;
-  seed: number;
-}
+const AssistantContent = lazy(() =>
+  import('./components/assistant/AssistantContent').then((m) => ({ default: m.AssistantContent })),
+);
 
-const DEFAULT_WORLD: WorldMode = 'sapper';
-const RANDOM_SEED_RANGE = 1_000_000_000;
-const THEME_KEY = 'formulariumTheme';
-const LEGACY_PAPER_KEY = 'formulariumBookPaper';
-
-function loadTheme(): 'dark' | 'light' {
-  try {
-    const saved = window.localStorage.getItem(THEME_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-    return window.localStorage.getItem(LEGACY_PAPER_KEY) === 'light' ? 'light' : 'dark';
-  } catch {
-    return 'dark';
-  }
-}
-
-function MogformulasApp() {
-  const initialPrefs = useMemo(() => loadPrefs(), []);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('curriculum');
-  const [theme, setTheme] = useState<'dark' | 'light'>(loadTheme);
-  const [selectedWorld, setSelectedWorld] = useState<WorldMode>(initialPrefs.world);
-  const [selectedTopicIds, setSelectedTopicIds] = useState<string[]>(initialPrefs.selectedTopicIds);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(initialPrefs.soundEnabled);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
-  const [activeSession, setActiveSession] = useState<ActiveSession | null>(null);
-  const [tutorialWorld, setTutorialWorld] = useState<WorldMode | null>(null);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      window.localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // Ignore private-storage quota errors.
-    }
-  }, [theme]);
-
-  const { srs, recordResult: recordFormulaResult, reset: resetSrs } = useSrsProgress();
-  const { profile, setProfile, flushOfflineQueue, refreshAccount, signIn, signOut } =
-    usePlayerProfile({ srs, preferredWorld: selectedWorld });
-
-  const flushQueueQuietly = useCallback(() => void flushOfflineQueue(), [flushOfflineQueue]);
-  const isOnline = useOnlineStatus(flushQueueQuietly);
-
-  // Online duels: the server owns every state change. Signed-out visitors get no socket at all.
-  const battleSocket = useBattleSocket(profile.isAuthenticated);
-  const { battle } = battleSocket;
-  const refreshedBattleRef = useRef<string | null>(null);
-
-  // A live duel is shown on the duels tab. When a new match appears, bring the player there.
-  const battleRoomCode = battle?.roomCode ?? null;
-  const [shownBattleRoom, setShownBattleRoom] = useState<string | null>(null);
-  if (battleRoomCode !== shownBattleRoom) {
-    setShownBattleRoom(battleRoomCode);
-    if (battleRoomCode !== null) setActiveTab('duels');
-  }
-
-  // Refresh account rating once per finished duel.
-  useEffect(() => {
-    if (!battle || battle.status !== 'finished' || !battle.result) return;
-    const key = `${battle.roomCode}-${battle.seed}`;
-    if (refreshedBattleRef.current === key) return;
-    refreshedBattleRef.current = key;
-    void refreshAccount();
-  }, [battle, refreshAccount]);
-
-  useEffect(() => {
-    soundEngine.enabled = soundEnabled;
-  }, [soundEnabled]);
-
-  useEffect(() => {
-    savePrefs({ world: selectedWorld, soundEnabled, selectedTopicIds });
-  }, [selectedWorld, soundEnabled, selectedTopicIds]);
-
-  const launchSession = useCallback(
-    (world: WorldMode, sessionType: SessionType, customTopicIds?: string[], playMode = false) => {
-      const topicIds = customTopicIds ?? selectedTopicIds;
-      const seed = Math.floor(Math.random() * RANDOM_SEED_RANGE) + 1;
-      const tasks = generateSessionTasks({ world, sessionType, topicIds, srs, seed });
-      setActiveSession({
-        world,
-        sessionType,
-        topicIds,
-        tasks: playMode ? tasks.slice(0, 8) : tasks,
-        seed,
-        playMode,
-      });
-    },
-    [selectedTopicIds, srs],
-  );
-
-  // `?autostart=1&world=...` opens the interactive tutorial for that mode.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('autostart') !== '1') return;
-    const requested = params.get('world');
-    const world = isWorldMode(requested) ? requested : DEFAULT_WORLD;
-    setSelectedWorld(world);
-    setTutorialWorld(world);
-    // Runs once on mount, deliberately with the initial state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [activeTab, tutorialWorld, activeSession, battleRoomCode]);
-
-  const noopComplete = useCallback(() => {}, []);
-  const leaveSession = useCallback(() => setActiveSession(null), []);
-  const openDuels = useCallback(() => {
-    setActiveSession(null);
-    setActiveTab('duels');
-  }, []);
-  const openSignIn = useCallback(() => setAuthOpen(true), []);
-
-  const renderBody = () => {
-    if (battle && activeTab === 'duels') {
-      return (
-        <BattleView
-          battle={battle}
-          connection={battleSocket.connection}
-          syncedAt={battleSocket.syncedAt}
-          error={battleSocket.error}
-          actions={battleSocket.actions}
-        />
-      );
-    }
-
-    if (tutorialWorld) {
-      return (
-        <ModeTutorialView
-          initialWorld={tutorialWorld}
-          onPlay={(world) => {
-            setSelectedWorld(world);
-            setActiveTab('curriculum');
-            setTutorialWorld(null);
-            launchSession(world, 'training', selectedTopicIds, true);
-          }}
-          onClose={() => setTutorialWorld(null)}
-          onGoToDuel={(world) => {
-            setSelectedWorld(world);
-            setTutorialWorld(null);
-            setActiveTab('duels');
-          }}
-        />
-      );
-    }
-
-    switch (activeTab) {
-      case 'curriculum':
-        return (
-          <CurriculumView
-            selectedTopicIds={selectedTopicIds}
-            onChangeSelectedTopics={setSelectedTopicIds}
-            onStartWithTopics={(topicIds, type) => {
-              setSelectedTopicIds(topicIds);
-              launchSession(selectedWorld, type, topicIds);
-            }}
-            onOpenDuels={() => setActiveTab('duels')}
-            onOpenTutorial={(w) => setTutorialWorld(w ?? selectedWorld)}
-            srs={srs}
-            onFlashcardReview={(formulaId, known) => recordFormulaResult(formulaId, known, 3500)}
-            selectedWorld={selectedWorld}
-          />
-        );
-      case 'duels':
-        return (
-          <DuelsHub
-            selectedWorld={selectedWorld}
-            onSelectWorld={(world) => {
-              soundEngine.playClick();
-              setSelectedWorld(world);
-            }}
-            onOpenTutorial={(world) => setTutorialWorld(world)}
-            profile={profile}
-            connection={battleSocket.connection}
-            queue={battleSocket.queue}
-            queueNotice={battleSocket.queueNotice}
-            syncedAt={battleSocket.syncedAt}
-            error={battleSocket.error}
-            actions={battleSocket.actions}
-            onSignIn={openSignIn}
-          />
-        );
-      default:
-        return <LeaderboardView profile={profile} onSignIn={openSignIn} />;
-    }
-  };
-
+function AppContent() {
+  const {
+    profile,
+    appearance,
+    playerId,
+    srs,
+    selectedWorld,
+    recordFormulaResult,
+    theme,
+    setTheme,
+    soundEnabled,
+    setSoundEnabled,
+    rename,
+    signIn,
+    signOut,
+    isOnline,
+  } = usePlayer();
+  const workspace = useWorkspace();
+  const {
+    dialog,
+    showDialog,
+    closeDialog,
+    showTutor,
+    assistant,
+    battleVisible,
+    battle,
+    inMatch,
+    activeTab,
+    activeSession,
+    revision,
+    navigate,
+    openSignIn,
+    ask,
+    launchReview,
+    leaveSession,
+    openDuels,
+    repeatSession,
+    enterRoom,
+    resumeStudy,
+    resetProgress,
+  } = workspace;
   return (
     <div
       data-theme={theme}
-      data-area={getUiArea(
-        battle && activeTab === 'duels' ? undefined : activeSession?.sessionType,
-        activeTab,
-      )}
+      data-accent={appearance.accent}
+      data-animated={appearance.animated}
+      data-area={getUiArea(battleVisible ? undefined : activeSession?.sessionType, activeTab)}
       className="flex min-h-screen flex-col bg-page text-ink selection:bg-mark selection:text-on-mark"
     >
       <TopNav
         activeTab={activeTab}
-        onSelectTab={(tab) => {
-          if (tab !== 'duels' || !battle) leaveSession();
-          window.scrollTo(0, 0);
-          setTutorialWorld(null);
-          setActiveTab(tab);
-        }}
+        appearance={appearance}
+        onSelectTab={(tab) => navigate(tab)}
+        onAssistant={!showTutor ? undefined : () => showDialog({})}
         profile={profile}
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((enabled) => !enabled)}
-        onOpenProfile={() => setProfileOpen(true)}
+        onOpenProfile={() => showDialog('profile')}
         onSignIn={openSignIn}
         isOffline={!isOnline}
       />
@@ -248,72 +87,88 @@ function MogformulasApp() {
       {!activeSession && <PwaInstallBanner />}
 
       {activeSession && (
-        <div hidden={Boolean(battle && activeTab === 'duels')}>
-          {battle && (
+        <div hidden={battleVisible}>
+          {battle && inMatch && (
             <div
               role="status"
               className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3"
             >
               <span>Матч знайдено. Кімната очікує на вас.</span>
-              <button
-                type="button"
-                className="ui-btn ui-btn-gold"
-                onClick={() => setActiveTab('duels')}
-              >
+              <button type="button" className="ui-btn ui-btn-gold" onClick={enterRoom}>
                 Перейти до дуелі
               </button>
             </div>
           )}
           <GameSessionView
             key={`study-${activeSession.world}-${activeSession.seed}`}
-            paused={Boolean(battle && activeTab === 'duels')}
+            paused={Boolean(dialog || battleVisible)}
             world={activeSession.world}
             sessionType={activeSession.sessionType}
             tasks={activeSession.tasks}
-            modeSeed={activeSession.playMode ? activeSession.seed : undefined}
+            recall={activeSession.assembleOnly}
             onRecordFormulaResult={recordFormulaResult}
-            onSessionComplete={noopComplete}
+            onReview={launchReview}
+            onProgress={() => navigate('progress')}
+            onAsk={inMatch ? undefined : ask}
             onExit={leaveSession}
             onOpenDuels={openDuels}
-            onPlayAgain={() =>
-              launchSession(
-                activeSession.world,
-                activeSession.sessionType,
-                activeSession.topicIds,
-                activeSession.playMode,
-              )
-            }
+            onPlayAgain={repeatSession}
           />
         </div>
       )}
-      {activeSession && battle && activeTab === 'duels' && (
+      {activeSession && battleVisible && (
         <div className="mx-auto max-w-3xl px-4 pt-4">
-          <button
-            type="button"
-            className="ui-btn ui-btn-secondary"
-            onClick={() => setActiveTab('curriculum')}
-          >
+          <button type="button" className="ui-btn ui-btn-secondary" onClick={resumeStudy}>
             Повернутися до навчання
           </button>
         </div>
       )}
-      {(!activeSession || (battle && activeTab === 'duels')) && renderBody()}
+      <Suspense
+        fallback={
+          <div className="ui-sheet text-ink-2" role="status">
+            Завантаження…
+          </div>
+        }
+      >
+        <Activity key={revision} mode={!activeSession || battleVisible ? 'visible' : 'hidden'}>
+          <AppScreen workspace={workspace} />
+        </Activity>
+      </Suspense>
+      {assistant && !inMatch && (
+        <Modal onClose={closeDialog} className="tutor-dialog" label="Помічник">
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-between gap-4 p-5">
+                <span role="status">Завантаження помічника…</span>
+                <button type="button" className="ui-btn ui-btn-secondary" onClick={closeDialog}>
+                  Закрити
+                </button>
+              </div>
+            }
+          >
+            <AssistantContent playerId={playerId} {...assistant} onClose={closeDialog} />
+          </Suspense>
+        </Modal>
+      )}
 
-      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onAuthenticated={signIn} />}
+      {dialog === 'auth' && <AuthModal onClose={closeDialog} onAuthenticated={signIn} />}
 
-      {profileOpen && (
+      {dialog === 'profile' && (
         <ProfileModal
           profile={profile}
           selectedWorld={selectedWorld}
           srs={srs}
-          onClose={() => setProfileOpen(false)}
-          onUpdateProfile={setProfile}
-          onSignIn={() => {
-            setProfileOpen(false);
-            setAuthOpen(true);
+          onClose={closeDialog}
+          onRename={rename}
+          onSignIn={openSignIn}
+          onSignOut={async () => {
+            closeDialog();
+            clearAssistantSession();
+            await signOut();
           }}
-          onSignOut={signOut}
-          onResetProgress={resetSrs}
+          onAssistant={showTutor ? () => showDialog({ settings: true }) : undefined}
+          onResetProgress={resetProgress}
+          onCustomize={() => navigate('progress', 'profile')}
         />
       )}
     </div>
@@ -321,9 +176,13 @@ function MogformulasApp() {
 }
 
 export default function App() {
+  const changed = useTabSession();
+  if (changed) return <SessionChanged />;
   return (
     <ErrorBoundary>
-      <MogformulasApp />
+      <PlayerProvider>
+        <AppContent />
+      </PlayerProvider>
     </ErrorBoundary>
   );
 }

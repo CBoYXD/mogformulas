@@ -4,8 +4,7 @@
 #   just up            # docker compose --env-file config/.env up -d --build
 #
 # Open http://localhost:3000. The frontend proxies /api and /ws to the API inside the Compose network.
-# Keep the original volume namespace for installations created before the rename.
-name: ${MOGFORMULAS_STACK:-edumaster}
+name: ${MOGFORMULAS_STACK:-mogformulas}
 
 x-logging: &default-logging
   driver: json-file
@@ -15,7 +14,7 @@ x-logging: &default-logging
 
 x-app-env: &app-env
   ENVIRONMENT: local
-  DATABASE_URL: postgresql+psycopg://edumaster:${POSTGRES_PASSWORD:-edumaster}@db:5432/edumaster
+  DATABASE_URL: postgresql+psycopg://mogformulas:${POSTGRES_PASSWORD:-mogformulas}@db:5432/mogformulas
 
 services:
   db:
@@ -23,15 +22,15 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: edumaster
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-edumaster}
-      POSTGRES_DB: edumaster
+      POSTGRES_USER: mogformulas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mogformulas}
+      POSTGRES_DB: mogformulas
     ports:
       - '127.0.0.1:${DB_PORT:-5433}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U edumaster -d edumaster']
+      test: ['CMD-SHELL', 'pg_isready -U mogformulas -d mogformulas']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -60,6 +59,10 @@ services:
     environment:
       <<: *app-env
       API_PORT: '4100'
+      MOG_TUTOR_PERSONAL_ORIGIN: ${MOG_TUTOR_PERSONAL_ORIGIN:-}
+      MOG_TUTOR_SCHOOL_ORIGIN: ${MOG_TUTOR_SCHOOL_ORIGIN:-}
+      MOG_TUTOR_SCHOOL_MODEL: ${MOG_TUTOR_SCHOOL_MODEL:-}
+      MOG_TUTOR_OLLAMA_URL: ${MOG_TUTOR_OLLAMA_URL:-http://127.0.0.1:11434}
     ports:
       - '127.0.0.1:${API_HOST_PORT:-4100}:4100'
     volumes:

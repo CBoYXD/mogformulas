@@ -19,7 +19,9 @@ const ACTIONS: BattleActions = {
   leaveRoom: noop,
   requestHint: noop,
   submitAnswer: noop,
+  collectLoot: noop,
   retrySettlement: noop,
+  playGhost: noop,
 };
 
 const GUEST_PROFILE: PlayerProfile = {
@@ -121,4 +123,18 @@ test('renders duel topic chips, per-mode difficulty buttons, and ELO multiplier 
   assert.match(html, /data-testid="duel-diff-medium"/);
   assert.match(html, /data-testid="duel-diff-hard"/);
   assert.match(html, /data-testid="elo-multiplier-badge"/);
+});
+
+test('treasure is one timed race without round formats, hints or a per-question countdown', () => {
+  const html = renderDuels('treasure');
+  assert.match(html, /Кожні 3 правильні відповіді/);
+  assert.match(html, /10 секунд/);
+  assert.match(html, /2 хвилини/);
+  assert.match(html, /Бомба/);
+  assert.match(html, /Знайти суперника/);
+  assert.doesNotMatch(html, /name="format"|Підказка прибере|15 с ·/);
+  const classic = renderDuels('classic');
+  assert.match(classic, /100 балів незалежно від швидкості/);
+  assert.equal(classic.match(/name="format"/g)?.length, 4);
+  assert.doesNotMatch(classic, /mcf-legend|Підказка прибере/);
 });

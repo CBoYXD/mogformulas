@@ -1,232 +1,92 @@
-import { useCallback, useEffect, useState } from 'react';
-import { CORE_FORMULAS } from '../data/curatedCatalog';
-import type { SessionStats } from '../engine/scoring';
-import { fetchAccount, logoutAccount, recordOfflineSession, updateAccount } from '../services/api';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { countsForUpdate, studyCounts } from '../features/profile/engine/account';
+import { fetchAccount, logoutAccount, updateAccount } from '../services/api';
 import {
   createDefaultProfile,
-  hydrateFromIndexedDb,
   loadProfileSync,
-  loadSyncQueue,
+  loadSrsSync,
   saveProfile,
-  saveSyncQueue,
 } from '../services/storage';
-import type {
-  OfflineStats,
-  OfflineSyncItem,
-  PlayerAccount,
-  PlayerProfile,
-  SessionType,
-  SrsMap,
-  WorldMode,
-} from '../types/curriculum';
-import { useLatest } from './useLatest';
+import type { PlayerAccount, PlayerProfile } from '../types/curriculum';
+import { accountPatch } from '../features/profile/engine/offline';
+import { useOfflineResults } from '../features/profile/hooks/useOfflineResults';
+import { useSrsProgress } from './useSrsProgress';
 
-const MASTERED_THRESHOLD = 80;
+export type { SoloSessionResult } from '../features/profile/engine/offline';
 
-function offlineStatsPatch(stats: OfflineStats): Partial<PlayerProfile> {
-  return {
-    offlineTotalScore: stats.totalScore,
-    offlineBestScore: stats.bestScore,
-    offlineGamesPlayed: stats.gamesPlayed,
-    offlineTotalCorrect: stats.totalCorrect,
-    offlineTotalAnswered: stats.totalAnswered,
-    offlineBestStreak: stats.bestStreak,
-  };
-}
-
-function accountPatch(account: PlayerAccount): Partial<PlayerProfile> {
-  return {
-    id: account.uid,
-    uid: account.uid,
-    username: account.username,
-    callsign: account.callsign,
-    isAuthenticated: true,
-    ...offlineStatsPatch(account.offline),
-    onlineRatingPoints: account.online.ratingPoints,
-    onlineTotalScore: account.online.totalOnlineScore,
-    onlineWins: account.online.wins,
-    onlineMatchesPlayed: account.online.matchesPlayed,
-  };
-}
-
-export interface SoloSessionResult extends SessionStats {
-  totalScore: number;
-  world: WorldMode;
-  sessionType: SessionType;
-}
-
-interface Options {
-  srs: SrsMap;
-  preferredWorld: WorldMode;
-}
-
-/**
- * Owns the player profile (guest or signed-in account), the offline sync queue
- * and everything that moves results between local storage and the API.
- */
-export function usePlayerProfile({ srs, preferredWorld }: Options) {
+export function usePlayerProfile() {
   const [profile, setProfile] = useState<PlayerProfile>(() => loadProfileSync());
-  const [syncQueue, setSyncQueue] = useState<OfflineSyncItem[]>(() => loadSyncQueue());
-
-  const latest = useLatest({ srs, preferredWorld, profile });
+  const learning = useSrsProgress(profile.uid ?? 'guest');
+  const results = useOfflineResults(profile, setProfile);
+  const revision = useRef(0);
 
   useEffect(() => {
     saveProfile(profile);
   }, [profile]);
 
-  useEffect(() => {
-    saveSyncQueue(syncQueue);
-  }, [syncQueue]);
-
-  useEffect(() => {
-    void hydrateFromIndexedDb().then(({ syncQueue: stored }) => {
-      if (!stored) return;
-      setSyncQueue((current) => (stored.length > current.length ? stored : current));
-    });
-  }, []);
-
-  const patchProfile = useCallback((patch: Partial<PlayerProfile>) => {
-    setProfile((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const applyAccount = useCallback((account: PlayerAccount) => {
-    setProfile((prev) => ({ ...prev, ...accountPatch(account) }));
-  }, []);
-
-  // Restore the session cookie's account on load; fall back to a guest profile.
-  useEffect(() => {
-    fetchAccount()
+  // A delayed cookie lookup or a previous duel's rating refresh must not restore a signed-out player.
+  const restore = useCallback((initial: boolean) => {
+    const current = ++revision.current;
+    return fetchAccount()
       .then((account) => {
+        if (current !== revision.current) return;
         if (account) {
-          applyAccount(account);
-        } else {
+          setProfile((prev) => {
+            const sameOwner = prev.uid === account.uid;
+            if (!initial && !sameOwner) return prev;
+            // Restoring a cookie is not an explicit mode selection. The API's
+            // legacy default is sapper, while a fresh duel screen starts in classic.
+            return {
+              ...prev,
+              ...accountPatch(account),
+              preferredWorld: sameOwner ? prev.preferredWorld : undefined,
+            };
+          });
+        } else if (initial)
           setProfile((prev) => (prev.isAuthenticated ? createDefaultProfile() : prev));
-        }
       })
       .catch(() => {
-        // API unreachable: keep the locally stored profile.
+        // The profile on this device remains usable offline.
       });
-  }, [applyAccount]);
+  }, []);
+  useEffect(() => {
+    void restore(true);
+  }, [restore]);
 
-  /** Pulls fresh ratings from the server (e.g. after a ranked match). */
-  const refreshAccount = useCallback(async () => {
-    try {
-      const account = await fetchAccount();
-      if (account) applyAccount(account);
-    } catch {
-      // Offline: the next load will catch up.
+  const refreshAccount = useCallback(() => restore(false), [restore]);
+  const signIn = useCallback((account: PlayerAccount, mode: 'register' | 'login') => {
+    revision.current++;
+    // A new profile starts in classic. A returning player keeps their local choice or
+    // the one saved on the server, even when this browser previously had another owner.
+    const registration = mode === 'register';
+    const patch = accountPatch(registration ? { ...account, preferredWorld: 'classic' } : account);
+    setProfile((prev) => ({ ...prev, ...patch }));
+    if (registration) {
+      void updateAccount({ preferredWorld: 'classic' }, account.uid).catch(() => {});
+      return;
     }
-  }, [applyAccount]);
+    const counts = countsForUpdate(studyCounts(loadSrsSync(account.uid), Date.now()), account);
+    if (counts) void updateAccount(counts, account.uid).catch(() => {});
+  }, []);
 
-  /** Called after a successful login/registration. */
-  const signIn = useCallback(
-    (account: PlayerAccount) => {
-      applyAccount(account);
-      const { srs: currentSrs, preferredWorld: world } = latest.current;
-      void updateAccount({
-        preferredWorld: world,
-        studiedCount: Object.keys(currentSrs).length,
-        masteredCount: CORE_FORMULAS.filter(
-          (f) => (currentSrs[f.id]?.mastery ?? 0) >= MASTERED_THRESHOLD,
-        ).length,
-      }).catch(() => {});
+  // A late save cannot undo a sign-out or overwrite a newer rating refresh.
+  const rename = useCallback(
+    (callsign: string) => {
+      setProfile((current) => (current.id === profile.id ? { ...current, callsign } : current));
     },
-    [applyAccount, latest],
+    [profile.id],
   );
 
   const signOut = useCallback(async () => {
+    revision.current++;
     try {
-      await logoutAccount();
+      await logoutAccount(profile.uid);
     } catch {
-      // Even if the request fails, drop the local signed-in state.
+      // Drop local sign-in state even if there is no connection.
     }
+    revision.current++;
     setProfile(createDefaultProfile());
-  }, []);
+  }, [profile.uid]);
 
-  const flushOfflineQueue = useCallback(async () => {
-    const { profile: current } = latest.current;
-    if (!current.isAuthenticated || !navigator.onLine) return;
-
-    const pending = loadSyncQueue().filter((item) => !item.synced);
-    if (!pending.length) return;
-
-    let lastStats: OfflineStats | null = null;
-    for (const item of pending) {
-      try {
-        lastStats = await recordOfflineSession({
-          sessionScore: item.score,
-          correctCount: item.correctCount,
-          answeredCount: item.totalCount,
-          bestStreak: item.bestStreak,
-        });
-      } catch {
-        return;
-      }
-    }
-
-    setSyncQueue((queue) => queue.map((item) => ({ ...item, synced: true })));
-    if (lastStats) patchProfile(offlineStatsPatch(lastStats));
-  }, [latest, patchProfile]);
-
-  // Push queued sessions as soon as the player is signed in.
-  const isAuthenticated = profile.isAuthenticated;
-  useEffect(() => {
-    if (isAuthenticated) void flushOfflineQueue();
-  }, [isAuthenticated, flushOfflineQueue]);
-
-  const recordSoloSession = useCallback(
-    (result: SoloSessionResult) => {
-      const { totalScore, correctCount, answeredCount, bestStreak, world, sessionType } = result;
-
-      setProfile((prev) => ({
-        ...prev,
-        offlineTotalScore: prev.offlineTotalScore + totalScore,
-        offlineBestScore: Math.max(prev.offlineBestScore, totalScore),
-        offlineGamesPlayed: prev.offlineGamesPlayed + 1,
-        offlineTotalCorrect: prev.offlineTotalCorrect + correctCount,
-        offlineTotalAnswered: prev.offlineTotalAnswered + answeredCount,
-        offlineBestStreak: Math.max(prev.offlineBestStreak, bestStreak),
-      }));
-
-      const enqueue = () => {
-        const item: OfflineSyncItem = {
-          id: `sync-${Date.now()}`,
-          timestamp: Date.now(),
-          score: totalScore,
-          correctCount,
-          totalCount: answeredCount,
-          bestStreak,
-          world,
-          sessionType,
-          synced: false,
-        };
-        setSyncQueue((queue) => [...queue, item]);
-      };
-
-      if (latest.current.profile.isAuthenticated && navigator.onLine) {
-        recordOfflineSession({
-          sessionScore: totalScore,
-          correctCount,
-          answeredCount,
-          bestStreak,
-        })
-          .then((stats) => patchProfile(offlineStatsPatch(stats)))
-          .catch(enqueue);
-      } else if (totalScore > 0) {
-        enqueue();
-      }
-    },
-    [latest, patchProfile],
-  );
-
-  return {
-    profile,
-    setProfile,
-    syncQueue,
-    flushOfflineQueue,
-    refreshAccount,
-    signIn,
-    signOut,
-    recordSoloSession,
-  };
+  return { learning, profile, rename, ...results, refreshAccount, signIn, signOut };
 }

@@ -68,6 +68,7 @@ test('JSON formula catalog covers all 29 curriculum topics with unique IDs and v
 test('Deterministic PRNG produces identical Team match task sequences for identical seed across all 4 modes', () => {
   for (const world of ['classic', 'sapper', 'terminal', 'treasure'] as const) {
     const tasksA = generateSessionTasks({
+      now: 1_790_000_000_000,
       world,
       sessionType: 'team',
       topicIds: ALL_TOPIC_IDS,
@@ -76,6 +77,7 @@ test('Deterministic PRNG produces identical Team match task sequences for identi
       count: 10,
     });
     const tasksB = generateSessionTasks({
+      now: 1_790_000_000_000,
       world,
       sessionType: 'team',
       topicIds: ALL_TOPIC_IDS,
@@ -337,6 +339,7 @@ test('Procedural mental math generator produces clean numeric answers across 50 
 test('All 4 worlds generate valid distinct task types including Boss phase on timed runs', () => {
   for (const world of ['classic', 'sapper', 'terminal', 'treasure'] as const) {
     const tasks = generateSessionTasks({
+      now: 1_790_000_000_000,
       world,
       sessionType: 'timed',
       topicIds: ALL_TOPIC_IDS,

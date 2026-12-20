@@ -3,6 +3,27 @@
   "$comment": "Named sources for formula cards. A card's `sources` lists ids from this file. `status` says what was checked: fetched (content read), partial (only a summary or an extract was read), unverified (could not be retrieved; placement or wording is not checked), derived (the statement follows from the sources by an identity or definition, shown in the card's intuition).",
   "sources": [
     {
+      "id": "lamar-substitution",
+      "title": "Paul Dawkins, Lamar University. Substitution Rule for Indefinite Integrals",
+      "url": "https://tutorial.math.lamar.edu/classes/calci/substitutionruleindefinite.aspx",
+      "status": "partial",
+      "checked": "Заміна змінної, метод обернення ланцюгового правила. Перевірено текст розділу. Поглиблена тема, без прив’язки до програми НМТ."
+    },
+    {
+      "id": "lamar-parts",
+      "title": "Paul Dawkins, Lamar University. Integration by Parts",
+      "url": "https://tutorial.math.lamar.edu/classes/calcii/integrationbyparts.aspx",
+      "status": "partial",
+      "checked": "Інтегрування частинами з правила похідної добутку. Перевірено текст розділу. Поглиблена тема, без прив’язки до програми НМТ."
+    },
+    {
+      "id": "lamar-fractions",
+      "title": "Paul Dawkins, Lamar University. Partial Fractions",
+      "url": "https://tutorial.math.lamar.edu/classes/calcii/partialfractions.aspx",
+      "status": "partial",
+      "checked": "Розклад на прості дроби для різних лінійних множників. Перевірено текст розділу. Поглиблена тема, без прив’язки до програми НМТ."
+    },
+    {
       "id": "nmt-ref-sheet",
       "title": "НМТ з математики: довідкові матеріали (PDF, testportal.gov.ua, файл 2022-04)",
       "url": "https://testportal.gov.ua/wp-content/uploads/2022/04/ZNO_Math_dovidkovy-materialy.pdf",

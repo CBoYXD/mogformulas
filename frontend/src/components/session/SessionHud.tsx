@@ -5,7 +5,6 @@ interface SessionHudProps {
   /** Zero-based index of the current task. */
   index: number;
   taskCount: number;
-  streak: number;
   isPractice?: boolean;
   onExit: () => void;
 }
@@ -13,12 +12,11 @@ interface SessionHudProps {
 export const SessionHud: React.FC<SessionHudProps> = ({
   index,
   taskCount,
-  streak,
   isPractice = false,
   onExit,
 }) => (
-  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hair pb-3">
-    <div className="flex items-center gap-3">
+  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-4 sm:gap-3 sm:border-b sm:border-hair sm:pb-3">
+    <div className="flex items-center gap-2 sm:gap-3">
       <button
         type="button"
         onClick={onExit}
@@ -30,21 +28,17 @@ export const SessionHud: React.FC<SessionHudProps> = ({
       </button>
       <span className="h-4 w-px bg-hair" aria-hidden="true" />
       <span className="ui-heading text-sm text-ink sm:text-base">
-        {isPractice ? 'Генератор задач' : 'Формули (SRS)'}
+        {isPractice ? 'Генератор задач' : 'Класика'}
       </span>
     </div>
 
     <div className="flex items-center gap-4 text-sm tabular-nums">
       <span className="text-ink-2">
-        {isPractice ? 'Задача' : 'Завдання'}{' '}
+        <span className="max-sm:sr-only">{isPractice ? 'Задача' : 'Завдання'} </span>
         <strong className="text-ink">
           {index + 1}/{taskCount}
         </strong>
       </span>
-      <span className="text-ink-2">
-        Серія <strong className="text-mark">{streak}</strong>
-      </span>
-      <span className="hidden text-ink-3 sm:inline">без очок</span>
     </div>
   </div>
 );

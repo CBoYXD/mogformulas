@@ -986,6 +986,7 @@
   },
   {
     "id": "m-trig-a7",
+    "answerFamily": "double-angle-sin-cos",
     "subject": "math",
     "topicId": "alg-trig-adv",
     "title": "Синус подвійного кута",
@@ -1020,6 +1021,7 @@
   },
   {
     "id": "m-trig-a8",
+    "answerFamily": "double-angle-sin-cos",
     "subject": "math",
     "topicId": "alg-trig-adv",
     "title": "Косинус подвійного кута (основна форма)",
@@ -1054,6 +1056,7 @@
   },
   {
     "id": "m-trig-a9",
+    "answerFamily": "double-angle-sin-cos",
     "subject": "math",
     "topicId": "alg-trig-adv",
     "title": "Косинус подвійного кута через косинус і через синус",
@@ -1123,6 +1126,7 @@
   },
   {
     "id": "m-trig-a11",
+    "answerFamily": "half-angle-square",
     "subject": "math",
     "topicId": "alg-trig-adv",
     "title": "Формули пониження степеня (sin²α та cos²α)",
@@ -4436,6 +4440,104 @@
     "relation": {
       "kind": "equality",
       "connector": "="
+    }
+  },
+  {
+    "id": "m-trig-a27",
+    "answerFamily": "half-angle-square",
+    "subject": "math",
+    "topicId": "alg-trig-adv",
+    "title": "Квадрат синуса половинного кута",
+    "grade": 10,
+    "difficulty": 1.9,
+    "latex": "\\sin^2\\frac{\\alpha}{2} = \\frac{1-\\cos\\alpha}{2}",
+    "lhs": "\\sin^2\\frac{\\alpha}{2}",
+    "rhsTokens": [
+      "\\frac{1-\\cos\\alpha}{2}"
+    ],
+    "wrongLatex": "\\sin^2\\frac{\\alpha}{2} = \\frac{1+\\cos\\alpha}{2}",
+    "errorHint": "Підставте α = 0. Квадрат синуса дає 0, квадрат косинуса дає 1.",
+    "detectiveClue": "Потрібно зменшити степінь функції від половини кута.",
+    "alchemistIngredients": [
+      "\\frac{1-\\cos\\alpha}{2}"
+    ],
+    "variables": [
+      {
+        "symbol": "\\alpha",
+        "name": "Кут",
+        "unit": "рад"
+      }
+    ],
+    "intuition": "У формулі пониження степеня замініть x на α/2. Квадрат завжди невід’ємний. Якщо знімаєте квадрат, виберіть знак за чвертю кута α/2.",
+    "sources": [
+      "mon-std-10-11"
+    ]
+  },
+  {
+    "id": "m-trig-a28",
+    "answerFamily": "half-angle-square",
+    "subject": "math",
+    "topicId": "alg-trig-adv",
+    "title": "Квадрат косинуса половинного кута",
+    "grade": 10,
+    "difficulty": 1.9,
+    "latex": "\\cos^2\\frac{\\alpha}{2} = \\frac{1+\\cos\\alpha}{2}",
+    "lhs": "\\cos^2\\frac{\\alpha}{2}",
+    "rhsTokens": [
+      "\\frac{1+\\cos\\alpha}{2}"
+    ],
+    "wrongLatex": "\\cos^2\\frac{\\alpha}{2} = \\frac{1-\\cos\\alpha}{2}",
+    "errorHint": "Підставте α = 0. Квадрат синуса дає 0, квадрат косинуса дає 1.",
+    "detectiveClue": "Потрібно зменшити степінь функції від половини кута.",
+    "alchemistIngredients": [
+      "\\frac{1+\\cos\\alpha}{2}"
+    ],
+    "variables": [
+      {
+        "symbol": "\\alpha",
+        "name": "Кут",
+        "unit": "рад"
+      }
+    ],
+    "intuition": "У формулі пониження степеня замініть x на α/2. Квадрат завжди невід’ємний. Якщо знімаєте квадрат, виберіть знак за чвертю кута α/2.",
+    "sources": [
+      "mon-std-10-11"
+    ]
+  },
+  {
+    "id": "m-trig-a29",
+    "answerFamily": "double-angle-sin-cos",
+    "subject": "math",
+    "topicId": "alg-trig-adv",
+    "title": "Синус і косинус подвійного кута через тангенс",
+    "grade": 10,
+    "difficulty": 1.9,
+    "latex": "\\sin 2\\alpha = \\frac{2\\tan\\alpha}{1+\\tan^2\\alpha},\\qquad \\cos 2\\alpha = \\frac{1-\\tan^2\\alpha}{1+\\tan^2\\alpha}",
+    "lhs": "\\sin 2\\alpha",
+    "rhsTokens": [
+      "\\frac{2\\tan\\alpha}{1+\\tan^2\\alpha}"
+    ],
+    "wrongLatex": "\\sin 2\\alpha = \\frac{2\\tan\\alpha}{1-\\tan^2\\alpha}",
+    "errorHint": "У знаменнику сума квадратів, адже ділимо на sin²α + cos²α = 1.",
+    "detectiveClue": "Знайдіть функції подвійного кута, якщо відомий лише тангенс.",
+    "alchemistIngredients": [
+      "\\frac{2\\tan\\alpha}{1+\\tan^2\\alpha}"
+    ],
+    "variables": [
+      {
+        "symbol": "\\alpha",
+        "name": "Кут",
+        "unit": "рад"
+      }
+    ],
+    "intuition": "Поділіть чисельник і знаменник кожного виразу на cos²α. Синус походить із добутку 2sin α cos α, косинус — із різниці квадратів.",
+    "sources": [
+      "mon-std-10-11"
+    ],
+    "relation": {
+      "kind": "equality",
+      "connector": "=",
+      "conditions": "\\cos\\alpha\\ne0"
     }
   }
 ]

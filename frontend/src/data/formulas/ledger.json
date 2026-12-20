@@ -1261,6 +1261,19 @@
   "openValidationIssues": [],
   "sourceCoverage": [
     {
+      "row": "Розширені способи інтегрування та тригонометричні перетворення",
+      "status": "beyond-program",
+      "cardIds": [
+        "m-int-18",
+        "m-int-19",
+        "m-int-20",
+        "m-trig-a27",
+        "m-trig-a28",
+        "m-trig-a29"
+      ],
+      "note": "Поглиблені методи та наслідки формул подвійного кута. Не є переліком вимог НМТ."
+    },
+    {
       "row": "7: fraction addition and division with domain rules",
       "status": "covered",
       "cardIds": [

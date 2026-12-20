@@ -17,7 +17,7 @@ export class ApiRequestError extends Error {
 
 const GENERIC_ERROR = 'Щось пішло не так. Спробуйте ще раз.';
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body !== undefined) headers.set('Content-Type', 'application/json');
 
@@ -51,7 +51,8 @@ export const registerAccount = (data: Credentials & { callsign: string }) =>
 
 export const loginAccount = (data: Credentials) => post<PlayerAccount>('/auth/login', data);
 
-export const logoutAccount = () => post<void>('/auth/logout');
+export const logoutAccount = (uid?: string | null) =>
+  request<void>('/auth/logout', { method: 'POST', headers: accountGuard(uid) });
 
 /** The signed-in account, or null for guests / expired sessions. */
 export async function fetchAccount(): Promise<PlayerAccount | null> {
@@ -70,8 +71,14 @@ export interface ProfileUpdate {
   masteredCount?: number;
 }
 
-export const updateAccount = (data: ProfileUpdate) =>
-  request<PlayerAccount>('/users/me', { method: 'PUT', body: JSON.stringify(data) });
+export const accountGuard = (uid?: string | null) => (uid ? { 'X-Mog-Account': uid } : undefined);
+
+export const updateAccount = (data: ProfileUpdate, uid?: string) =>
+  request<PlayerAccount>('/users/me', {
+    method: 'PUT',
+    headers: accountGuard(uid),
+    body: JSON.stringify(data),
+  });
 
 // --- Ratings ---------------------------------------------------------------
 
@@ -82,8 +89,12 @@ export interface OfflineSessionResult {
   bestStreak: number;
 }
 
-export const recordOfflineSession = (data: OfflineSessionResult) =>
-  post<OfflineStats>('/ratings/offline', data);
+export const recordOfflineSession = (data: OfflineSessionResult, uid: string) =>
+  request<OfflineStats>('/ratings/offline', {
+    method: 'POST',
+    headers: accountGuard(uid),
+    body: JSON.stringify(data),
+  });
 
 export async function fetchOfflineLeaderboard(): Promise<OfflineLeaderboardEntry[]> {
   const data = await request<{ entries: OfflineLeaderboardEntry[] }>('/leaderboards/offline');
@@ -94,4 +105,3 @@ export async function fetchOnlineLeaderboard(): Promise<OnlineLeaderboardEntry[]
   const data = await request<{ entries: OnlineLeaderboardEntry[] }>('/leaderboards/online');
   return data.entries;
 }
-

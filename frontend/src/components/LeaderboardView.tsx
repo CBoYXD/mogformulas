@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { LogIn, RefreshCw, UserCheck } from 'lucide-react';
+import { Timer, LogIn, RefreshCw, UserCheck } from 'lucide-react';
 import type { OnlineLeaderboardEntry, PlayerProfile } from '../types/curriculum';
 import { fetchOnlineLeaderboard } from '../services/api';
 import { ratingTier } from './battle/battlePresenter';
@@ -7,6 +7,7 @@ import { ratingTier } from './battle/battlePresenter';
 interface LeaderboardViewProps {
   profile: PlayerProfile;
   onSignIn: () => void;
+  onMinute: () => void;
 }
 
 interface RatingRow {
@@ -49,29 +50,35 @@ const Place: React.FC<{ place: number }> = ({ place }) => {
   );
 };
 
-export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ profile, onSignIn }) => {
+export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
+  profile,
+  onSignIn,
+  onMinute,
+}) => {
   const [onlineRows, setOnlineRows] = useState<OnlineLeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadRatings = useCallback(async () => {
-    setLoading(true);
-    setErrorMsg(null);
     try {
       const rows = await fetchOnlineLeaderboard();
-      setOnlineRows(rows.map((row) => ({ ...row, isCurrentUser: row.uid === profile.uid })));
+      setErrorMsg(null);
+      setOnlineRows(rows);
     } catch {
       setErrorMsg('Не вдалося завантажити рейтинг дуелей. Спробуйте оновити сторінку.');
     } finally {
       setLoading(false);
     }
-  }, [profile.uid]);
+  }, []);
 
   useEffect(() => {
-    void loadRatings();
+    const start = window.setTimeout(() => void loadRatings(), 0);
+    return () => window.clearTimeout(start);
   }, [loadRatings]);
 
-  const rows = onlineRows.map(toOnlineRow);
+  const rows = onlineRows.map((row) =>
+    toOnlineRow({ ...row, isCurrentUser: row.uid === profile.uid }),
+  );
   const emptyText = loading
     ? 'Завантаження рейтингу дуелей...'
     : 'Рейтинг дуелей поки порожній. Зіграйте першу дуель 1 на 1, щоб очолити лігу!';
@@ -84,7 +91,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ profile, onSig
           <h1 className="ui-title ui-page-title mt-1.5">Рейтинг дуелей</h1>
           <p className="ui-intro mt-2">
             Єдина таблиця гравців за результатами онлайн-дуелей 1 на 1. Вивчення формул у розділі
-            «Навчання» не впливає на рейтинг.
+            «Курси» не впливає на рейтинг.
           </p>
         </div>
 
@@ -97,7 +104,11 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ profile, onSig
           )}
           <button
             type="button"
-            onClick={() => void loadRatings()}
+            disabled={loading}
+            onClick={() => {
+              setLoading(true);
+              void loadRatings();
+            }}
             className="ui-btn ui-btn-secondary"
           >
             <RefreshCw
@@ -109,6 +120,18 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ profile, onSig
         </div>
       </div>
 
+      <button
+        type="button"
+        className="ui-panel flex flex-wrap gap-3 justify-between items-center text-left cursor-pointer w-full p-4 hover:!border-mark"
+        onClick={onMinute}
+      >
+        <span className="flex gap-2 items-center font-semibold">
+          <Timer size={18} className="text-mark" />
+          Рейтингова хвилина
+        </span>
+        <span className="text-sm text-ink-2">60 секунд · Окрема таблиця щодня</span>
+        <span className="text-sm text-mark">Перейти →</span>
+      </button>
       {errorMsg && (
         <div role="alert" className="ui-alert p-4 text-sm font-semibold">
           {errorMsg}

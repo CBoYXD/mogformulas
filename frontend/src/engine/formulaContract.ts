@@ -63,15 +63,17 @@ export function premiseLatex(seed: FormulaSeed): string | undefined {
 }
 
 function stripFormatting(latex: string): string {
-  return latex
-    // Text inside subscripts names physical quantities (e.g. useful and total work),
-    // so removing it can collapse different answers into the same key.
-    .replace(/\\text\{([^}]*)\}/g, '{$1}')
-    .replace(/\\(?:left|right|displaystyle)(?![A-Za-z])/g, '')
-    .replace(/\\quad(?![A-Za-z])/g, '')
-    .replace(/\\[,;:!]/g, '')
-    .replace(/\\cdot(?![A-Za-z])/g, '*')
-    .replace(/\s+/g, '');
+  return (
+    latex
+      // Text inside subscripts names physical quantities (e.g. useful and total work),
+      // so removing it can collapse different answers into the same key.
+      .replace(/\\text\{([^}]*)\}/g, '{$1}')
+      .replace(/\\(?:left|right|displaystyle)(?![A-Za-z])/g, '')
+      .replace(/\\quad(?![A-Za-z])/g, '')
+      .replace(/\\[,;:!]/g, '')
+      .replace(/\\cdot(?![A-Za-z])/g, '*')
+      .replace(/\s+/g, '')
+  );
 }
 
 /** Sorts the top-level `+` terms of one side, so reordered sums compare equal. */
@@ -103,7 +105,10 @@ export function answerKey(latex: string): string {
 
 /** Text used to detect a token or connector in its latex, ignoring spacing and spacing commands. */
 function copyKey(text: string): string {
-  return text.replace(/\s+/g, '').replace(/\\[,;:!]/g, '').replace(/\\quad(?![A-Za-z])/g, '');
+  return text
+    .replace(/\s+/g, '')
+    .replace(/\\[,;:!]/g, '')
+    .replace(/\\quad(?![A-Za-z])/g, '');
 }
 
 /** Whether two cards state the same answer: same card, same family, or the same statement text. */
@@ -121,7 +126,8 @@ export function isDistractorCandidate(target: FormulaSeed, candidate: FormulaSee
   if (sameAnswer(target, candidate)) return false;
   // A different true identity for the same left-hand quantity can also answer the prompt
   // under a narrower set of assumptions. Exclude it unless choices are curated explicitly.
-  if (target.lhs && candidate.lhs && answerKey(target.lhs) === answerKey(candidate.lhs)) return false;
+  if (target.lhs && candidate.lhs && answerKey(target.lhs) === answerKey(candidate.lhs))
+    return false;
   return answerKey(candidate.latex) !== answerKey(target.wrongLatex);
 }
 
@@ -175,11 +181,19 @@ export function validateFormulaSeeds(seeds: readonly FormulaSeed[]): FormulaIssu
       if (seed.dimension !== undefined) {
         const coords = token.split(/(?<!\\);/).length;
         if (coords > 1 && coords !== seed.dimension) {
-          push('dimension-mismatch', `${coords} coordinates in "${token}", dimension ${seed.dimension}`);
+          push(
+            'dimension-mismatch',
+            `${coords} coordinates in "${token}", dimension ${seed.dimension}`,
+          );
         }
       }
     }
   }
 
   return issues;
+}
+
+/** Prompt sentence that restricts the answer when the card defines one. */
+export function promptFor(base: string, formula: Pick<FormulaSeed, 'answerScope'>): string {
+  return formula.answerScope ? `${base} ${formula.answerScope}` : base;
 }

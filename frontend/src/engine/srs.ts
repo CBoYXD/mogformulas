@@ -2,7 +2,7 @@ import type { FormulaItem, SrsMap, SrsRecord } from '../types/curriculum';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function createInitialSrsRecord(formulaId: string, now = Date.now()): SrsRecord {
+export function createInitialSrsRecord(formulaId: string, now: number): SrsRecord {
   return {
     formulaId,
     ease: 2.5,
@@ -24,14 +24,17 @@ export function updateSrsRecord(
   existing: SrsRecord | undefined,
   formulaId: string,
   correct: boolean,
-  responseTimeMs: number,
-  now = Date.now(),
+  responseTimeMs: number | null,
+  now: number,
 ): SrsRecord {
   const prev = existing ?? createInitialSrsRecord(formulaId, now);
 
   let quality: number;
   if (!correct) {
     quality = 1;
+  } else if (responseTimeMs === null) {
+    // Untimed results have no speed signal. Quality 4 leaves the ease unchanged.
+    quality = 4;
   } else if (responseTimeMs < 4000) {
     quality = 5;
   } else if (responseTimeMs < 9000) {
@@ -89,7 +92,7 @@ export function updateSrsRecord(
 /**
  * Computes SRS priority score: higher means the player should practice this formula sooner.
  */
-export function getFormulaPriority(record: SrsRecord | undefined, now = Date.now()): number {
+export function getFormulaPriority(record: SrsRecord | undefined, now: number): number {
   if (!record || record.lastReviewedAt === 0) return 60; // unseen
   let score = 0;
   if (record.nextReviewAt <= now) {
@@ -114,6 +117,7 @@ export function getTopicMastery(topicId: string, formulas: FormulaItem[], srs: S
 export function getOverallMastery(
   formulas: FormulaItem[],
   srs: SrsMap,
+  now: number,
 ): {
   percent: number;
   studiedCount: number;
@@ -123,7 +127,6 @@ export function getOverallMastery(
   if (formulas.length === 0) {
     return { percent: 0, studiedCount: 0, masteredCount: 0, dueCount: 0 };
   }
-  const now = Date.now();
   let sum = 0;
   let studiedCount = 0;
   let masteredCount = 0;

@@ -181,6 +181,7 @@ test('SRS persistence: a session for a new topic runs on a restored SRS map and 
     JSON.stringify({ 'm-lin-1': updateSrsRecord(undefined, 'm-lin-1', false, 9000, now) }),
   );
   const tasks = generateSessionTasks({
+    now: 1_790_000_000_000,
     world: 'terminal',
     sessionType: 'training',
     topicIds: ['alg-linear'],

@@ -1,11 +1,6 @@
 export type Subject = 'math' | 'physics';
 
-export const WORLD_MODES = [
-  'classic',
-  'sapper',
-  'terminal',
-  'treasure',
-] as const;
+export const WORLD_MODES = ['classic', 'sapper', 'terminal', 'treasure'] as const;
 
 export type WorldMode = (typeof WORLD_MODES)[number];
 
@@ -105,6 +100,10 @@ export interface TopicSection {
 }
 
 export interface SrsRecord {
+  memory?: import('../features/memory/engine/mastery').Memory;
+  skills?: import('../engine/progress/skills').Skills;
+  lastMistake?: import('../engine/progress/review').Mistake;
+  daily?: { at: number; correct: number; total: number }[];
   formulaId: string;
   ease: number;
   intervalDays: number;
@@ -202,6 +201,8 @@ export interface PlayerProfile {
   callsign: string;
   isAuthenticated: boolean;
   username?: string;
+  preferredWorld?: WorldMode;
+  syncedCounts?: Pick<PlayerAccount, 'studiedCount' | 'masteredCount'>;
   // Unified Offline stats (1st global rating across all modes)
   offlineTotalScore: number;
   offlineBestScore: number;
@@ -238,7 +239,9 @@ export interface PlayerAccount {
   uid: string;
   username: string;
   callsign: string;
-  preferredWorld: WorldMode;
+  preferredWorld: WorldMode | 'tower' | 'bureau' | 'alchemist';
+  studiedCount: number;
+  masteredCount: number;
   offline: OfflineStats;
   online: OnlineStats;
 }

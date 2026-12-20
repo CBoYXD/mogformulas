@@ -27,7 +27,9 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   <section
     className={`p-4 transition-transform sm:p-7 ${theme.cardBg} ${shake ? 'animate-shake-x' : ''}`}
   >
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hair pb-3">
+    <div
+      className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hair pb-3 ${showStepTwo ? '' : 'max-sm:sr-only'}`}
+    >
       <div className="ui-label flex flex-wrap items-center gap-2">
         <span
           aria-current={phase === 'question' ? 'step' : undefined}
@@ -53,7 +55,13 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         )}
       </div>
       <span className={`text-xs tabular-nums ${theme.textMuted}`}>
-        Складність ×{difficulty.toFixed(1)}
+        {showStepTwo
+          ? 'Складність ×' + difficulty.toFixed(1)
+          : difficulty < 1.3
+            ? 'Базовий рівень'
+            : difficulty < 1.7
+              ? 'Середній рівень'
+              : 'Поглиблений рівень'}
       </span>
     </div>
 

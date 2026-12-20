@@ -93,6 +93,7 @@ test('every procedural problem template renders valid KaTeX and unique options a
 
 test('practice sessions generate fresh numbers per seed for any chosen topic', () => {
   const a = generateSessionTasks({
+    now: 1_790_000_000_000,
     world: 'classic',
     sessionType: 'practice',
     topicIds: ['alg-quad'],
@@ -101,6 +102,7 @@ test('practice sessions generate fresh numbers per seed for any chosen topic', (
     count: 8,
   });
   const b = generateSessionTasks({
+    now: 1_790_000_000_000,
     world: 'classic',
     sessionType: 'practice',
     topicIds: ['alg-quad'],

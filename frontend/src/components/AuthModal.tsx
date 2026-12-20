@@ -6,7 +6,7 @@ import { Modal } from './Modal';
 
 interface AuthModalProps {
   onClose: () => void;
-  onAuthenticated: (account: PlayerAccount) => void;
+  onAuthenticated: (account: PlayerAccount, mode: AuthMode) => void;
 }
 
 type AuthMode = 'login' | 'register';
@@ -31,7 +31,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
       const account = isRegister
         ? await registerAccount({ username, password, callsign: callsign || username })
         : await loginAccount({ username, password });
-      onAuthenticated(account);
+      onAuthenticated(account, mode);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося увійти. Спробуйте ще раз.');

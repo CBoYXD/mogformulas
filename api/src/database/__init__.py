@@ -3,7 +3,8 @@
 Importing this module registers every mapped class for relationship resolution and migrations.
 """
 
-from . import models as models
-from .core import Base, DbSession, create_engine_and_sessionmaker, get_session
+from src import models as models
 
-__all__ = ['Base', 'DbSession', 'create_engine_and_sessionmaker', 'get_session', 'models']
+from .core import Base, create_engine_and_sessionmaker
+
+__all__ = ['Base', 'create_engine_and_sessionmaker', 'models']

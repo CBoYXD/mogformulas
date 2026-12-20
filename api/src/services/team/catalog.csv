@@ -1,0 +1,617 @@
+id;topic;level;title;latex;wrong
+m-fsu-1;alg-fsu;1;Квадрат суми;(a + b)^2 = a^2 + 2ab + b^2;(a + b)^2 = a^2 + ab + b^2
+m-fsu-2;alg-fsu;1;Квадрат різниці;(a - b)^2 = a^2 - 2ab + b^2;(a - b)^2 = a^2 - 2ab - b^2
+m-fsu-3;alg-fsu;1;Різниця квадратів;a^2 - b^2 = (a - b)(a + b);a^2 - b^2 = (a - b)^2
+m-fsu-4;alg-fsu;1;Куб суми;(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3;(a + b)^3 = a^3 + 2a^2b + 2ab^2 + b^3
+m-fsu-5;alg-fsu;1;Куб різниці;(a - b)^3 = a^3 - 3a^2b + 3ab^2 - b^3;(a - b)^3 = a^3 - 3a^2b - 3ab^2 - b^3
+m-fsu-6;alg-fsu;1;Сума кубів;a^3 + b^3 = (a + b)(a^2 - ab + b^2);a^3 + b^3 = (a + b)(a^2 - 2ab + b^2)
+m-fsu-7;alg-fsu;1;Різниця кубів;a^3 - b^3 = (a - b)(a^2 + ab + b^2);a^3 - b^3 = (a - b)(a^2 - ab + b^2)
+m-fsu-8;alg-fsu;2;Квадрат тричлена;(a + b + c)^2 = a^2 + b^2 + c^2 + 2ab + 2bc + 2ac;(a + b + c)^2 = a^2 + b^2 + c^2 + ab + bc + ac
+m-fsu-9;alg-fsu;1;Основна властивість пропорції;\frac{a}{b} = \frac{c}{d} \iff ad = bc;\frac{a}{b} = \frac{c}{d} \iff ab = cd
+m-fsu-10;alg-fsu;2;Формула складних відсотків;S_n = S_0 \left(1 + \frac{p}{100}\right)^n;S_n = S_0 \left(1 + \frac{p \cdot n}{100}\right)
+m-fsu-11;alg-fsu;2;Нерівність Коші (середнє арифметичне ≥ геометричного);\frac{a + b}{2} \ge \sqrt{ab};\frac{a+b}{2}<\sqrt{ab}
+m-pow-1;alg-powers;1;Добуток степенів з однаковою основою;a^m \cdot a^n = a^{m + n};a^m \cdot a^n = a^{m \cdot n}
+m-pow-2;alg-powers;1;Частка степенів з однаковою основою;\frac{a^m}{a^n} = a^{m - n};\frac{a^m}{a^n} = a^{m / n}
+m-pow-3;alg-powers;1;Піднесення степеня до степеня;(a^m)^n = a^{m \cdot n};(a^m)^n = a^{m + n}
+m-pow-4;alg-powers;1;Степінь добутку;(a \cdot b)^n = a^n \cdot b^n;(a \cdot b)^n = a \cdot b^n
+m-pow-5;alg-powers;1;Від’ємний показник степеня;a^{-n} = \frac{1}{a^n};a^{-n} = -a^n
+m-pow-6;alg-powers;1;Дріб у від’ємному степені;\left(\frac{a}{b}\right)^{-n} = \left(\frac{b}{a}\right)^n;\left(\frac{a}{b}\right)^{-n} = -\left(\frac{a}{b}\right)^n
+m-pow-7;alg-powers;2;Раціональний (дробовий) показник степеня;a^{\frac{m}{n}} = \sqrt[n]{a^m};a^{\frac{m}{n}} = \sqrt[m]{a^n}
+m-pow-8;alg-powers;1;Корінь із добутку;\sqrt{a \cdot b} = \sqrt{a} \cdot \sqrt{b};\sqrt{a + b} = \sqrt{a} + \sqrt{b}
+m-pow-9;alg-powers;1;Корінь із частки;\sqrt{\frac{a}{b}} = \frac{\sqrt{a}}{\sqrt{b}};\sqrt{\frac{a}{b}} = \frac{\sqrt{a}}{b}
+m-pow-10;alg-powers;1;Корінь із квадрата (зв’язок із модулем);\sqrt{a^2} = |a|;\sqrt{a^2} = a
+m-pow-11;alg-powers;2;Корінь парного степеня з парного степеня;\sqrt[2k]{a^{2k}} = |a|;\sqrt[2k]{a^{2k}} = a
+m-pow-12;alg-powers;1;Корінь із кореня;\sqrt[m]{\sqrt[n]{a}} = \sqrt[m \cdot n]{a};\sqrt[m]{\sqrt[n]{a}} = \sqrt[m + n]{a}
+m-pow-13;alg-powers;1;Модуль добутку;|a \cdot b| = |a| \cdot |b|;|a + b| = |a| + |b|
+m-quad-1;alg-quad;1;Дискримінант квадратного рівняння;D = b^2 - 4ac;D = b^2 + 4ac
+m-quad-2;alg-quad;1;Корені квадратного рівняння;x_{1,2} = \frac{-b \pm \sqrt{D}}{2a};x_{1,2} = \frac{b \pm \sqrt{D}}{2a}
+m-quad-3;alg-quad;1;Скорочений дискримінант (для парного b = 2k);\frac{D}{4} = k^2 - ac;\frac{D}{4} = k^2 - 4ac
+m-quad-4;alg-quad;1;Теорема Вієта (сума коренів);x_1 + x_2 = -\frac{b}{a};x_1 + x_2 = \frac{b}{a}
+m-quad-5;alg-quad;1;Теорема Вієта (добуток коренів);x_1 \cdot x_2 = \frac{c}{a};x_1 \cdot x_2 = -\frac{c}{a}
+m-quad-6;alg-quad;1;Розклад квадратного тричлена на множники;ax^2 + bx + c = a(x - x_1)(x - x_2);ax^2 + bx + c = (x - x_1)(x - x_2)
+m-quad-7;alg-quad;1;Абсциса вершини параболи;x_0 = -\frac{b}{2a};x_0 = -\frac{b}{a}
+m-quad-8;alg-quad;2;Ордината вершини параболи через дискримінант;y_0 = -\frac{D}{4a};y_0 = \frac{D}{4a}
+m-quad-9;alg-quad;1;Кутовий коефіцієнт прямої за двома точками;k = \frac{y_2 - y_1}{x_2 - x_1};k = \frac{x_2 - x_1}{y_2 - y_1}
+m-quad-10;alg-quad;2;Умова перпендикулярності двох прямих;k_1 \cdot k_2 = -1;k_1 \cdot k_2 = 1
+m-prog-1;alg-prog;1;n-й член арифметичної прогресії;a_n = a_1 + d(n - 1);a_n = a_1 + d \cdot n
+m-prog-2;alg-prog;1;Характеристична властивість арифметичної прогресії;a_n = \frac{a_{n-1} + a_{n+1}}{2};a_n = \sqrt{a_{n-1} \cdot a_{n+1}}
+m-prog-3;alg-prog;1;Сума n членів арифметичної прогресії (через a₁ і aₙ);S_n = \frac{a_1 + a_n}{2} \cdot n;S_n = (a_1 + a_n) \cdot n
+m-prog-4;alg-prog;2;Сума n членів арифметичної прогресії (через a₁ і d);S_n = \frac{2a_1 + d(n - 1)}{2} \cdot n;S_n = \frac{a_1 + d(n - 1)}{2} \cdot n
+m-prog-5;alg-prog;1;n-й член геометричної прогресії;b_n = b_1 \cdot q^{n - 1};b_n = b_1 \cdot q^n
+m-prog-6;alg-prog;1;Характеристична властивість геометричної прогресії;b_n^2 = b_{n-1} \cdot b_{n+1};b_n = \frac{b_{n-1} + b_{n+1}}{2}
+m-prog-7;alg-prog;2;Сума n членів геометричної прогресії;S_n = \frac{b_1(q^n - 1)}{q - 1};S_n = \frac{b_1(q^{n-1} - 1)}{q - 1}
+m-prog-8;alg-prog;2;Сума нескінченно спадної геометричної прогресії;S = \frac{b_1}{1 - q};S = \frac{b_1}{q - 1}
+m-num-1;alg-num;1;Додавання дробів;\frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd};\frac{a}{b} + \frac{c}{d} = \frac{ac + bd}{bd}
+m-num-2;alg-num;1;Ділення дробів;\frac{a}{b} : \frac{c}{d} = \frac{ad}{bc};\frac{a}{b} : \frac{c}{d} = \frac{ac}{bd}
+m-num-3;alg-num;1;Стандартний вигляд числа;a = b \cdot 10^n;"a = b \cdot 10^n,\; 10 \le |b| < 100"
+m-num-4;alg-num;1;Відсоток від числа;x = a \cdot \frac{p}{100};x = a \cdot \frac{100}{p}
+m-num-5;alg-num;2;Обернена відсоткова задача;a = \frac{100x}{p};a = \frac{px}{100}
+m-lin-1;alg-linear;1;Пряма пропорційність;y = kx;y = \frac{k}{x}
+m-lin-2;alg-linear;1;Лінійна функція y = kx + b;y = kx + b;y = kx^2 + b
+m-lin-3;alg-linear;1;Лінійне рівняння ax + b = 0 при a ≠ 0;"ax + b = 0,\; a \ne 0 \Rightarrow x = -\frac{b}{a}";x = \frac{b}{a}
+m-lin-4;alg-linear;1;ax + b = 0 при a = 0 і b = 0;"a = 0,\; b = 0 \Rightarrow x \in \mathbb{R}";"a = 0,\; b = 0 \Rightarrow x = 0"
+m-lin-5;alg-linear;1;ax + b = 0 при a = 0 і b ≠ 0;"a = 0,\; b \ne 0 \Rightarrow \varnothing";"a = 0,\; b \ne 0 \Rightarrow x = 0"
+m-lin-6;alg-linear;2;Підстановка в систему рівнянь;\begin{cases} y = f(x) \\ g(x, y) = 0 \end{cases} \Rightarrow g(x, f(x)) = 0;\begin{cases} y = f(x) \\ g(x, y) = 0 \end{cases} \Rightarrow g(x, x) = 0
+m-lin-7;alg-linear;2;Метод додавання: виключення змінної;\begin{cases} a_1 x + b_1 y = c_1 \\ a_2 x + b_2 y = c_2 \end{cases} \Rightarrow (a_1 b_2 - a_2 b_1) x = c_1 b_2 - c_2 b_1;(a_1 b_2 + a_2 b_1) x = c_1 b_2 + c_2 b_1
+m-lin-8;alg-linear;2;Система з єдиним розв’язком;a_1 b_2 - a_2 b_1 \ne 0 \Rightarrow x = \frac{c_1 b_2 - c_2 b_1}{a_1 b_2 - a_2 b_1};a_1 b_2 - a_2 b_1 \ne 0 \Rightarrow x = \frac{c_1 b_2 + c_2 b_1}{a_1 b_2 - a_2 b_1}
+m-lin-9;alg-linear;2;Система без розв’язків;"a_1 b_2 - a_2 b_1 = 0,\; c_1 b_2 - c_2 b_1 \ne 0 \Rightarrow \varnothing";"a_1 b_2 - a_2 b_1 = 0,\; c_1 b_2 - c_2 b_1 \ne 0 \Rightarrow x = 0"
+m-lin-10;alg-linear;2;Система з безліччю розв’язків;"a_1 b_2 - a_2 b_1 = 0,\; c_1 b_2 - c_2 b_1 = 0,\; a_1 c_2 - a_2 c_1 = 0,\; (a_1, b_1) \ne (0, 0) \Rightarrow \text{нескінченно багато розв’язків}";"a_1 b_2 - a_2 b_1 = 0,\; c_1 b_2 - c_2 b_1 = 0,\; a_1 c_2 - a_2 c_1 = 0 \Rightarrow \text{єдиний розв’язок}"
+m-lin-11;alg-linear;2;Нелінійна система: пряма і коло;\begin{cases} y = kx + m \\ x^2 + y^2 = R^2 \end{cases} \Rightarrow x^2 + (kx + m)^2 = R^2;\begin{cases} y = kx + m \\ x^2 + y^2 = R^2 \end{cases} \Rightarrow x^2 + kx + m = R^2
+m-quad-11;alg-quad;1;Рівняння x² = a при a ≥ 0;"x^2 = a,\; a \ge 0 \Rightarrow x = \pm\sqrt{a}";"x^2 = a,\; a \ge 0 \Rightarrow x = \pm a"
+m-quad-12;alg-quad;1;Рівняння x² = a при a < 0;"x^2 = a,\; a < 0 \Rightarrow \varnothing";"x^2 = a,\; a < 0 \Rightarrow x = \pm\sqrt{-a}"
+m-quad-13;alg-quad;1;Дискримінант додатний: два різні корені;"D > 0,\; a \ne 0 \Rightarrow x_1 \ne x_2";"D > 0,\; a \ne 0 \Rightarrow x_1 = x_2"
+m-quad-14;alg-quad;1;Дискримінант дорівнює нулю: один корінь;"D = 0,\; a \ne 0 \Rightarrow x_1 = x_2";"D = 0,\; a \ne 0 \Rightarrow x_1 \ne x_2"
+m-quad-15;alg-quad;1;Дискримінант від’ємний: коренів немає;D < 0 \Rightarrow \varnothing;D < 0 \Rightarrow x_1 \ne x_2
+m-quad-16;alg-quad;2;Виділення повного квадрата;ax^2 + bx + c = a\left(x + \frac{b}{2a}\right)^2 - \frac{D}{4a};ax^2 + bx + c = a\left(x + \frac{b}{2a}\right)^2 + \frac{D}{4a}
+m-quad-17;alg-quad;1;Загальне рівняння прямої;"Ax + By + C = 0,\; A^2 + B^2 \ne 0";Ax^2 + By + C = 0
+m-quad-18;alg-quad;2;Кутовий коефіцієнт з загального рівняння;"Ax + By + C = 0,\; B \ne 0 \Rightarrow k = -\frac{A}{B}";k = \frac{A}{B}
+m-quad-19;alg-quad;1;Умова паралельності прямих за кутовими коефіцієнтами;\ell_1 \parallel \ell_2 \iff k_1 = k_2;\ell_1 \parallel \ell_2 \iff k_1 = -k_2
+m-quad-20;alg-quad;2;Горизонтальна і вертикальна прямі;"k_2 = 0,\; \nexists\, k_1 \Rightarrow \ell_1 \perp \ell_2";"k_2 = 0,\; \nexists\, k_1 \Rightarrow \ell_1 \parallel \ell_2"
+m-rat-1;alg-rat;1;Скорочення раціонального дробу;\frac{ac}{bc} = \frac{a}{b};\frac{ac}{bc} = \frac{a + c}{b + c}
+m-rat-2;alg-rat;2;Рівняння-дріб: нуль частки;\frac{A(x)}{B(x)} = 0 \iff A(x) = 0 \land B(x) \ne 0;\frac{A(x)}{B(x)} = 0 \iff A(x) = 0 \lor B(x) \ne 0
+m-ineq-1;alg-rat;1;Множення нерівності на від’ємне число;"a < b,\; c < 0 \Rightarrow ac > bc";"a < b,\; c < 0 \Rightarrow ac < bc"
+m-ineq-2;alg-rat;2;Перетин двох проміжків;"(a; b) \cap (c; d) = (\max(a; c); \min(b; d))";"(a; b) \cap (c; d) = (\min(a; c); \max(b; d))"
+m-ineq-3;alg-rat;2;Знак квадратного тричлена між коренями;"(x - x_1)(x - x_2) > 0,\; x_1 < x_2 \Rightarrow x < x_1 \lor x > x_2";"(x - x_1)(x - x_2) > 0,\; x_1 < x_2 \Rightarrow x_1 < x < x_2"
+m-ineq-4;alg-rat;2;Знак дробу за знаками чисельника і знаменника;\frac{A}{B} > 0 \iff A \cdot B > 0;\frac{A}{B} > 0 \iff A + B > 0
+m-fun-1;alg-func;1;Область визначення y = k/x;D(f) = \mathbb R \setminus \{0\};D(f) = \mathbb R
+m-fun-2;alg-func;1;Область визначення y = √x;"D(f) = [0;+\infty)";"D(f) = (0;+\infty)"
+m-fun-3;alg-func;1;Область значень y = |x|;y = |x| \Rightarrow y \ge 0;y = |x| \Rightarrow y < 0
+m-fun-4;alg-func;1;Область значень y = k/x;"y = \frac{k}{x},\; k \ne 0 \Rightarrow y \ne 0";"y = \frac{k}{x},\; k \ne 0 \Rightarrow y \ge 0"
+m-fun-5;alg-func;1;Область значень y = √x;"y = \sqrt{x},\; x \ge 0 \Rightarrow y \ge 0";"y = \sqrt{x},\; x \ge 0 \Rightarrow y > 0"
+m-fun-6;alg-func;2;Парабола з a > 0: область значень;"y = ax^2 + bx + c,\; a > 0 \Rightarrow y \ge y_0";"y = ax^2 + bx + c,\; a > 0 \Rightarrow y \le y_0"
+m-fun-7;alg-func;2;Парабола з a < 0: область значень;"y = ax^2 + bx + c,\; a < 0 \Rightarrow y \le y_0";"y = ax^2 + bx + c,\; a < 0 \Rightarrow y \ge y_0"
+m-prog-9;alg-prog;1;Сума геометричної прогресії при q = 1;S_n = n b_1;S_n = b_1
+m-pow-14;alg-powers;1;Нульовий степінь;a^0 = 1;a^0 = a
+m-pow-15;alg-powers;1;Натуральний степінь;a^n = a \cdot a \cdot \ldots \cdot a;a^n = n \cdot a
+m-pow-16;alg-powers;1;Степінь частки;\left(\frac{a}{b}\right)^n = \frac{a^n}{b^n};\left(\frac{a}{b}\right)^n = \frac{a}{b^n}
+m-pow-17;alg-powers;1;Модуль від’ємного числа;|a| = -a \text{ при } a < 0;|a| = a \text{ при } a < 0
+m-pow-18;alg-powers;1;Модуль невід’ємного числа;|a| = a \text{ при } a \ge 0;|a| = -a \text{ при } a \ge 0
+m-stat-1;alg-comb;1;Відносна частота;w_i = \frac{n_i}{n};w_i = \frac{n}{n_i}
+m-stat-2;alg-comb;1;Сума відносних частот;\sum w_i = 1;\sum w_i = n
+m-stat-3;alg-comb;1;Зважене середнє;\bar{x} = \frac{\sum x_i n_i}{\sum n_i};\bar{x} = \frac{\sum x_i}{\sum n_i}
+m-stat-4;alg-comb;2;Медіана для непарної кількості даних;Me = x_{\frac{n+1}{2}};Me = x_{\frac{n}{2}}
+m-stat-5;alg-comb;1;Розмах ряду даних;R = x_{\max} - x_{\min};R = x_{\max} + x_{\min}
+m-stat-6;alg-comb;1;Мода ряду даних;"Mo = x_k,\; n_k = \max_i n_i";"Mo = x_k,\; n_k = \min_i n_i"
+m-log-1;alg-log;2;Основна логарифмічна тотожність;a^{\log_a b} = b;a^{\log_a b} = a
+m-log-2;alg-log;1;Логарифм одиниці та основи;\log_a 1 = 0, \quad \log_a a = 1;\log_a 1 = 1
+m-log-3;alg-log;2;Логарифм добутку;\log_a(xy) = \log_a x + \log_a y;\log_a(xy) = \log_a x \cdot \log_a y
+m-log-4;alg-log;2;Логарифм частки;\log_a\left(\frac{x}{y}\right) = \log_a x - \log_a y;\log_a\left(\frac{x}{y}\right) = \frac{\log_a x}{\log_a y}
+m-log-5;alg-log;2;Логарифм степеня аргументу;\log_a(b^k) = k \cdot \log_a b;\log_a(b^k) = k \cdot \log_a b + 1
+m-log-6;alg-log;2;Винесення степеня з основи логарифма;\log_{a^k} b = \frac{1}{k} \log_a b;\log_{a^k} b = k \log_a b
+m-log-7;alg-log;2;Формула переходу до нової основи;\log_a b = \frac{\log_c b}{\log_c a};\log_a b = \frac{\log_c a}{\log_c b}
+m-log-8;alg-log;2;Перестановка основи та аргументу логарифма;\log_a b = \frac{1}{\log_b a};\log_a b = -\log_b a
+m-log-9;alg-log;3;Перестановка основи степеня й аргументу логарифма;a^{\log_c b} = b^{\log_c a};a^{\log_c b} = c^{\log_a b}
+m-trig-b1;alg-trig-base;1;Основна тригонометрична тотожність;\sin^2\alpha + \cos^2\alpha = 1;\sin^2\alpha - \cos^2\alpha = 1
+m-trig-b2;alg-trig-base;1;Означення тангенса і котангенса;\tan\alpha = \frac{\sin\alpha}{\cos\alpha}, \quad \cot\alpha = \frac{\cos\alpha}{\sin\alpha};\tan\alpha = \frac{\cos\alpha}{\sin\alpha}
+m-trig-b3;alg-trig-base;1;Добуток тангенса та котангенса;\tan\alpha \cdot \cot\alpha = 1;\tan\alpha + \cot\alpha = 1
+m-trig-b4;alg-trig-base;2;Зв’язок тангенса та косинуса;1 + \tan^2\alpha = \frac{1}{\cos^2\alpha};1 + \tan^2\alpha = \frac{1}{\sin^2\alpha}
+m-trig-b5;alg-trig-base;2;Зв’язок котангенса та синуса;1 + \cot^2\alpha = \frac{1}{\sin^2\alpha};1 + \cot^2\alpha = \frac{1}{\cos^2\alpha}
+m-trig-b6;alg-trig-base;1;Парність косинуса та непарність синуса;\cos(-\alpha) = \cos\alpha, \quad \sin(-\alpha) = -\sin\alpha;\cos(-\alpha) = -\cos\alpha
+m-trig-b7;alg-trig-base;1;Переведення градусів у радіани;\alpha_{\text{рад}} = \alpha^\circ \cdot \frac{\pi}{180^\circ};\alpha_{\text{рад}} = \alpha^\circ \cdot \frac{180^\circ}{\pi}
+m-trig-b8;alg-trig-base;1;Формула зведення: sin(π/2 − α);\sin\left(\frac{\pi}{2} - \alpha\right) = \cos\alpha;\sin\left(\frac{\pi}{2} - \alpha\right) = -\cos\alpha
+m-trig-b9;alg-trig-base;2;Формула зведення: cos(π/2 + α);\cos\left(\frac{\pi}{2} + \alpha\right) = -\sin\alpha;\cos\left(\frac{\pi}{2} + \alpha\right) = \sin\alpha
+m-trig-b10;alg-trig-base;1;Формула зведення: sin(π − α) і cos(π − α);\sin(\pi - \alpha) = \sin\alpha, \quad \cos(\pi - \alpha) = -\cos\alpha;\cos(\pi - \alpha) = \cos\alpha
+m-trig-b11;alg-trig-base;2;Формула зведення: sin(3π/2 − α);\sin\left(\frac{3\pi}{2} - \alpha\right) = -\cos\alpha;\sin\left(\frac{3\pi}{2} - \alpha\right) = \cos\alpha
+m-trig-b12;alg-trig-base;2;Формула зведення: tg(π/2 + α);\tan\left(\frac{\pi}{2} + \alpha\right) = -\cot\alpha;\tan\left(\frac{\pi}{2} + \alpha\right) = \cot\alpha
+m-trig-a1;alg-trig-adv;2;Синус суми двох кутів;\sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta;\sin(\alpha + \beta) = \sin\alpha\cos\beta - \cos\alpha\sin\beta
+m-trig-a2;alg-trig-adv;2;Синус різниці двох кутів;\sin(\alpha - \beta) = \sin\alpha\cos\beta - \cos\alpha\sin\beta;\sin(\alpha - \beta) = \sin\alpha\sin\beta - \cos\alpha\cos\beta
+m-trig-a3;alg-trig-adv;2;Косинус суми двох кутів;\cos(\alpha + \beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta;\cos(\alpha + \beta) = \cos\alpha\cos\beta + \sin\alpha\sin\beta
+m-trig-a4;alg-trig-adv;2;Косинус різниці двох кутів;\cos(\alpha - \beta) = \cos\alpha\cos\beta + \sin\alpha\sin\beta;\cos(\alpha - \beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta
+m-trig-a5;alg-trig-adv;2;Тангенс суми двох кутів;\tan(\alpha + \beta) = \frac{\tan\alpha + \tan\beta}{1 - \tan\alpha\tan\beta};\tan(\alpha + \beta) = \frac{\tan\alpha + \tan\beta}{1 + \tan\alpha\tan\beta}
+m-trig-a6;alg-trig-adv;2;Тангенс різниці двох кутів;\tan(\alpha - \beta) = \frac{\tan\alpha - \tan\beta}{1 + \tan\alpha\tan\beta};\tan(\alpha - \beta) = \frac{\tan\alpha - \tan\beta}{1 - \tan\alpha\tan\beta}
+m-trig-a7;alg-trig-adv;1;Синус подвійного кута;\sin 2\alpha = 2\sin\alpha\cos\alpha;\sin 2\alpha = \sin\alpha\cos\alpha
+m-trig-a8;alg-trig-adv;2;Косинус подвійного кута (основна форма);\cos 2\alpha = \cos^2\alpha - \sin^2\alpha;\cos 2\alpha = \sin^2\alpha - \cos^2\alpha
+m-trig-a9;alg-trig-adv;2;Косинус подвійного кута через косинус і через синус;\cos 2\alpha = 2\cos^2\alpha - 1 = 1 - 2\sin^2\alpha;\cos 2\alpha = 1 - 2\cos^2\alpha
+m-trig-a10;alg-trig-adv;2;Тангенс подвійного кута;\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha};\tan 2\alpha = \frac{2\tan\alpha}{1 + \tan^2\alpha}
+m-trig-a11;alg-trig-adv;2;Формули пониження степеня (sin²α та cos²α);\sin^2\alpha = \frac{1 - \cos 2\alpha}{2}, \quad \cos^2\alpha = \frac{1 + \cos 2\alpha}{2};\sin^2\alpha = \frac{1 + \cos 2\alpha}{2}
+m-trig-a12;alg-trig-adv;3;Тангенс половинного кута;\tan\frac{\alpha}{2} = \frac{1 - \cos\alpha}{\sin\alpha} = \frac{\sin\alpha}{1 + \cos\alpha};\tan\frac{\alpha}{2} = \frac{1 + \cos\alpha}{\sin\alpha}
+m-trig-a13;alg-trig-adv;3;Універсальна тригонометрична підстановка для sin α і cos α;\sin\alpha = \frac{2\tan\frac{\alpha}{2}}{1 + \tan^2\frac{\alpha}{2}}, \quad \cos\alpha = \frac{1 - \tan^2\frac{\alpha}{2}}{1 + \tan^2\frac{\alpha}{2}};\sin\alpha = \frac{2\tan\frac{\alpha}{2}}{1 - \tan^2\frac{\alpha}{2}}
+m-trig-a14;alg-trig-adv;3;Синус потрійного кута;\sin 3\alpha = 3\sin\alpha - 4\sin^3\alpha;\sin 3\alpha = 4\sin^3\alpha - 3\sin\alpha
+m-trig-a15;alg-trig-adv;3;Косинус потрійного кута;\cos 3\alpha = 4\cos^3\alpha - 3\cos\alpha;\cos 3\alpha = 3\cos\alpha - 4\cos^3\alpha
+m-trig-a16;alg-trig-adv;3;Сума синусів у добуток;\sin\alpha + \sin\beta = 2\sin\frac{\alpha+\beta}{2}\cos\frac{\alpha-\beta}{2};\sin\alpha + \sin\beta = 2\cos\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2}
+m-trig-a17;alg-trig-adv;3;Різниця синусів у добуток;\sin\alpha - \sin\beta = 2\sin\frac{\alpha-\beta}{2}\cos\frac{\alpha+\beta}{2};\sin\alpha - \sin\beta = 2\sin\frac{\alpha+\beta}{2}\cos\frac{\alpha-\beta}{2}
+m-trig-a18;alg-trig-adv;3;Сума косинусів у добуток;\cos\alpha + \cos\beta = 2\cos\frac{\alpha+\beta}{2}\cos\frac{\alpha-\beta}{2};\cos\alpha + \cos\beta = -2\sin\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2}
+m-trig-a19;alg-trig-adv;3;Різниця косинусів у добуток;\cos\alpha - \cos\beta = -2\sin\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2};\cos\alpha - \cos\beta = 2\sin\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2}
+m-trig-a20;alg-trig-adv;3;Добуток синуса на косинус у суму;\sin\alpha\cos\beta = \frac{1}{2}\left(\sin(\alpha+\beta) + \sin(\alpha-\beta)\right);\sin\alpha\cos\beta = \frac{1}{2}\left(\cos(\alpha+\beta) + \cos(\alpha-\beta)\right)
+m-trig-a21;alg-trig-adv;3;Добуток косинусів у суму;\cos\alpha\cos\beta = \frac{1}{2}\left(\cos(\alpha-\beta) + \cos(\alpha+\beta)\right);\cos\alpha\cos\beta = \frac{1}{2}\left(\cos(\alpha-\beta) - \cos(\alpha+\beta)\right)
+m-trig-a22;alg-trig-adv;3;Добуток синусів у різницю косинусів;\sin\alpha\sin\beta = \frac{1}{2}\left(\cos(\alpha-\beta) - \cos(\alpha+\beta)\right);\sin\alpha\sin\beta = \frac{1}{2}\left(\cos(\alpha+\beta) - \cos(\alpha-\beta)\right)
+m-trig-a23;alg-trig-adv;2;Загальний розв’язок рівняння sin x = a;\sin x = a \Rightarrow x = (-1)^k \arcsin a + \pi k, \quad k \in \mathbb{Z};\sin x = a \Rightarrow x = \pm \arcsin a + 2\pi k, \quad k \in \mathbb{Z}
+m-trig-a24;alg-trig-adv;2;Загальний розв’язок рівняння cos x = a;\cos x = a \Rightarrow x = \pm \arccos a + 2\pi k, \quad k \in \mathbb{Z};\cos x = a \Rightarrow x = \pm \arccos a + \pi k, \quad k \in \mathbb{Z}
+m-trig-a25;alg-trig-adv;2;Загальний розв’язок рівняння tg x = a;\tan x = a \Rightarrow x = \arctan a + \pi k, \quad k \in \mathbb{Z};\tan x = a \Rightarrow x = \arctan a + 2\pi k, \quad k \in \mathbb{Z}
+m-comb-1;alg-comb;1;Кількість перестановок;P_n = n!;P_n = n^2
+m-comb-2;alg-comb;2;Кількість розміщень;A_n^k = \frac{n!}{(n - k)!};A_n^k = \frac{n!}{k!}
+m-comb-3;alg-comb;2;Кількість комбінацій (сполучень);C_n^k = \frac{n!}{k!(n - k)!};C_n^k = \frac{n!}{(n - k)!}
+m-comb-4;alg-comb;1;Класичне означення ймовірності;P(A) = \frac{m}{n};P(A) = \frac{n}{m}
+m-comb-5;alg-comb;1;Ймовірність протилежної події;P(\overline{A}) = 1 - P(A);P(\overline{A}) = \frac{1}{P(A)}
+m-comb-6;alg-comb;2;Додавання ймовірностей сумісних подій;P(A \cup B) = P(A) + P(B) - P(A \cap B);P(A \cup B) = P(A) + P(B)
+m-comb-7;alg-comb;3;Формула Бернуллі;P_n(k) = C_n^k p^k (1 - p)^{n - k};P_n(k) = p^k (1 - p)^{n - k}
+m-comb-8;alg-comb;1;Середнє арифметичне вибірки;\bar{x} = \frac{x_1 + x_2 + \dots + x_n}{n};\bar{x} = \frac{x_1 + x_n}{n}
+m-trig-b13;alg-trig-base;2;Тангенс доповняльного кута: tg(π − α);\tan(\pi - \alpha) = -\tan\alpha;\tan(\pi - \alpha) = \tan\alpha
+m-trig-b14;alg-trig-base;2;Синус π/2 + α дорівнює cos α;\sin\left(\frac{\pi}{2} + \alpha\right) = \cos\alpha;\sin\left(\frac{\pi}{2} + \alpha\right) = -\cos\alpha
+m-trig-b15;alg-trig-base;2;Тангенс π/2 − α дорівнює ctg α;\tan\left(\frac{\pi}{2} - \alpha\right) = \cot\alpha;\tan\left(\frac{\pi}{2} - \alpha\right) = -\cot\alpha
+m-trig-b16;alg-trig-base;2;Непарність тангенса;\tan(-\alpha) = -\tan\alpha;\tan(-\alpha) = \tan\alpha
+m-trig-b17;alg-trig-base;2;Синус 3π/2 + α дорівнює −cos α;\sin\left(\frac{3\pi}{2} + \alpha\right) = -\cos\alpha;\sin\left(\frac{3\pi}{2} + \alpha\right) = \cos\alpha
+m-trig-b18;alg-trig-base;2;Косинус 3π/2 − α дорівнює −sin α;\cos\left(\frac{3\pi}{2} - \alpha\right) = -\sin\alpha;\cos\left(\frac{3\pi}{2} - \alpha\right) = \sin\alpha
+m-trig-b19;alg-trig-base;2;Котангенс π/2 + α дорівнює −tg α;\cot\left(\frac{\pi}{2} + \alpha\right) = -\tan\alpha;\cot\left(\frac{\pi}{2} + \alpha\right) = -\tan\alpha + 1
+m-trig-b20;alg-trig-base;2;Періодичність синуса: sin(α + 2πk) = sin α;\sin(\alpha + 2\pi k) = \sin\alpha;\sin(\alpha + 2\pi k) = \sin\alpha + 1
+m-trig-p1;alg-trig-base;2;Найменший період синуса й косинуса;T(\sin x) = T(\cos x) = 2\pi;T(\sin x) = \pi
+m-trig-p2;alg-trig-base;2;Найменший період тангенса й котангенса;T(\tan x) = T(\cot x) = \pi;T(\tan x) = 2\pi
+m-trig-t1;geo-tri;2;Табличне значення sin 30°;\sin30^\circ = \frac{1}{2};\sin30^\circ = \frac{\sqrt{3}}{2}
+m-trig-t2;geo-tri;2;Табличне значення cos 60°;\cos60^\circ = \frac{1}{2};\cos60^\circ = \frac{\sqrt{3}}{2}
+m-trig-t3;geo-tri;2;Табличне значення tg 45°;\tan45^\circ = 1;\tan45^\circ = \frac{\sqrt{2}}{2}
+m-trig-t4;geo-tri;2;Табличне значення sin 60°;\sin60^\circ = \frac{\sqrt{3}}{2};\sin60^\circ = \frac{1}{2}
+m-trig-a26;alg-trig-adv;2;Загальний розв’язок рівняння ctg x = a;\cot x = a \Rightarrow x = \operatorname{arcctg} a + \pi k, \quad k \in \mathbb{Z};\cot x = a \Rightarrow x = \operatorname{arcctg} a + 2\pi k, \quad k \in \mathbb{Z}
+m-ext-12;alg-trig-adv;2;Різниця тангенсів у вигляді дробу;\tan\alpha - \tan\beta = \frac{\sin(\alpha - \beta)}{\cos\alpha \cos\beta};\tan\alpha - \tan\beta = \frac{\sin(\alpha - \beta)}{\cos\alpha \cos\beta}+1
+m-exp-1;alg-log;2;Рівність показникових виразів з однаковою основою;a^x = a^b \iff x = b;a^x = a^b \iff x = ab
+m-exp-2;alg-log;2;Логарифмічна рівність: logₐx = b ⇔ x = aᵇ;\log_a x = b \iff x = a^b;\log_a x = b \iff x = b^a
+m-exp-3;alg-log;2;Показникова нерівність при a > 1;a^u > a^v \iff u > v;a^u > a^v \iff u < v
+m-exp-4;alg-log;2;Показникова нерівність при 0 < a < 1;a^u > a^v \iff u < v;a^u > a^v \iff u > v
+m-exp-5;alg-log;2;Логарифмічна нерівність при a > 1;\log_a u > \log_a v \iff u > v;\log_a u > \log_a v \iff u < v
+m-exp-6;alg-log;2;Логарифмічна нерівність при 0 < a < 1;\log_a u > \log_a v \iff u < v;\log_a u > \log_a v \iff u > v
+m-comb-9;alg-comb;2;Правило суми;N = m + n;N = m \cdot n
+m-comb-10;alg-comb;2;Правило добутку;N = m \cdot n;N = m + n
+m-comb-11;alg-comb;2;Імовірність перетину незалежних подій;P(A \cap B) = P(A)P(B);P(A \cap B) = P(A) + P(B)
+m-comb-12;alg-comb;2;Додавання ймовірностей несумісних подій;P(A \cup B) = P(A) + P(B);P(A \cup B) = P(A)P(B)
+m-comb-13;alg-comb;2;Симетрія біноміальних коефіцієнтів;C_n^k = C_n^{n-k};C_n^k = C_n^{n-k}+1
+m-fn10-1;alg-fn10;2;Область визначення тангенса;"\mathrm{D}(\tan x) = \mathbb{R} \setminus \left\{\frac{\pi}{2} + \pi k,\; k \in \mathbb{Z}\right\}";"\mathrm{D}(\tan x) = \mathbb{R} \setminus \{\pi k,\; k \in \mathbb{Z}\}"
+m-fn10-2;alg-fn10;2;Область визначення котангенса;"\mathrm{D}(\cot x) = \mathbb{R} \setminus \{\pi k,\; k \in \mathbb{Z}\}";"\mathrm{D}(\cot x) = \mathbb{R} \setminus \left\{\frac{\pi}{2} + \pi k,\; k \in \mathbb{Z}\right\}"
+m-fn10-3;alg-fn10;2;Множина значень синуса;"E(\sin x) = [-1;\, 1]";"E(\sin x) = [0;\, 1]"
+m-fn10-4;alg-fn10;2;Парна функція: f(−x) = f(x);"f \text{ парна} \iff \forall x\in D(f):\;f(-x)=f(x)";"\forall x\in D(f):\;f(-x)=f(x)+1"
+m-fn10-5;alg-fn10;2;Композиція функцій;(f \circ g)(x) = f(g(x));(f \circ g)(x) = g(f(x))
+m-fn10-6;alg-fn10;2;Обернена функція: f⁻¹(f(x)) = x;f^{-1}(f(x)) = x;f^{-1}(f(x)) = f(x)
+m-fn10-7;alg-fn10;2;Обернена до показникової функції;\left(y = a^x\right)^{-1} \iff y = \log_a x;\left(y = a^x\right)^{-1} \iff y = a^{-x}
+m-fn10-8;alg-fn10;2;Арксинус від синуса;\arcsin(\sin x) = x;\arcsin(\sin x) = \pi - x
+m-root-1;alg-fn10;2;Рівняння з квадратним коренем;\sqrt{f(x)} = g(x) \iff f(x) = g^2(x) \land g(x) \ge 0;\sqrt{f(x)} = g(x) \iff f(x) = g^2(x)
+m-root-2;alg-fn10;2;Рівняння x² = a;x^2 = a \iff x = \pm\sqrt{a};x^2 = a \iff x = \pm a
+m-trig-t5;geo-tri;1;Табличне значення sin 0°;\sin0^\circ = 0;\sin0^\circ = 1
+m-trig-t6;geo-tri;1;Табличне значення sin 45°;\sin45^\circ = \frac{\sqrt{2}}{2};\sin45^\circ = \frac12
+m-trig-t7;geo-tri;1;Табличне значення sin 90°;\sin90^\circ = 1;\sin90^\circ = 0
+m-trig-t8;geo-tri;1;Табличне значення cos 0°;\cos0^\circ = 1;\cos0^\circ = 0
+m-trig-t9;geo-tri;1;Табличне значення cos 30°;\cos30^\circ = \frac{\sqrt{3}}{2};\cos30^\circ = \frac12
+m-trig-t10;geo-tri;1;Табличне значення cos 45°;\cos45^\circ = \frac{\sqrt{2}}{2};\cos45^\circ = \frac12
+m-trig-t11;geo-tri;1;Табличне значення cos 90°;\cos90^\circ = 0;\cos90^\circ = 1
+m-trig-t12;geo-tri;1;Табличне значення tg 0°;\tan0^\circ = 0;\tan0^\circ = 1
+m-trig-t13;geo-tri;1;Табличне значення tg 30°;\tan30^\circ = \frac{\sqrt{3}}{3};\tan30^\circ = 1
+m-trig-t14;geo-tri;1;Табличне значення tg 60°;\tan60^\circ = \sqrt{3};\tan60^\circ = 1
+m-trig-t15;geo-tri;1;Табличне значення ctg 30°;\cot30^\circ = \sqrt{3};\cot30^\circ = 1
+m-trig-t16;geo-tri;1;Табличне значення ctg 45°;\cot45^\circ = 1;\cot45^\circ = 0
+m-trig-t17;geo-tri;1;Табличне значення ctg 60°;\cot60^\circ = \frac{\sqrt{3}}{3};\cot60^\circ = 1
+m-trig-t18;geo-tri;1;Табличне значення ctg 90°;\cot90^\circ = 0;\cot90^\circ = 1
+m-trig-t19;geo-tri;1;Табличне значення sin 180°;\sin180^\circ = 0;\sin180^\circ = 1
+m-trig-t20;alg-trig-base;1;Табличне значення sin 270°;\sin\frac{3\pi}{2} = -1;\sin\frac{3\pi}{2} = 1
+m-trig-t21;alg-trig-base;1;Табличне значення sin 360°;\sin 2\pi = 0;\sin 2\pi = 1
+m-trig-t22;geo-tri;1;Табличне значення cos 180°;\cos180^\circ = -1;\cos180^\circ = 1
+m-trig-t23;alg-trig-base;1;Табличне значення cos 270°;\cos\frac{3\pi}{2} = 0;\cos\frac{3\pi}{2} = 1
+m-trig-t24;alg-trig-base;1;Табличне значення cos 360°;\cos 2\pi = 1;\cos 2\pi = 0
+m-trig-t25;geo-tri;1;Табличне значення tg 180°;\tan180^\circ = 0;\tan180^\circ = 1
+m-trig-t26;alg-trig-base;1;Табличне значення tg 360°;\tan 2\pi = 0;\tan 2\pi = 1
+m-trig-t27;geo-tri;1;Табличне значення sin 120°;\sin120^\circ = \frac{\sqrt{3}}{2};\sin120^\circ = \frac{\sqrt{3}}{2}+1
+m-trig-t28;geo-tri;1;Табличне значення sin 135°;\sin135^\circ = \frac{\sqrt{2}}{2};\sin135^\circ = \frac{\sqrt{2}}{2}+1
+m-trig-t29;geo-tri;1;Табличне значення sin 150°;\sin150^\circ = \frac{1}{2};\sin150^\circ = \frac{1}{2}+1
+m-trig-t30;geo-tri;1;Табличне значення cos 120°;\cos120^\circ = -\frac{1}{2};\cos120^\circ = -\frac{1}{2}+1
+m-trig-t31;geo-tri;1;Табличне значення cos 135°;\cos135^\circ = -\frac{\sqrt{2}}{2};\cos135^\circ = -\frac{\sqrt{2}}{2}+1
+m-trig-t32;geo-tri;1;Табличне значення cos 150°;\cos150^\circ = -\frac{\sqrt{3}}{2};\cos150^\circ = -\frac{\sqrt{3}}{2}+1
+m-trig-t33;geo-tri;1;Табличне значення tg 120°;\tan120^\circ = -\sqrt{3};\tan120^\circ = -\sqrt{3}+1
+m-trig-t34;geo-tri;1;Табличне значення tg 135°;\tan135^\circ = -1;\tan135^\circ = -1+1
+m-trig-t35;geo-tri;1;Табличне значення tg 150°;\tan150^\circ = -\frac{\sqrt{3}}{3};\tan150^\circ = -\frac{\sqrt{3}}{3}+1
+m-trig-t36;geo-tri;1;Табличне значення ctg 120°;\cot120^\circ = -\frac{\sqrt{3}}{3};\cot120^\circ = -\frac{\sqrt{3}}{3}+1
+m-trig-t37;geo-tri;1;Табличне значення ctg 135°;\cot135^\circ = -1;\cot135^\circ = -1+1
+m-trig-t38;geo-tri;1;Табличне значення ctg 150°;\cot150^\circ = -\sqrt{3};\cot150^\circ = -\sqrt{3}+1
+m-trig-a27;alg-trig-adv;3;Квадрат синуса половинного кута;\sin^2\frac{\alpha}{2} = \frac{1-\cos\alpha}{2};\sin^2\frac{\alpha}{2} = \frac{1+\cos\alpha}{2}
+m-trig-a28;alg-trig-adv;3;Квадрат косинуса половинного кута;\cos^2\frac{\alpha}{2} = \frac{1+\cos\alpha}{2};\cos^2\frac{\alpha}{2} = \frac{1-\cos\alpha}{2}
+m-trig-a29;alg-trig-adv;3;Синус і косинус подвійного кута через тангенс;\sin 2\alpha = \frac{2\tan\alpha}{1+\tan^2\alpha},\qquad \cos 2\alpha = \frac{1-\tan^2\alpha}{1+\tan^2\alpha};\sin 2\alpha = \frac{2\tan\alpha}{1-\tan^2\alpha}
+m-der-1;alg-deriv;1;Похідна сталої та незалежної змінної;(C)' = 0, \quad (x)' = 1;(C)' = C
+m-der-2;alg-deriv;1;Похідна степеневої функції;(x^n)' = n \cdot x^{n-1};(x^n)' = n \cdot x^{n+1}
+m-der-3;alg-deriv;1;Похідна квадратного кореня;(\sqrt{x})' = \frac{1}{2\sqrt{x}};(\sqrt{x})' = \frac{1}{\sqrt{x}}
+m-der-4;alg-deriv;1;Похідна оберненої функції 1/x;\left(\frac{1}{x}\right)' = -\frac{1}{x^2};\left(\frac{1}{x}\right)' = \frac{1}{x^2}
+m-der-5;alg-deriv;1;Похідна експоненти eˣ;(e^x)' = e^x;(e^x)' = x \cdot e^{x-1}
+m-der-6;alg-deriv;2;Похідна показникової функції aˣ;(a^x)' = a^x \ln a;(a^x)' = \frac{a^x}{\ln a}
+m-der-7;alg-deriv;2;Похідна натурального логарифма ln x;(\ln x)' = \frac{1}{x};(\ln x)' = \frac{1}{x \ln 10}
+m-der-8;alg-deriv;2;Похідна логарифма з довільною основою;(\log_a x)' = \frac{1}{x \ln a};(\log_a x)' = \frac{\ln a}{x}
+m-der-9;alg-deriv;1;Похідна синуса;(\sin x)' = \cos x;(\sin x)' = -\cos x
+m-der-10;alg-deriv;1;Похідна косинуса;(\cos x)' = -\sin x;(\cos x)' = \sin x
+m-der-11;alg-deriv;2;Похідна тангенса;(\tan x)' = \frac{1}{\cos^2 x};(\tan x)' = -\frac{1}{\sin^2 x}
+m-der-12;alg-deriv;2;Похідна котангенса;(\cot x)' = -\frac{1}{\sin^2 x};(\cot x)' = \frac{1}{\sin^2 x}
+m-der-13;alg-deriv;2;Похідна добутку;(u \cdot v)' = u'v + uv';(u \cdot v)' = u' \cdot v'
+m-der-14;alg-deriv;2;Похідна частки;\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2};\left(\frac{u}{v}\right)' = \frac{u'v + uv'}{v^2}
+m-der-15;alg-deriv;2;Похідна складеної функції;(f(g(x)))' = f'(g(x)) \cdot g'(x);(f(g(x)))' = f'(g'(x))
+m-der-16;alg-deriv;2;Рівняння дотичної до графіка функції;y = f(x_0) + f'(x_0)(x - x_0);y = f(x_0) + f'(x)(x - x_0)
+m-der-17;alg-deriv;1;Геометричний і фізичний зміст похідної;k = \tan\alpha = f'(x_0), \quad v(t) = s'(t), \quad a(t) = v'(t);v(t) = s'(t) + 1\,\mathrm{м/с}
+m-int-1;alg-integ;2;Первісна степеневої функції (n ≠ −1);\int x^n\,dx = \frac{x^{n+1}}{n+1} + C;\int x^n\,dx = \frac{x^{n-1}}{n-1} + C
+m-int-2;alg-integ;2;Первісна функції 1/x;\int \frac{1}{x}\,dx = \ln|x| + C;\int \frac{1}{x}\,dx = \frac{x^0}{0} + C
+m-int-3;alg-integ;2;Первісна функції 1/√x;\int \frac{1}{\sqrt{x}}\,dx = 2\sqrt{x} + C;\int \frac{1}{\sqrt{x}}\,dx = \frac{1}{2}\sqrt{x} + C
+m-int-4;alg-integ;2;Первісна показникової функції aˣ;\int a^x\,dx = \frac{a^x}{\ln a} + C;\int a^x\,dx = a^x \ln a + C
+m-int-5;alg-integ;2;Первісна синуса;\int \sin x\,dx = -\cos x + C;\int \sin x\,dx = \cos x + C
+m-int-6;alg-integ;1;Первісна косинуса;\int \cos x\,dx = \sin x + C;\int \cos x\,dx = -\sin x + C
+m-int-7;alg-integ;2;Первісні для 1/cos²x та 1/sin²x;\int \frac{dx}{\cos^2 x} = \tan x + C, \quad \int \frac{dx}{\sin^2 x} = -\cot x + C;\int \frac{dx}{\sin^2 x} = \cot x + C
+m-int-8;alg-integ;2;Правило первісної для складеної лінійної функції f(kx + b);\int f(kx + b)\,dx = \frac{1}{k} F(kx + b) + C;\int f(kx + b)\,dx = k \cdot F(kx + b) + C
+m-int-9;alg-integ;2;Формула Ньютона — Лейбніца;\int_a^b f(x)\,dx = F(b) - F(a);\int_a^b f(x)\,dx = F(a) - F(b)
+m-int-10;alg-integ;2;Площа фігури між двома графіками;S = \int_a^b \left(f_{\text{верх}}(x) - g_{\text{ниж}}(x)\right)\,dx;S = \int_a^b \left(f_{\text{верх}}(x) + g_{\text{ниж}}(x)\right)\,dx
+m-int-11;alg-integ;3;Об’єм тіла обертання навколо осі Ox;V = \pi \int_a^b f^2(x)\,dx;V = 2\pi \int_a^b f(x)\,dx
+m-der-18;alg-deriv;2;Похідна різниці;(u - v)' = u' - v';(u - v)' = u' + v'
+m-der-19;alg-deriv;2;Похідна суми;(u + v)' = u' + v';(u + v)' = u' \cdot v'
+m-der-20;alg-deriv;2;Сталий множник виноситься з похідної;(Cu)' = Cu';(Cu)' = u'
+m-der-21;alg-deriv;2;Монотонність за знаком похідної;f'(x) > 0 \text{ на } I \Rightarrow f\uparrow;f'(x) > 0 \text{ на } I \Rightarrow f\downarrow
+m-der-22;alg-deriv;2;Необхідна умова екстремуму;x_0 \text{ — точка екстремуму} \Rightarrow f'(x_0) = 0 \lor \nexists f'(x_0);x_0 \text{ — точка екстремуму} \Rightarrow f'(x_0) = 1
+m-der-23;alg-deriv;2;Найбільше значення на відрізку;"\max_{[a;b]} f = \max\{f(a),\, f(b),\, f(x_0)\}";"\max_{[a;b]} f = \max\{f(a),\,f(b),\,f(x_0)\}+1"
+m-der-24;alg-deriv;2;Похідна sin(kx + b) за ланцюговим правилом;(\sin(kx + b))' = k\cos(kx + b);(\sin(kx + b))' = \cos(kx + b)
+m-int-12;alg-integ;2;Первісна нуля;\int 0\,dx = C;\int 0\,dx = 1
+m-int-13;alg-integ;2;Первісна одиниці;\int 1\,dx = x + C;\int 1\,dx = x^2 + C
+m-int-14;alg-integ;2;Первісна eˣ;\int e^x\,dx = e^x + C;\int e^x\,dx = x e^{x-1} + C
+m-int-15;alg-integ;2;Первісна суми;\int (f + g)\,dx = \int f\,dx + \int g\,dx;\int (f + g)\,dx = \int f\,dx \cdot \int g\,dx
+m-int-16;alg-integ;2;Сталий множник виноситься з інтеграла;\int cf\,dx = cF+C;(cF+C)\prime = cf+1
+m-int-17;alg-integ;2;Первісна sin(kx + b);\int \sin(kx + b)\,dx = -\frac{1}{k}\cos(kx + b) + C;\int \sin(kx + b)\,dx = \frac{1}{k}\cos(kx + b) + C
+m-int-18;alg-integ;3;Заміна змінної в невизначеному інтегралі;\int f(g(x))g'(x)\,dx = F(g(x)) + C;\int f(g(x))g'(x)\,dx = F(x)+C
+m-int-19;alg-integ;3;Інтегрування частинами;\int u\,dv = uv - \int v\,du;\int u\,dv = uv+\int v\,du
+m-int-20;alg-integ;3;Розклад на прості дроби для інтегрування;\frac{1}{(x-a)(x-b)} = \frac{1}{a-b} \left(\frac{1}{x-a}-\frac{1}{x-b}\right);\frac{1}{(x-a)(x-b)} = \frac{1}{a-b}\left(\frac{1}{x-a}+\frac{1}{x-b}\right)
+m-tri-1;geo-tri;1;Периметр і півпериметр трикутника;P = a + b + c, \quad p = \frac{a + b + c}{2};P = a \cdot b \cdot c
+m-tri-2;geo-tri;1;Теорема Піфагора;c^2 = a^2 + b^2;c = a + b
+m-tri-3;geo-tri;1;Площа трикутника через основу й висоту;S = \frac{1}{2} a h_a;S = a h_a
+m-tri-4;geo-tri;1;Площа прямокутного трикутника;S = \frac{1}{2} a b;S = a b
+m-tri-5;geo-tri;1;Площа трикутника через дві сторони та кут між ними;S = \frac{1}{2} a b \sin\gamma;S = \frac{1}{2}ab\sin\gamma+ab
+m-tri-6;geo-tri;2;Формула Герона;S = \sqrt{p(p - a)(p - b)(p - c)};S = \sqrt{P(P - a)(P - b)(P - c)}
+m-tri-7;geo-tri;1;Площа трикутника через радіус вписаного кола;S = p \cdot r;S = P \cdot r
+m-tri-8;geo-tri;2;Площа трикутника через радіус описаного кола;S = \frac{abc}{4R};S = \frac{abc}{2R}
+m-tri-9;geo-tri;1;Площа й висота рівностороннього трикутника;S = \frac{a^2\sqrt{3}}{4}, \quad h = \frac{a\sqrt{3}}{2};S = \frac{a^2\sqrt{3}}{2}
+m-tri-10;geo-tri;2;Радіуси описаного й вписаного кіл правильного трикутника;R = \frac{a\sqrt{3}}{3}, \quad r = \frac{a\sqrt{3}}{6};R = \frac{a\sqrt{3}}{2}
+m-tri-11;geo-tri;2;Радіуси описаного й вписаного кіл прямокутного трикутника;R = \frac{c}{2}, \quad r = \frac{a + b - c}{2};r = \frac{a + b + c}{2}
+m-tri-12;geo-tri;2;Теорема косинусів;c^2 = a^2 + b^2 - 2ab\cos\gamma;c^2 = a^2+b^2-2ab\cos\gamma+ab
+m-tri-13;geo-tri;2;Розширена теорема синусів;\frac{a}{\sin\alpha} = \frac{b}{\sin\beta} = \frac{c}{\sin\gamma} = 2R;\frac{a}{\sin\alpha} = R
+m-tri-14;geo-tri;2;Метричні співвідношення в прямокутному трикутнику;h_c = \sqrt{a_c \cdot b_c}, \quad a = \sqrt{c \cdot a_c};h_c = \frac{a_c + b_c}{2}
+m-tri-15;geo-tri;2;Властивість бісектриси трикутника;\frac{a}{b} = \frac{a_1}{b_1};\frac{a}{b} = \frac{b_1}{a_1}
+m-tri-16;geo-tri;3;Довжина медіани трикутника;m_c = \frac{1}{2}\sqrt{2a^2 + 2b^2 - c^2};m_c = \frac{1}{2}\sqrt{a^2 + b^2 - c^2}
+m-tri-17;geo-tri;1;Відношення периметрів і площ подібних фігур;\frac{P_1}{P_2} = k, \quad \frac{S_1}{S_2} = k^2;\frac{S_1}{S_2} = k^2+k
+m-quad-g1;geo-quad;1;Периметр і площа прямокутника;P = 2(a + b), \quad S = a \cdot b;P = a + b
+m-quad-g2;geo-quad;1;Периметр, діагональ і площа квадрата;P = 4a, \quad d = a\sqrt{2}, \quad S = a^2 = \frac{d^2}{2};S = d^2
+m-quad-g3;geo-quad;1;Площа паралелограма (через висоту та через кут);S = a h_a = a b \sin\alpha;S = \frac{1}{2} a b \sin\alpha
+m-quad-g4;geo-quad;2;Зв’язок діагоналей і сторін паралелограма;d_1^2 + d_2^2 = 2(a^2 + b^2);d_1^2 + d_2^2 = a^2 + b^2
+m-quad-g5;geo-quad;1;Периметр і площа ромба;P = 4a, \quad S = \frac{1}{2} d_1 d_2 = a^2 \sin\alpha;S = d_1 d_2
+m-quad-g6;geo-quad;1;Середня лінія та площа трапеції;m = \frac{a + b}{2}, \quad S = \frac{a + b}{2} \cdot h = m \cdot h;S = (a + b) \cdot h
+m-quad-g7;geo-quad;2;Площа довільного опуклого чотирикутника;S = \frac{1}{2} d_1 d_2 \sin\varphi;S = d_1 d_2 \sin\varphi
+m-quad-g8;geo-quad;1;Описаний чотирикутник;a + c = b + d;a+c = b+d+a
+m-quad-g9;geo-quad;1;Сума внутрішніх кутів і число діагоналей n-кутника;\Sigma = 180^\circ(n - 2), \quad N_d = \frac{n(n - 3)}{2};\Sigma = 180^\circ(n - 1)
+m-quad-g10;geo-quad;2;Внутрішній кут і сторона правильного n-кутника;\alpha_n = \frac{180^\circ(n - 2)}{n}, \quad a_n = 2R\sin\frac{180^\circ}{n};a_n = 2R\sin\frac{180^\circ}{n}+R
+m-quad-g11;geo-quad;2;Площа й радіуси правильного шестикутника;S = \frac{3\sqrt{3}}{2} a^2, \quad R = a, \quad r = \frac{a\sqrt{3}}{2};S = \frac{3\sqrt{3}}{4} a^2
+m-circ-1;geo-circ;1;Довжина кола;C = 2\pi R = \pi d;C = \pi R^2
+m-circ-2;geo-circ;1;Площа круга;S = \pi R^2 = \frac{\pi d^2}{4};S = 2\pi R
+m-circ-3;geo-circ;1;Площа кругового кільця;S = \pi(R^2 - r^2);S = \pi(R^2-r^2)+\pi R^2
+m-circ-4;geo-circ;1;Довжина дуги кола (у градусах і радіанах);l = \frac{\pi R \alpha^\circ}{180^\circ} = R \cdot \alpha_{\text{рад}};l = R\alpha_{\text{рад}}+R
+m-circ-5;geo-circ;1;Площа кругового сектора;S_{\text{сект}} = \frac{\pi R^2 \alpha^\circ}{360^\circ} = \frac{1}{2} R^2 \alpha_{\text{рад}};S_{\text{сект}} = \frac{1}{2}R^2\alpha_{\text{рад}}+R^2
+m-circ-6;geo-circ;2;Площа кругового сегмента;S_{\text{сегм}} = \frac{1}{2} R^2 (\alpha_{\text{рад}} - \sin\alpha);S_{\text{сегм}} = \frac{1}{2} R^2 (\alpha_{\text{рад}} - \sin\alpha)+R^2
+m-circ-7;geo-circ;1;Вписаний кут і кут між дотичною та хордою;\beta = \frac{1}{2} \smile AB;\beta = 2 \smile AB
+m-circ-8;geo-circ;2;Теорема про перетинні хорди;AE \cdot EB = CE \cdot ED;AE + EB = CE + ED
+m-circ-9;geo-circ;2;Теорема про дотичну і січну;AK^2 = AB \cdot AC;AK^2 = AB \cdot BC
+m-ang-1;geo-angles;1;Суміжні кути;\alpha + \beta = 180^\circ;\alpha + \beta = 90^\circ
+m-ang-2;geo-angles;1;Доповняльні кути;\alpha + \beta = 90^\circ;\alpha + \beta = 180^\circ
+m-ang-3;geo-angles;1;Вертикальні кути;\angle 1 = \angle 3;\angle 1 = 180^\circ - \angle 3
+m-ang-4;geo-angles;1;Сума кутів трикутника;\alpha + \beta + \gamma = 180^\circ;\alpha + \beta + \gamma = 360^\circ
+m-ang-5;geo-angles;1;Зовнішній кут трикутника;\varphi_C = \alpha + \beta;\varphi_C = \alpha + \gamma
+m-ang-6;geo-angles;1;Відповідні кути при паралельних прямих;a \parallel b \Rightarrow \angle 1 = \angle 5;a \parallel b \Rightarrow \angle 1 + \angle 5 = 180^\circ
+m-ang-7;geo-angles;1;Внутрішні різносторонні кути;a \parallel b \Rightarrow \alpha = \beta;a \parallel b \Rightarrow \alpha + \beta = 180^\circ
+m-ang-8;geo-angles;1;Внутрішні односторонні кути;a \parallel b \Rightarrow \alpha + \beta = 180^\circ;a \parallel b \Rightarrow \alpha = \beta
+m-tri-18;geo-tri;1;Нерівність трикутника;c < a + b;c > a + b
+m-tri-19;geo-tri;1;Рівність трикутників за трьома сторонами;"a = a_1,\; b = b_1,\; c = c_1 \Rightarrow \triangle ABC \cong \triangle A_1B_1C_1";"a = a_1,\; b = b_1,\; \alpha = \alpha_1 \Rightarrow \triangle ABC \cong \triangle A_1B_1C_1"
+m-tri-20;geo-tri;1;Рівність трикутників за двома сторонами і кутом між ними;"b = b_1,\; c = c_1,\; \alpha = \alpha_1 \Rightarrow \triangle ABC \cong \triangle A_1B_1C_1";"b = b_1,\; c = c_1,\; \beta = \beta_1 \Rightarrow \triangle ABC \cong \triangle A_1B_1C_1"
+m-tri-21;geo-tri;1;Рівність трикутників за стороною і двома прилеглими кутами;"c = c_1,\; \alpha = \alpha_1,\; \beta = \beta_1 \Rightarrow \triangle ABC \cong \triangle A_1B_1C_1";"\alpha = \alpha_1,\; \beta = \beta_1 \Rightarrow \triangle ABC \cong \triangle A_1B_1C_1"
+m-tri-22;geo-tri;1;Подібність за двома кутами;"\alpha = \alpha_1,\; \beta = \beta_1 \Rightarrow \triangle ABC \sim \triangle A_1B_1C_1";\alpha = \alpha_1 \Rightarrow \triangle ABC \sim \triangle A_1B_1C_1
+m-tri-23;geo-tri;1;Подібність за трьома пропорційними сторонами;\frac{a}{a_1} = \frac{b}{b_1} = \frac{c}{c_1} \Rightarrow \triangle ABC \sim \triangle A_1B_1C_1;\frac{a}{a_1} = \frac{b}{b_1} = \frac{c}{c_1} \Rightarrow \triangle ABC \cong \triangle A_1B_1C_1
+m-tri-24;geo-tri;1;Рівнобедрений трикутник: кути при основі;CA = CB \Rightarrow \angle A = \angle B;CA = CB \Rightarrow \angle A = \angle C
+m-tri-25;geo-tri;1;Рівнобедрений трикутник: висота, медіана і бісектриса;CA = CB \Rightarrow h_C = m_C = l_C;CA = CB \Rightarrow h_C = m_C \ne l_C
+m-tri-26;geo-tri;2;Теорема Фалеса: пропорційні відрізки;MN \parallel AB \Rightarrow \frac{CM}{MA} = \frac{CN}{NB};MN \parallel AB \Rightarrow \frac{CM}{CA} = \frac{CN}{NB}
+m-tri-27;geo-tri;1;Синус гострого кута прямокутного трикутника;\sin\alpha = \frac{a}{c};\sin\alpha = \frac{a}{c}+1
+m-tri-28;geo-tri;1;Косинус гострого кута прямокутного трикутника;\cos\alpha = \frac{b}{c};\cos\alpha = \frac{b}{c}+1
+m-tri-29;geo-tri;1;Тангенс гострого кута прямокутного трикутника;\tan\alpha = \frac{a}{b};\tan\alpha = \frac{a}{b}+1
+m-tri-30;geo-tri;1;Медіана до гіпотенузи;m_c = \frac{c}{2};m_c = c
+m-quad-g12;geo-quad;1;Вписаний чотирикутник: протилежні кути;\angle A + \angle C = 180^\circ;\angle A = \angle C
+m-quad-g13;geo-quad;1;Периметр правильного n-кутника;P = n \cdot a_n;P = (n - 1) \cdot a_n
+m-quad-g14;geo-quad;2;Площа многокутника через периметр і вписане коло;S = \frac{P \cdot r}{2};S = P \cdot r
+m-circ-10;geo-circ;1;Дотична перпендикулярна до радіуса;l \text{ — дотична в точці } A \Rightarrow OA \perp l;l \text{ — дотична в точці } A \Rightarrow OA \parallel l
+m-circ-11;geo-circ;1;Рівність відрізків дотичних із однієї точки;AB = AC;AB = 2 \cdot AC
+m-tr-1;geo-transf;1;Паралельне перенесення на координатній площині;"T_{(a;\,b)}(x; y) = (x + a; y + b)";"T_{(a;\,b)}(x; y) = (x - a; y + b)"
+m-tr-2;geo-transf;1;Симетрія відносно осі Ox;"s_{Ox}(x; y) = (x; -y)";"s_{Ox}(x; y) = (-x; y)"
+m-tr-3;geo-transf;1;Симетрія відносно осі Oy;"s_{Oy}(x; y) = (-x; y)";"s_{Oy}(x; y) = (x; -y)"
+m-tr-4;geo-transf;1;Центральна симетрія відносно початку;"Z_{O}(x; y) = (-x; -y)";"Z_{O}(x; y) = (-x; y)"
+m-tr-5;geo-transf;2;Поворот на 90° проти годинникової стрілки;"R_{O,\,90^\circ}(x; y) = (-y; x)";"R_{O,\,90^\circ}(x; y) = (y; -x)"
+m-tr-6;geo-transf;2;Гомотетія з центром у початку;"H_{O,\,k}(x; y) = (kx; ky)";"H_{O,\,k}(x; y) = (x + k; y + k)"
+m-vec-1;geo-vec;1;Координати вектора в просторі за початком і кінцем;"\overrightarrow{AB} = (x_B - x_A;\; y_B - y_A;\; z_B - z_A)";"\overrightarrow{AB} = (x_A - x_B;\; y_A - y_B;\; z_A - z_B)"
+m-vec-2;geo-vec;1;Координати середини відрізка в просторі;x_M = \frac{x_1 + x_2}{2}, \quad y_M = \frac{y_1 + y_2}{2}, \quad z_M = \frac{z_1 + z_2}{2};x_M = \frac{x_2 - x_1}{2}
+m-vec-3;geo-vec;1;Довжина вектора в просторі;|\vec{a}| = \sqrt{a_x^2 + a_y^2 + a_z^2};|\vec{a}| = a_x^2 + a_y^2 + a_z^2
+m-vec-4;geo-vec;1;Відстань між двома точками простору;AB = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2};AB = \sqrt{(x_2 + x_1)^2 + (y_2 + y_1)^2 + (z_2 + z_1)^2}
+m-vec-5;geo-vec;1;Додавання векторів і множення вектора на число;"\vec{a} + \vec{b} = (a_x + b_x;\; a_y + b_y), \quad k\vec{a} = (ka_x;\; ka_y)";"k\vec{a} = (k + a_x;\; k + a_y)"
+m-vec-6;geo-vec;2;Умова колінеарності (паралельності) векторів;"\vec{a} \parallel \vec{b} \iff \exists k \in \mathbb{R}:\; \vec{a} = k\vec{b}";\vec{a} \parallel \vec{b} \iff a_x b_x + a_y b_y + a_z b_z = 0
+m-vec-7;geo-vec;1;Скалярний добуток (геометричне означення);\vec{a} \cdot \vec{b} = |\vec{a}|\,|\vec{b}|\cos\varphi;\vec{a} \cdot \vec{b} = |\vec{a}|\,|\vec{b}|\sin\varphi
+m-vec-8;geo-vec;1;Скалярний добуток у просторових координатах;\vec{a} \cdot \vec{b} = a_x b_x + a_y b_y + a_z b_z;"\vec{a} \cdot \vec{b} = (a_x b_x;\; a_y b_y;\; a_z b_z)"
+m-vec-9;geo-vec;1;Умова перпендикулярності векторів у просторі;\vec{a} \perp \vec{b} \iff a_x b_x + a_y b_y + a_z b_z = 0;\vec{a} \perp \vec{b} \iff a_x b_x + a_y b_y + a_z b_z = 1
+m-vec-10;geo-vec;2;Косинус кута між векторами в просторі;\cos\varphi = \frac{a_x b_x + a_y b_y + a_z b_z}{\sqrt{a_x^2+a_y^2+a_z^2}\cdot\sqrt{b_x^2+b_y^2+b_z^2}};\cos\varphi = \frac{|\vec{a}|\,|\vec{b}|}{\vec{a} \cdot \vec{b}}
+m-vec-11;geo-vec;1;Рівняння кола на координатній площині;(x - x_0)^2 + (y - y_0)^2 = R^2;(x - x_0)^2 + (y - y_0)^2 = R^2+R^2
+m-vec-12;geo-vec;3;Загальне рівняння прямої та відстань від точки до прямої;d = \frac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}};d = \frac{Ax_0 + By_0 + C}{A^2 + B^2}
+m-stp-1;geo-stereo-poly;1;Куб: площа поверхні, об’єм і діагональ;S_{\text{повн}} = 6a^2, \quad V = a^3, \quad d = a\sqrt{3};d = a\sqrt{2}
+m-stp-2;geo-stereo-poly;1;Прямокутний паралелепіпед: об’єм, поверхня й діагональ;V = abc, \quad S_{\text{повн}} = 2(ab + bc + ac), \quad d^2 = a^2 + b^2 + c^2;S_{\text{повн}} = ab + bc + ac
+m-stp-3;geo-stereo-poly;1;Об’єм будь-якої призми;V = S_{\text{осн}} \cdot h;V = \frac{1}{3} S_{\text{осн}} \cdot h
+m-stp-4;geo-stereo-poly;1;Площа бічної й повної поверхні прямої призми;S_{\text{біч}} = P_{\text{осн}} \cdot h, \quad S_{\text{повн}} = S_{\text{біч}} + 2S_{\text{осн}};S_{\text{повн}} = S_{\text{біч}} + S_{\text{осн}}
+m-stp-5;geo-stereo-poly;1;Об’єм піраміди;V = \frac{1}{3} S_{\text{осн}} \cdot h;V = \frac{1}{2} S_{\text{осн}} \cdot h
+m-stp-6;geo-stereo-poly;2;Площа бічної поверхні правильної піраміди;S_{\text{біч}} = \frac{1}{2} P_{\text{осн}} \cdot l, \quad S_{\text{повн}} = S_{\text{біч}} + S_{\text{осн}};S_{\text{біч}} = P_{\text{осн}} \cdot l
+m-stp-7;geo-stereo-poly;3;Об’єм зрізаної піраміди;V = \frac{1}{3} h \left(S_1 + \sqrt{S_1 S_2} + S_2\right);V = \frac{1}{3} h (S_1 + S_2)
+m-stp-8;geo-stereo-poly;3;Об’єм і поверхня правильного тетраедра;S_{\text{повн}} = a^2\sqrt{3}, \quad V = \frac{a^3\sqrt{2}}{12};V = \frac{a^3\sqrt{3}}{12}
+m-stp-9;geo-stereo-poly;2;Теорема Ейлера для опуклих многогранників;B - P + \Gamma = 2;B + P - \Gamma = 2
+m-str-1;geo-stereo-round;1;Об’єм циліндра;V = \pi R^2 h;V = 2\pi R h
+m-str-2;geo-stereo-round;1;Площа бічної й повної поверхні циліндра;S_{\text{біч}} = 2\pi R h, \quad S_{\text{повн}} = 2\pi R(h + R);S_{\text{повн}} = 2\pi R h + \pi R^2
+m-str-3;geo-stereo-round;1;Об’єм конуса;V = \frac{1}{3} \pi R^2 h;V = \pi R^2 h
+m-str-4;geo-stereo-round;2;Площа бічної й повної поверхні конуса;S_{\text{біч}} = \pi R l, \quad S_{\text{повн}} = \pi R(l + R);S_{\text{біч}} = \pi R h
+m-str-5;geo-stereo-round;3;Зрізаний конус: об’єм та бічна поверхня;V = \frac{1}{3}\pi h(R^2 + Rr + r^2), \quad S_{\text{біч}} = \pi(R + r)l;V = \frac{1}{3}\pi h(R^2 + r^2)
+m-str-6;geo-stereo-round;1;Об’єм кулі;V = \frac{4}{3} \pi R^3;V = 4\pi R^3
+m-str-7;geo-stereo-round;1;Площа поверхні сфери;S = 4\pi R^2 = \pi d^2;S = 2\pi R^2
+m-str-8;geo-stereo-round;3;Кульовий сегмент: об’єм та площа сферичної шапки;V = \pi h^2\left(R - \frac{h}{3}\right), \quad S_{\text{шапки}} = 2\pi R h;S_{\text{шапки}} = 4\pi R h
+m-str-9;geo-stereo-round;1;Відношення площ і об’ємів подібних просторових тіл;\frac{S_1}{S_2} = k^2, \quad \frac{V_1}{V_2} = k^3;\frac{V_1}{V_2} = k^2
+m-vec-13;geo-vec;2;Координати вектора на площині;"\overrightarrow{AB} = (x_B - x_A;\; y_B - y_A)";"\overrightarrow{AB} = (x_A - x_B;\; y_A - y_B)"
+m-vec-14;geo-vec;2;Координати середини відрізка на площині;x_M = \frac{x_1 + x_2}{2}, \quad y_M = \frac{y_1 + y_2}{2};x_M = \frac{x_2 - x_1}{2}
+m-vec-15;geo-vec;2;Довжина вектора на площині;|\vec{a}| = \sqrt{a_x^2 + a_y^2};|\vec{a}| = a_x^2 + a_y^2
+m-vec-16;geo-vec;2;Відстань між двома точками на площині;AB = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2};AB = \sqrt{(x_2 + x_1)^2 + (y_2 + y_1)^2}
+m-vec-17;geo-vec;2;Скалярний добуток на площині;\vec{a} \cdot \vec{b} = a_x b_x + a_y b_y;\vec{a} \cdot \vec{b} = a_x b_y + a_y b_x
+m-vec-18;geo-vec;2;Умова перпендикулярності векторів на площині;\vec{a} \perp \vec{b} \iff a_x b_x + a_y b_y = 0;\vec{a} \perp \vec{b} \iff a_x b_x - a_y b_y = 0
+m-vec-19;geo-vec;2;Косинус кута між векторами на площині;\cos\varphi = \frac{a_x b_x + a_y b_y}{\sqrt{a_x^2+a_y^2}\cdot\sqrt{b_x^2+b_y^2}};\cos\varphi = \frac{a_x b_x + a_y b_y}{a_x^2+a_y^2}
+m-vec-20;geo-vec;2;Рівняння сфери;(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2 = R^2;(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2 = R^2+R^2
+m-str-10;geo-stereo-round;2;Твірна конуса;l^2 = h^2 + R^2;l^2 = h^2 - R^2
+m-str-11;geo-stereo-round;2;Об’єм сферичного сектора;V_{\text{сект}} = \frac{2}{3}\pi R^2 h;V_{\text{сект}} = \frac{4}{3}\pi R^2 h
+m-str-12;geo-stereo-round;2;Осьовий переріз циліндра;S_{\text{ос}} = 2Rh;S_{\text{ос}} = \pi R^2 h
+m-str-13;geo-stereo-round;2;Осьовий переріз конуса;S_{\text{ос}} = Rh;S_{\text{ос}} = Rl
+m-str-14;geo-stereo-round;2;Переріз сфери площиною;r^2 = R^2 - d^2;r^2 = R^2 + d^2
+m-str-15;geo-stereo-round;2;Паралельний переріз конуса подібний основі;\frac{r_1}{R} = \frac{h_1}{h};\frac{r_1}{R} = \frac{h}{h_1}
+m-sp-1;geo-space;2;Пряма паралельна площині;"a \parallel b,\; b \subset \alpha,\; a \not\subset \alpha \Rightarrow a \parallel \alpha";"a \parallel b,\; b \subset \alpha,\; a \not\subset \alpha \Rightarrow a \perp \alpha"
+m-sp-2;geo-space;2;Ознака паралельності площин;"a,\, b \subset \alpha,\; a \cap b = O,\; a \parallel \beta,\; b \parallel \beta \Rightarrow \alpha \parallel \beta";"a,\, b \subset \alpha,\; a \cap b = O,\; a \parallel \beta,\; b \parallel \beta \Rightarrow \alpha \perp \beta"
+m-sp-3;geo-space;2;Ознака перпендикулярності прямої і площини;"a \perp c,\; a \perp d,\; c \cap d = O,\; c,\, d \subset \alpha \Rightarrow a \perp \alpha";"a \perp c,\; a \perp d,\; c \cap d = O,\; c,\, d \subset \alpha \Rightarrow a \parallel \alpha"
+m-sp-4;geo-space;2;Теорема про три перпендикуляри;"AO \perp \alpha,\; b \subset \alpha,\; b \perp OC \Rightarrow b \perp AC";"AO \perp \alpha,\; b \subset \alpha,\; b \perp OC \Rightarrow b \parallel AC"
+m-sp-5;geo-space;2;Ознака перпендикулярності площин;"a \subset \alpha,\; a \perp \beta \Rightarrow \alpha \perp \beta";"a \subset \alpha,\; a \perp \beta \Rightarrow \alpha \parallel \beta"
+m-sp-6;geo-space;2;Транзитивність паралельності прямих у просторі;"a \parallel b,\; b \parallel c \Rightarrow a \parallel c";"a \parallel b,\; b \parallel c \Rightarrow a \perp c"
+m-sp-7;geo-space;2;Відстань від точки до площини;d(M,\alpha) = MH;d(M,\alpha) = MA
+m-sp-8;geo-space;2;Ортогональна проекція відрізка;AB' = AB\cos\varphi;AB' = AB\sin\varphi
+m-sp-9;geo-space;2;Кут між мимобіжними прямими;\varphi(a,b) = \varphi(a',b');\varphi(a,b) = \varphi(a,c)
+m-sp-10;geo-space;2;Площа ортогональної проекції многокутника;S_{\text{пр}} = S\cos\varphi;S_{\text{пр}} = S\sin\varphi
+m-vsp-1;geo-vec;2;Кут між прямою і площиною;\sin\varphi = \frac{|\vec{a} \cdot \vec{n}|}{|\vec{a}|\,|\vec{n}|};\sin\varphi = \frac{|\vec{a} \cdot \vec{n}|}{|\vec{a}|}
+m-vsp-2;geo-vec;2;Кут між двома площинами;\cos\varphi = \frac{|\vec{n}_1 \cdot \vec{n}_2|}{|\vec{n}_1|\,|\vec{n}_2|};\sin\varphi = \frac{|\vec{n}_1 \cdot \vec{n}_2|}{|\vec{n}_1|\,|\vec{n}_2|}
+m-vsp-3;geo-vec;2;Відстань від точки до площини в координатах;d = \frac{|Ax_0 + By_0 + Cz_0 + D|}{\sqrt{A^2 + B^2 + C^2}};d = \frac{Ax_0 + By_0 + Cz_0 + D}{A^2 + B^2 + C^2}
+m-vsp-4;geo-vec;2;Кут між прямими у просторі;\cos\varphi = \frac{|\vec{a} \cdot \vec{b}|}{|\vec{a}|\,|\vec{b}|};\cos\varphi = \frac{\vec{a} \cdot \vec{b}}{|\vec{a}| + |\vec{b}|}
+p-kin-1;phy-kin;1;Швидкість рівномірного прямолінійного руху;v = \frac{s}{t};v = \frac{s}{t}+1\,\text{м/с}
+p-kin-2;phy-kin;1;Прискорення при рівноприскореному русі;a = \frac{v - v_0}{t};a = \frac{v - v_0}{t}+1\,\text{м/с}^2
+p-kin-3;phy-kin;1;Переміщення при рівноприскореному русі;s = v_0 t + \frac{a t^2}{2};s = v_0 t + \frac{a t^2}{2}+1\,\text{м}
+p-kin-4;phy-kin;2;Формула переміщення без часу;s = \frac{v^2 - v_0^2}{2a};s = \frac{v^2 - v_0^2}{2a}+1\,\text{м}
+p-kin-5;phy-kin;1;Переміщення через середню швидкість;s = \frac{v_0 + v}{2} \cdot t;s = \frac{v_0 + v}{2} \cdot t+1\,\text{м}
+p-kin-6;phy-kin;1;Доцентрове прискорення;a_{\text{д}} = \frac{v^2}{R} = \omega^2 R;a_{\text{д}} = \frac{v^2}{R}+1\,\text{м/с}^2
+p-kin-7;phy-kin;1;Зв’язок лінійної та кутової швидкості, періоду й частоти;v = \omega R = \frac{2\pi R}{T} = 2\pi R \nu;v = \omega R+1\,\text{м/с}
+p-kin-8;phy-kin;1;Висота вільного падіння та швидкість при падінні;h = \frac{g t^2}{2}, \quad v = \sqrt{2gh};v = \sqrt{2gh}+1\,\text{м/с}
+p-kin-9;phy-kin;3;Максимальна висота й дальність польоту тіла, кинутого під кутом α;H = \frac{v_0^2 \sin^2\alpha}{2g}, \quad L = \frac{v_0^2 \sin 2\alpha}{g};H = \frac{v_0^2 \sin^2\alpha}{2g}, \quad L = \frac{v_0^2 \sin 2\alpha}{g}+1\,\text{м}
+p-dyn-1;phy-dyn;1;Другий закон Ньютона;\vec{F} = m\vec{a};|\vec F-m\vec a| = 1\,\text{Н}
+p-dyn-2;phy-dyn;1;Сила тяжіння;F_{\text{тяж}} = m g;F_{\text{тяж}} = mg+1\,\text{Н}
+p-dyn-3;phy-dyn;1;Закон Гука (сила пружності);F_{\text{пр}} = k \cdot |\Delta x|;F_{\text{пр}} = k|\Delta x|+1\,\text{Н}
+p-dyn-4;phy-dyn;1;Сила тертя ковзання;F_{\text{тер}} = \mu N;F_{\text{тер}} = \mu N+1\,\text{Н}
+p-dyn-5;phy-dyn;2;Закон всесвітнього тяжіння;F = G \frac{m_1 m_2}{r^2};F = G\frac{m_1m_2}{r^2}+1\,\text{Н}
+p-dyn-6;phy-dyn;2;Перша космічна швидкість;v_1 = \sqrt{\frac{GM}{R}} = \sqrt{gR};v_1 = \sqrt{2gR}
+p-stat-1;phy-stat;1;Густина речовини;\rho = \frac{m}{V};\rho = \frac{m}{V}+1\,\text{кг/м}^3
+p-stat-2;phy-stat;1;Момент сили та правило моментів;M = F \cdot d, \quad F_1 d_1 = F_2 d_2;M = Fd+1\,\text{Н}\cdot\text{м}
+p-stat-3;phy-stat;1;Тиск стовпа рідини (надлишковий);\Delta p = \rho g h;\Delta p = \rho gh+1\,\text{Па}
+p-stat-4;phy-stat;1;Сила Архімеда (виштовхувальна сила);F_{\text{А}} = \rho_{\text{р}} g V_{\text{зан}};F_{\text{А}} = \rho_{\text{р}} g (V_{\text{зан}}+V_{\text{тіла}})
+p-stat-5;phy-stat;1;Гідравлічний прес (закон Паскаля);\frac{F_2}{F_1} = \frac{S_2}{S_1};\frac{F_2}{F_1} = \frac{S_2}{S_1}+1
+p-cons-1;phy-cons;1;Імпульс тіла та імпульс сили;\vec{p} = m\vec{v}, \quad \Delta\vec{p} = \vec{F}\Delta t;|\vec p-m\vec v| = 1\,\text{кг}\cdot\text{м/с}
+p-cons-2;phy-cons;1;Механічна робота;A = F s \cos\alpha;A = F s \cos\alpha+1\,\text{Дж}
+p-cons-3;phy-cons;1;Середня механічна потужність;N_{\text{сер}} = \frac{A}{\Delta t};N_{\text{сер}} = \frac{A}{\Delta t}+1\,\text{Вт}
+p-cons-4;phy-cons;1;Кінетична енергія;E_{\text{к}} = \frac{m v^2}{2};E_{\text{к}} = \frac{mv^2}{2}+1\,\text{Дж}
+p-cons-5;phy-cons;1;Потенціальна енергія (у полі тяжіння та пружини);E_{\text{п}} = m g h, \quad E_{\text{пруж}} = \frac{k x^2}{2};E_{\text{пруж}} = \frac{kx^2}{2}+1\,\text{Дж}
+p-cons-6;phy-cons;1;Коефіцієнт корисної дії (ККД) механізму;\eta = \frac{A_{\text{кор}}}{A_{\text{повн}}} \cdot 100\%;\eta = \left(1+\frac{A_{\text{кор}}}{A_{\text{повн}}}\right)\cdot100\%
+p-osc-1;phy-osc;1;Зв’язок періоду, частоти та циклічної частоти;\nu = \frac{1}{T}, \quad \omega = \frac{2\pi}{T} = 2\pi\nu;\omega = \frac{2\pi}{T}+1\,\text{рад/с}
+p-osc-2;phy-osc;2;Період коливань математичного маятника;T = 2\pi\sqrt{\frac{l}{g}};T = 2\pi\sqrt{\frac{l}{g}}+1\,\text{с}
+p-osc-3;phy-osc;2;Період коливань пружинного маятника;T = 2\pi\sqrt{\frac{m}{k}};T = 2\pi\sqrt{\frac{m}{k}}+1\,\text{с}
+p-osc-4;phy-osc;1;Довжина хвилі;\lambda = v \cdot T = \frac{v}{\nu};\lambda = vT+1\,\text{м}
+p-osc-5;phy-osc;2;Максимальні швидкість і прискорення гармонічних коливань;v_{\max} = \omega x_{\max}, \quad a_{\max} = \omega^2 x_{\max};a_{\max} = \omega^2x_{\max}+1\,\text{м/с}^2
+p-kin-10;phy-kin;1;Середня шляхова швидкість;v_{\text{сер}} = \frac{\sum_i s_i}{\sum_i t_i};v_{\text{сер}} = \frac{\sum_i s_i}{\sum_i t_i}+1\,\text{м/с}
+p-kin-11;phy-kin;1;Координата рівномірного руху;x = x_0+v_x t;x = x_0+v_x t+1\,\text{м}
+p-kin-12;phy-kin;1;Проєкція швидкості при сталому прискоренні;v_x = v_{0x}+a_x t;v_x = v_{0x}+a_x t+1\,\text{м/с}
+p-kin-13;phy-kin;1;Координата при сталому прискоренні;x = x_0+v_{0x}t+\frac{a_x t^2}{2};x = x_0+v_{0x}t+\frac{a_x t^2}{2}+1\,\text{м}
+p-kin-14;phy-kin;1;Період за числом обертів;T = \frac{t}{N};T = \frac{t}{N}+1\,\text{с}
+p-kin-15;phy-kin;1;Частота за числом обертів;\nu = \frac{N}{t};\nu = \frac{N}{t}+1\,\text{Гц}
+p-kin-16;phy-kin;1;Середня кутова швидкість;\overline{\omega} = \frac{\Delta\varphi}{\Delta t};\overline{\omega} = \frac{\Delta\varphi}{\Delta t}+1\,\text{рад/с}
+p-kin-17;phy-kin;1;Горизонтальна проєкція вектора;a_x = a\cos\alpha;a_x = a\cos\alpha+1\,\text{м/с}^2
+p-kin-18;phy-kin;1;Вертикальна проєкція вектора;a_y = a\sin\alpha;a_y = a\sin\alpha+1\,\text{м/с}^2
+p-dyn-7;phy-dyn;1;Рівнодійна сил;\vec F = \sum_i\vec F_i;|\vec F-\sum_i\vec F_i| = 1\,\text{Н}
+p-dyn-8;phy-dyn;1;Третій закон Ньютона;\vec F_{12} = -\vec F_{21};|\vec F_{12}+\vec F_{21}| = 1\,\text{Н}
+p-stat-6;phy-stat;1;Рівновага сил;\sum_i\vec F_i = \vec 0;|\sum_i\vec F_i| = 1\,\text{Н}
+p-stat-7;phy-stat;1;Рівновага моментів;\sum_i M_i = 0;\sum_i M_i = 1\,\text{Н}\cdot\text{м}
+p-stat-8;phy-stat;1;Тиск на площину;p = \frac{F_\perp}{S};p = \frac{F_\perp}{S}+1\,\text{Па}
+p-cons-7;phy-cons;1;Повна механічна енергія;E = E_{\text{к}}+E_{\text{п}};E = E_{\text{к}}+E_{\text{п}}+1\,\text{Дж}
+p-cons-8;phy-cons;1;Теорема про кінетичну енергію;A_{\text{рівн}} = \Delta E_{\text{к}};A_{\text{рівн}} = \Delta E_{\text{к}}+1\,\text{Дж}
+p-cons-9;phy-cons;1;Закон збереження імпульсу;\sum_i\vec p_{i,\text{до}} = \sum_i\vec p_{i,\text{після}};|\sum_i\vec p_{i,\text{до}}-\sum_i\vec p_{i,\text{після}}| = 1\,\text{кг}\cdot\text{м/с}
+p-cons-10;phy-cons;1;Миттєва потужність сили;P = \vec F\cdot\vec v;P = \vec F\cdot\vec v+1\,\text{Вт}
+p-osc-6;phy-osc;1;Гармонічне коливання;x = A\cos(\omega t+\varphi_0);x = A\cos(\omega t+\varphi_0)+1\,\text{м}
+p-osc-7;phy-osc;1;Прискорення гармонічного коливання;a = -\omega^2 x;a = -\omega^2 x+1\,\text{м/с}^2
+p-stat-9;phy-stat;1;Абсолютний тиск у рідині;p = p_0+\rho gh;p = p_0+\rho gh+1\,\text{Па}
+p-dyn-9;phy-dyn;1;Гравітаційне прискорення;g = \frac{GM}{r^2};g = \frac{GM}{r^2}+1\,\text{м/с}^2
+p-cons-11;phy-cons;1;Імпульс тіла вздовж прямої;p_x = mv_x;p_x = mv_x+1\,\text{кг}\cdot\text{м/с}
+p-cons-12;phy-cons;1;Збереження імпульсу вздовж прямої;\sum_i p_{ix,\text{до}} = \sum_i p_{ix,\text{після}};\sum_i p_{ix,\text{до}} = \sum_i p_{ix,\text{після}}+1\,\text{кг}\cdot\text{м/с}
+p-meas-1;phy-measure;1;Ціна поділки шкали;c = \frac{x_2-x_1}{n};c = 2\frac{x_2-x_1}{n}
+p-meas-2;phy-measure;1;Абсолютна похибка щодо відомого значення;\Delta x = |x_{\text{вим}}-x_{\text{іст}}|;\Delta x = |x_{\text{вим}}-x_{\text{іст}}|+1\,\text{од. вим.}
+p-meas-3;phy-measure;1;Відносна невизначеність у відсотках;\varepsilon = \frac{\Delta x}{|x|}\cdot100\%;\varepsilon = \frac{\Delta x}{|x|}\cdot100\%+1\%
+p-stat-10;phy-stat;1;Рівновага тіла, що плаває;F_{\text{А}} = mg;F_{\text{А}} = mg+1\,\text{Н}
+p-meas-4;phy-measure;1;Кілометр у метрах;1\,\text{км} = 10^3\,\text{м};1\,\text{км} = 10^{-3}\,\text{м}
+p-meas-5;phy-measure;1;Міліметр у метрах;1\,\text{мм} = 10^{-3}\,\text{м};1\,\text{мм} = 10^3\,\text{м}
+p-meas-6;phy-measure;1;Квадратний сантиметр у квадратних метрах;1\,\text{см}^2 = 10^{-4}\,\text{м}^2;1\,\text{см}^2 = 10^{-2}\,\text{м}^2
+p-meas-7;phy-measure;1;Мікросекунда в секундах;1\,\text{мкс} = 10^{-6}\,\text{с};1\,\text{мкс} = 10^6\,\text{с}
+p-stat-11;phy-stat;1;Ідеальна похила площина: робота;F\ell = mgh;F\ell = mgh+mg\ell
+p-stat-12;phy-stat;2;Сила на ідеальній похилій площині;F = mg\sin\alpha;F = mg(1+\sin\alpha)
+p-meas-8;phy-measure;1;Петават в одиницях СІ;1\,\text{ПВт} = 10^{15}\,\text{Вт};1\,\text{ПВт} = 10^{16}\,\text{Вт}
+p-meas-9;phy-measure;1;Терават в одиницях СІ;1\,\text{ТВт} = 10^{12}\,\text{Вт};1\,\text{ТВт} = 10^{13}\,\text{Вт}
+p-meas-10;phy-measure;1;Гігагерц в одиницях СІ;1\,\text{ГГц} = 10^{9}\,\text{Гц};1\,\text{ГГц} = 10^{10}\,\text{Гц}
+p-meas-11;phy-measure;1;Мегагерц в одиницях СІ;1\,\text{МГц} = 10^{6}\,\text{Гц};1\,\text{МГц} = 10^{7}\,\text{Гц}
+p-meas-12;phy-measure;1;Гектопаскаль в одиницях СІ;1\,\text{гПа} = 10^{2}\,\text{Па};1\,\text{гПа} = 10^{3}\,\text{Па}
+p-meas-13;phy-measure;1;Декаметр в одиницях СІ;1\,\text{дам} = 10^{1}\,\text{м};1\,\text{дам} = 10^{2}\,\text{м}
+p-meas-14;phy-measure;1;Дециметр в одиницях СІ;1\,\text{дм} = 10^{-1}\,\text{м};1\,\text{дм} = 10^{0}\,\text{м}
+p-meas-15;phy-measure;1;Сантиметр в одиницях СІ;1\,\text{см} = 10^{-2}\,\text{м};1\,\text{см} = 10^{-1}\,\text{м}
+p-meas-16;phy-measure;1;Нанометр в одиницях СІ;1\,\text{нм} = 10^{-9}\,\text{м};1\,\text{нм} = 10^{-8}\,\text{м}
+p-meas-17;phy-measure;1;Пікофарад в одиницях СІ;1\,\text{пФ} = 10^{-12}\,\text{Ф};1\,\text{пФ} = 10^{-11}\,\text{Ф}
+p-meas-18;phy-measure;1;Фемтосекунда в одиницях СІ;1\,\text{фс} = 10^{-15}\,\text{с};1\,\text{фс} = 10^{-14}\,\text{с}
+p-kin-19;phy-kin;1;Швидкість рівномірного руху по колу;v = \frac{2\pi R}{T};v = \frac{2\pi R}{T}+1\,\text{м/с}
+p-dyn-10;phy-dyn;2;Друга космічна швидкість;v_2 = \sqrt{\frac{2GM}{R}} = \sqrt{2gR};v_2 = \sqrt{gR}
+p-dyn-11;phy-dyn;2;Межа сили тертя спокою;F_{\text{сп}} \le \mu_{\text{с}}N;F_{\text{сп}} > \mu_{\text{с}}N
+p-dyn-12;phy-dyn;1;Вага тіла без вертикального прискорення;P = mg;P = mg+1\,\text{Н}
+p-dyn-13;phy-dyn;1;Рівнодійна співнапрямлених сил;F_{\text{рез}} = F_1+F_2;F_{\text{рез}} = F_1+F_2+1\,\text{Н}
+p-dyn-14;phy-dyn;1;Рівнодійна протилежних сил;F_{\text{рез}} = F_1-F_2;F_{\text{рез}} = F_1-F_2+1\,\text{Н}
+p-mkt-1;phy-mkt;1;Кількість речовини та число молекул;\nu = \frac{m}{M} = \frac{N}{N_A};\nu = \frac{m}{M}+1\,\text{моль}
+p-mkt-2;phy-mkt;2;Основне рівняння МКТ ідеального газу;p = \frac{1}{3} m_0 n \overline{v^2} = \frac{2}{3} n \overline{E}_{\text{к}};p = \frac{2}{3}n\overline{E}_{\text{к}}+1\,\text{Па}
+p-mkt-3;phy-mkt;1;Середня кінетична енергія молекул і зв’язок p = nkT;\overline{E}_{\text{к}} = \frac{3}{2} k T, \quad p = n k T;\overline{E}_{\text{к}} = \frac{3}{2}kT+1\,\text{Дж}
+p-mkt-4;phy-mkt;1;Рівняння стану ідеального газу (Менделєєва — Клапейрона);p V = \nu R T = \frac{m}{M} R T;pV = \nu RT+1\,\text{Дж}
+p-mkt-5;phy-mkt;1;Об’єднаний газовий закон (Клапейрона) та ізопроцеси;\frac{p_1 V_1}{T_1} = \frac{p_2 V_2}{T_2} = \text{const};\frac{p_1V_1}{T_1} = \frac{p_2V_2}{T_2}+1\,\text{Дж/К}
+p-mkt-6;phy-mkt;1;Відносна вологість повітря;\varphi = \frac{p}{p_{\text{н}}} \cdot 100\% = \frac{\rho}{\rho_{\text{н}}} \cdot 100\%;\varphi = \frac{p}{p_{\text{н}}} \cdot 100\% = \frac{\rho}{\rho_{\text{н}}} \cdot 100\%+1\,\%
+p-th-1;phy-thermo;1;Кількість теплоти при нагріванні / охолодженні;Q = c m \Delta t;Q = cm\Delta t+1\,\text{Дж}
+p-th-2;phy-thermo;1;Теплота плавлення, пароутворення та згоряння палива;Q_{\text{пл}} = \lambda m, \quad Q_{\text{пар}} = L m, \quad Q_{\text{зг}} = q m;Q_{\text{пл}} = \lambda m+1\,\text{Дж}
+p-th-3;phy-thermo;2;Внутрішня енергія одноатомного ідеального газу;U = \frac{3}{2} \nu R T = \frac{3}{2} p V;U = \frac{3}{2}\nu RT+1\,\text{Дж}
+p-th-4;phy-thermo;1;Перший закон термодинаміки та робота газу;Q = \Delta U + A;Q = \Delta U + A+1\,\text{Дж}
+p-th-5;phy-thermo;2;ККД теплового двигуна та ідеального циклу Карно;\eta = \frac{Q_1 - |Q_2|}{Q_1}, \quad \eta_{\max} = \frac{T_1 - T_2}{T_1};\eta_{\max} = \frac{T_1 - T_2}{T_1}+1
+p-es-1;phy-estat;1;Закон Кулона;F = k \frac{|q_1|\,|q_2|}{\varepsilon r^2};F = k\frac{|q_1|\,|q_2|}{\varepsilon r^2}+1\,\text{Н}
+p-es-2;phy-estat;1;Напруженість електричного поля;E = \frac{F}{|q|};E = \frac{F}{|q|}+1\,\text{Н/Кл}
+p-es-3;phy-estat;2;Потенціал, напруга та робота електричного поля;\varphi = \frac{W_{\text{п}}}{q}, \quad A = q U = q(\varphi_1 - \varphi_2);A = qU+1\,\text{Дж}
+p-es-4;phy-estat;2;Електроємність і плоский конденсатор;C = \frac{q}{U} = \frac{\varepsilon \varepsilon_0 S}{d};C = \frac{q}{U}+1\,\text{Ф}
+p-es-5;phy-estat;2;Енергія зарядженого конденсатора;W = \frac{C U^2}{2} = \frac{q U}{2} = \frac{q^2}{2C};W = \frac{CU^2}{2}+1\,\text{Дж}
+p-dc-1;phy-dc;1;Сила струму та опір провідника;I = \frac{q}{t}, \quad R = \rho \frac{l}{S};R = \rho\frac{l}{S}+1\,\text{Ом}
+p-dc-2;phy-dc;1;Закон Ома для ділянки кола;I = \frac{U}{R};I = \frac{U}{R}+1\,\text{А}
+p-dc-3;phy-dc;2;Закон Ома для повного кола;I = \frac{\mathcal{E}}{R + r};I = \frac{\mathcal{E}}{R + r}+1\,\text{А}
+p-dc-4;phy-dc;1;Еквівалентний опір двох паралельних резисторів;R_{\text{пар}} = \frac{R_1 R_2}{R_1 + R_2};R_{\text{пар}} = \frac{R_1R_2}{R_1+R_2}+1\,\text{Ом}
+p-dc-5;phy-dc;1;Потужність струму та закон Джоуля — Ленца;P = U I = I^2 R = \frac{U^2}{R}, \quad Q = I^2 R t;Q = I^2Rt+1\,\text{Дж}
+p-mag-1;phy-mag;1;Сила Ампера;F_{\text{А}} = B I l \sin\alpha;F_{\text{А}} = B I l \sin\alpha+1\,\text{Н}
+p-mag-2;phy-mag;2;Магнітна складова сили Лоренца;F_{\text{Л}} = |q| v B \sin\alpha;F_{\text{Л}} = |q| v B \sin\alpha+1\,\text{Н}
+p-mag-3;phy-mag;1;Магнітний потік;\Phi = B S \cos\alpha;\Phi = B S \cos\alpha+1\,\text{Вб}
+p-mag-4;phy-mag;2;Середня ЕРС електромагнітної індукції;\overline{\mathcal{E}}_i = -\frac{\Delta\Phi}{\Delta t};\overline{\mathcal{E}}_i = -\frac{\Delta\Phi}{\Delta t}+1\,\text{В}
+p-mag-5;phy-mag;2;ЕРС самоіндукції та енергія магнітного поля котушки;\overline{\mathcal{E}}_{\text{сі}} = -L \frac{\Delta I}{\Delta t}, \quad W_{\text{м}} = \frac{L I^2}{2};W_{\text{м}} = \frac{LI^2}{2}+1\,\text{Дж}
+p-emw-1;phy-emw;2;Формула Томсона (період коливального контуру);T = 2\pi\sqrt{L C};T = 2\pi\sqrt{LC}+1\,\text{с}
+p-emw-2;phy-emw;2;Діючі значення змінного струму та напруги;I_{\text{д}} = \frac{I_{\max}}{\sqrt{2}}, \quad U_{\text{д}} = \frac{U_{\max}}{\sqrt{2}};U_{\text{д}} = \frac{U_{\max}}{\sqrt{2}}+1\,\text{В}
+p-emw-3;phy-emw;2;Коефіцієнт трансформації (ідеальний трансформатор);k = \frac{U_1}{U_2} = \frac{N_1}{N_2} = \frac{I_2}{I_1};\frac{U_1}{U_2} = \frac{N_1}{N_2}+1
+p-opt-1;phy-opt;1;Закон заломлення світла (Снелліуса);\frac{\sin\alpha}{\sin\gamma} = \frac{n_2}{n_1} = \frac{v_1}{v_2};\frac{\sin\alpha}{\sin\gamma} = \frac{n_2}{n_1}+1
+p-opt-2;phy-opt;2;Формула тонкої лінзи та оптична сила;D = \frac{1}{F} = \frac{1}{d} + \frac{1}{f};F = d + f
+p-opt-3;phy-opt;1;Лінійне збільшення лінзи;\Gamma = \frac{H}{h} = \frac{|f|}{d};\Gamma = \frac{|f|}{d}+1
+p-opt-4;phy-opt;2;Формула дифракційної ґратки;d \sin\varphi = k \lambda;d \sin\varphi = (k+\frac{1}{2})\lambda
+p-rq-1;phy-rel-q;1;Взаємозв’язок маси та енергії (Ейнштейна);E_0 = m c^2;E_0 = mc^2+1\,\text{Дж}
+p-rq-2;phy-rel-q;1;Енергія та імпульс фотона;E = h\nu = \frac{hc}{\lambda}, \quad p = \frac{h}{\lambda} = \frac{E}{c};E = h\nu+1\,\text{Дж}
+p-rq-3;phy-rel-q;2;Рівняння Ейнштейна для зовнішнього фотоефекту;h\nu = A_{\text{вих}} + E_{\text{к max}};h\nu = A_{\text{вих}}+E_{\text{к max}}+1\,\text{Дж}
+p-rq-4;phy-rel-q;2;Постулат Бора (випромінювання й поглинання кванта атомом);h\nu = |E_n - E_k|;h\nu = |E_n-E_k|+1\,\text{еВ}
+p-rq-5;phy-rel-q;2;Закон радіоактивного розпаду;N = N_0 \cdot 2^{-\frac{t}{T}};N = N_0 \cdot 2^{-\frac{t}{T}}+1
+p-rq-6;phy-rel-q;2;Дефект мас і енергія зв’язку атомного ядра;\Delta m = Z m_p + (A - Z) m_n - M_{\text{я}}, \quad E_{\text{зв}} = \Delta m \cdot c^2;E_{\text{зв}} = \Delta m c^2+1\,\text{Дж}
+p-mkt-7;phy-mkt;1;Молярна маса та маса молекули;M = m_0N_A;M = m_0N_A+1\,\text{кг/моль}
+p-mkt-8;phy-mkt;1;Середня кінетична енергія молекули;\overline{E}_{\text{к}} = \frac{m_0\overline{v^2}}{2};\overline{E}_{\text{к}} = \frac{m_0\overline{v^2}}{2}+1\,\text{Дж}
+p-mkt-9;phy-mkt;1;Середня квадратична швидкість;v_{\text{кв}} = \sqrt{\overline{v^2}};v_{\text{кв}} = \sqrt{\overline{v^2}}+1\,\text{м/с}
+p-mkt-10;phy-mkt;1;Температура за шкалою Кельвіна;T = t+273.15;T = t-273.15
+p-mkt-11;phy-mkt;1;Абсолютна вологість;\rho_{\text{п}} = \frac{m_{\text{п}}}{V};\rho_{\text{п}} = \frac{m_{\text{п}}}{V}+1\,\text{кг/м}^3
+p-mkt-12;phy-mkt;1;Поверхневий натяг через силу;\sigma = \frac{F}{l};\sigma = \frac{F}{l}+1\,\text{Н/м}
+p-mkt-13;phy-mkt;1;Поверхневий натяг через енергію;\sigma = \frac{\Delta W}{\Delta S};\sigma = \frac{\Delta W}{\Delta S}+1\,\text{Н/м}
+p-mkt-14;phy-mkt;1;Механічне напруження;\sigma = \frac{F}{S};\sigma = \frac{F}{S}+1\,\text{Па}
+p-mkt-15;phy-mkt;1;Відносна деформація;\varepsilon = \frac{\Delta l}{l_0};\varepsilon = \frac{\Delta l}{l_0}+1
+p-th-6;phy-thermo;1;Рівняння теплового балансу;\sum_i Q_i = 0;\sum_i Q_i = 1\,\text{Дж}
+p-es-6;phy-estat;1;Квантування заряду;|q| = N|e|;|q| = N|e|+1\,\text{Кл}
+p-es-7;phy-estat;1;Принцип суперпозиції електричних полів;\vec E = \sum_i\vec E_i;|\vec E-\sum_i\vec E_i| = 1\,\text{Н/Кл}
+p-es-8;phy-estat;1;Потенціальна енергія двох точкових зарядів;W_{\text{п}} = k\frac{qQ}{r};W_{\text{п}} = k\frac{qQ}{r}+1\,\text{Дж}
+p-dc-6;phy-dc;1;Робота електричного струму;A = UIt;A = UIt+1\,\text{Дж}
+p-dc-7;phy-dc;1;Напруга на затискачах джерела;U = \mathcal{E}-Ir;U = \mathcal{E}-Ir+1\,\text{В}
+p-mag-6;phy-mag;1;ЕРС рухомого провідника;|\mathcal E| = B l v\sin\alpha;|\mathcal E| = B l v\sin\alpha+1\,\text{В}
+p-mag-7;phy-mag;1;Потокозчеплення лінійної котушки;N\Phi = LI;N\Phi = LI+1\,\text{Вб}
+p-emw-4;phy-emw;1;Максимальний струм у коливальному контурі;I_{\max} = \omega q_{\max};I_{\max} = \omega q_{\max}+1\,\text{А}
+p-emw-5;phy-emw;1;Енергія ідеального коливального контуру;W = W_{\text{ел}}+W_{\text{м}};W = W_{\text{ел}}+W_{\text{м}}+1\,\text{Дж}
+p-opt-5;phy-opt;1;Абсолютний показник заломлення;n = \frac{c}{v};n = \frac{c}{v}+1
+p-opt-6;phy-opt;1;Інтерференційний максимум;\Delta d = k\lambda;\Delta d = (2k+1)\frac{\lambda}{2}
+p-opt-7;phy-opt;1;Інтерференційний мінімум;\Delta d = (2k+1)\frac{\lambda}{2};\Delta d = k\lambda
+p-rq-7;phy-rel-q;1;Релятивістське додавання швидкостей;w = \frac{u+v}{1+uv/c^2};w = \frac{u+v}{1+uv/c^2}+1\,\text{м/с}
+p-rq-8;phy-rel-q;1;Повна енергія в теорії відносності;E = \frac{mc^2}{\sqrt{1-v^2/c^2}};E = \frac{mc^2}{\sqrt{1-v^2/c^2}}+1\,\text{Дж}
+p-rq-9;phy-rel-q;1;Затримувальна напруга фотоефекту;E_{\text{к max}} = |e|U_{\text{з}};E_{\text{к max}} = |e|U_{\text{з}}+1\,\text{Дж}
+p-med-1;phy-media;1;Швидкість дрейфу носіїв;v_d = \frac{I}{n|q|S};v_d = \frac{I}{n|q|S}+1\,\text{м/с}
+p-med-2;phy-media;1;Опір провідника і температура;R = R_0(1+\alpha\Delta T);R = R_0(2+\alpha\Delta T)
+p-med-3;phy-media;1;Перший закон електролізу Фарадея;m = kIt;m = kIt+1\,\text{кг}
+p-med-4;phy-media;1;Електрохімічний еквівалент;k = \frac{M}{Fz};k = \frac{M}{Fz}+1\,\text{кг/Кл}
+p-mkt-16;phy-mkt;1;Закон Бойля — Маріотта;p_1V_1 = p_2V_2;p_1V_1 = p_2V_2+1\,\text{Дж}
+p-mkt-17;phy-mkt;1;Ізобарний процес;\frac{V_1}{T_1} = \frac{V_2}{T_2};\frac{V_1}{T_1} = \frac{V_2}{T_2}+1\,\text{м}^3/\text{К}
+p-mkt-18;phy-mkt;1;Ізохорний процес;\frac{p_1}{T_1} = \frac{p_2}{T_2};\frac{p_1}{T_1} = \frac{p_2}{T_2}+1\,\text{Па/К}
+p-rq-10;phy-rel-q;1;Активність радіонукліда;A = \lambda N;A = \lambda N+1\,\text{Бк}
+p-rq-11;phy-rel-q;1;Стала розпаду і період піврозпаду;\lambda = \frac{\ln 2}{T_{1/2}};\lambda = \frac{\ln 2}{T_{1/2}}+1\,\text{с}^{-1}
+p-emw-6;phy-emw;1;Швидкість електромагнітної хвилі у вакуумі;c = \lambda\nu;c = \lambda\nu+1\,\text{м/с}
+p-emw-7;phy-emw;1;ККД трансформатора;\eta = \frac{P_2}{P_1}\cdot100\%;\eta = \frac{P_2}{P_1}\cdot100\%+1\,\%
+p-opt-8;phy-opt;1;Довжини хвилі у двох середовищах;\frac{\lambda_1}{\lambda_2} = \frac{n_2}{n_1};\frac{\lambda_1}{\lambda_2} = \frac{n_2}{n_1}+1
+p-rq-12;phy-rel-q;1;Зміна енергії спокою;\Delta E_0 = \Delta m c^2;\Delta E_0 = \Delta m c^2+1\,\text{Дж}
+p-mkt-19;phy-mkt;1;Закон Гука для механічної напруги;\sigma = E|\varepsilon|;\sigma = E|\varepsilon|+1\,\text{Па}
+p-mkt-20;phy-mkt;1;Капілярне підняття за повного змочування;h = \frac{2\sigma}{\rho gr};h = \frac{2\sigma}{\rho gr}+1\,\text{м}
+p-th-7;phy-thermo;1;Теплота плавлення;Q = \lambda m;Q = \lambda m+1\,\text{Дж}
+p-th-8;phy-thermo;1;Теплота пароутворення;Q = Lm;Q = Lm+1\,\text{Дж}
+p-th-9;phy-thermo;1;Теплота згоряння;Q = qm;Q = qm+1\,\text{Дж}
+p-es-9;phy-estat;1;Збереження електричного заряду;\sum_i q_i = \mathrm{const};\sum_i q_i(t) = \sum_i q_i(0)+1\,\text{Кл}
+p-es-10;phy-estat;1;Робота поля вздовж силової лінії;A = qEd;A = qEd+1\,\text{Дж}
+p-dc-8;phy-dc;1;Напруга та робота поля;U = \frac{A}{q};U = \frac{A}{q}+1\,\text{В}
+p-dc-9;phy-dc;1;ЕРС джерела;\mathcal E = \frac{A_{\text{ст}}}{q};\mathcal E = \frac{A_{\text{ст}}}{q}+1\,\text{В}
+p-dc-10;phy-dc;1;Струм у послідовному колі;I = I_1 = I_2;I = I_1 = I_2+1\,\text{А}
+p-dc-11;phy-dc;1;Напруга в послідовному колі;U = U_1+U_2;U = U_1+U_2+1\,\text{В}
+p-dc-12;phy-dc;1;Напруга паралельних гілок;U = U_1 = U_2;U = U_1 = U_2+1\,\text{В}
+p-dc-13;phy-dc;1;Струм у паралельному колі;I = I_1+I_2;I = I_1+I_2+1\,\text{А}
+p-es-11;phy-estat;1;Заряди послідовних конденсаторів;q = q_1 = q_2;q = q_1 = q_2+1\,\text{Кл}
+p-es-12;phy-estat;1;Напруга послідовних конденсаторів;U = U_1+U_2;U = U_1+U_2+1\,\text{В}
+p-es-13;phy-estat;1;Напруга паралельних конденсаторів;U = U_1 = U_2;U = U_1 = U_2+1\,\text{В}
+p-es-14;phy-estat;1;Заряд паралельних конденсаторів;q = q_1+q_2;q = q_1+q_2+1\,\text{Кл}
+p-th-10;phy-thermo;1;Робота газу за сталого тиску;A = p\Delta V;A = p\Delta V+1\,\text{Дж}
+p-es-15;phy-estat;1;Вектор напруженості електричного поля;\vec E = \frac{\vec F}{q};|q\vec E-\vec F| = 1\,\text{Н}
+p-es-16;phy-estat;1;Напруженість поля точкового заряду;E = k\frac{|Q|}{r^2};E = k\frac{|Q|}{r^2}+1\,\text{Н/Кл}
+p-es-17;phy-estat;1;Однорідне поле і напруга;E = \frac{|U|}{d};E = \frac{|U|}{d}+1\,\text{В/м}
+p-dc-14;phy-dc;1;Опір послідовних резисторів;R = R_1+R_2;R = R_1+R_2+1\,\text{Ом}
+p-emw-8;phy-emw;1;Енергія ідеального коливального контуру;W = W_{\text{ел max}} = W_{\text{м max}};W = W_{\text{ел max}} = W_{\text{м max}}+1\,\text{Дж}
+p-mag-8;phy-mag;1;Радіус руху заряду в магнітному полі;r = \frac{mv_\perp}{|q|B};r = \frac{mv_\perp}{|q|B}+1\,\text{м}
+p-opt-9;phy-opt;1;Закон відбивання світла;\alpha = \beta;\alpha = \beta+1\,\text{рад}
+p-rq-13;phy-rel-q;1;Поглинута доза випромінювання;D = \frac{E_{\text{погл}}}{m};D = \frac{E_{\text{погл}}}{m}+1\,\text{Гр}
+p-mkt-21;phy-mkt;1;Концентрація частинок;n = \frac{N}{V};n = \frac{N}{V}+1\,\text{м}^{-3}
+p-th-11;phy-thermo;1;Перший закон: адіабатний процес;\Delta U = -A;\Delta U = -A+1\,\text{Дж}
+p-th-12;phy-thermo;1;Перший закон: ізотермічний ідеальний газ;Q = A;Q = A+1\,\text{Дж}
+p-es-18;phy-estat;1;Потенціал точкового заряду;\varphi = k\frac{Q}{r};\varphi = k\frac{Q}{r}+1\,\text{В}
+p-mkt-22;phy-mkt;1;Капілярне підняття з крайовим кутом;h = \frac{2\sigma\cos\theta}{\rho gr};h = \frac{2\sigma\cos\theta}{\rho gr}+1\,\text{м}
+p-emw-9;phy-emw;1;Середня потужність змінного струму;P_{\text{сер}} = U_{\text{д}}I_{\text{д}}\cos\varphi;P_{\text{сер}} = U_{\text{д}}I_{\text{д}}\cos\varphi+1\,\text{Вт}
+p-emw-10;phy-emw;1;Резонансна частота послідовного RLC-кола;\omega_0 = \frac{1}{\sqrt{LC}};\omega_0 = \frac{1}{\sqrt{LC}}+1\,\text{рад/с}
+p-es-19;phy-estat;1;Знаковий електричний заряд;q = Ne;q = (N+1)e
+p-es-20;phy-estat;1;Енергія зарядів у діелектрику;W_{\text{п}} = k\frac{qQ}{\varepsilon_r r};W_{\text{п}} = k\frac{qQ}{\varepsilon_r r}+1\,\text{Дж}
+p-dc-15;phy-dc;1;Шунт амперметра;R_{\text{ш}} = \frac{I_g R_g}{I-I_g};R_{\text{ш}} = \frac{I_g R_g}{I-I_g}+1\,\text{Ом}
+p-dc-16;phy-dc;1;Додатковий опір вольтметра;R_{\text{д}} = \frac{U}{I_g}-R_g;R_{\text{д}} = \frac{U}{I_g}-R_g+1\,\text{Ом}
+p-th-13;phy-thermo;1;Лінійне теплове розширення;\Delta\ell = \alpha\ell_0\Delta T;\Delta\ell = \alpha\ell_0\Delta T+\ell_0
+p-th-14;phy-thermo;1;ККД теплового двигуна;\eta = \frac{Q_1-|Q_2|}{Q_1};\eta = \frac{Q_1-|Q_2|}{Q_1}+1
+p-rq-14;phy-rel-q;1;Довжина хвилі де Бройля;\lambda = \frac{h}{p};\lambda = \frac{h}{p}+1\,\text{м}
+p-rq-15;phy-rel-q;2;Скорочення довжини в СТВ;l = l_0\sqrt{1-\frac{v^2}{c^2}};l = l_0\sqrt{1-\frac{v^2}{c^2}}+1\,\text{м}
+p-rq-16;phy-rel-q;2;Релятивістська кінетична енергія;E_{\text{к}} = \left(\frac{1}{\sqrt{1-v^2/c^2}}-1\right)mc^2;E_{\text{к}} = \left(\frac{1}{\sqrt{1-v^2/c^2}}-1\right)mc^2+mc^2
+p-mag-9;phy-mag;2;Магнітний момент плоскої котушки;p_{\text{м}} = NIS;p_{\text{м}} = NIS+1\,\text{А}\cdot\text{м}^2
+p-mag-10;phy-mag;2;Момент сил на котушку в магнітному полі;M = NISB\sin\alpha;M = NISB\sin\alpha+1\,\text{Н}\cdot\text{м}
+p-mag-11;phy-mag;2;Поле довгого соленоїда у вакуумі;B = \mu_0\frac{NI}{l};B = \mu_0\frac{NI}{l}+1\,\text{Тл}
+p-emw-11;phy-emw;1;Відстань за часом радіолокації;d = \frac{c\Delta t}{2};d = \frac{c\Delta t}{2}+1\,\text{м}
+m-ext-1;alg-trig-base;1;Формула зведення: sin(π + α) і cos(π + α);\sin(\pi + \alpha) = -\sin\alpha, \quad \cos(\pi + \alpha) = -\cos\alpha;\sin(\pi + \alpha) = \sin\alpha
+m-ext-2;alg-trig-base;2;Формула зведення: cos(3π/2 + α);\cos\left(\frac{3\pi}{2} + \alpha\right) = \sin\alpha;\cos\left(\frac{3\pi}{2} + \alpha\right) = -\sin\alpha
+m-ext-3;alg-trig-base;1;Формула зведення: sin(2π − α) і cos(2π − α);\sin(2\pi - \alpha) = -\sin\alpha, \quad \cos(2\pi - \alpha) = \cos\alpha;\sin(2\pi - \alpha) = \sin\alpha
+m-ext-4;alg-trig-adv;3;Синус і косинус половинного кута;\left|\sin\frac{\alpha}{2}\right| = \sqrt{\frac{1 - \cos\alpha}{2}}, \quad \left|\cos\frac{\alpha}{2}\right| = \sqrt{\frac{1 + \cos\alpha}{2}};\left|\sin\frac{\alpha}{2}\right| = \sqrt{\frac{1 + \cos\alpha}{2}}
+m-ext-5;alg-trig-adv;3;Сума тангенсів у вигляді дробу;\tan\alpha + \tan\beta = \frac{\sin(\alpha + \beta)}{\cos\alpha \cos\beta};\tan\alpha + \tan\beta = \frac{\cos(\alpha + \beta)}{\cos\alpha \cos\beta}
+m-ext-6;alg-trig-adv;3;Метод допоміжного кута;a\sin x + b\cos x = \sqrt{a^2 + b^2}\sin(x + \varphi);a\sin x + b\cos x = (a + b)\sin(x + \varphi)
+m-ext-7;alg-deriv;3;Похідні обернених тригонометричних функцій (arcsin x, arctg x);(\arcsin x)' = \frac{1}{\sqrt{1 - x^2}}, \quad (\arctan x)' = \frac{1}{1 + x^2};(\arctan x)' = \frac{1}{1 - x^2}
+m-ext-8;alg-integ;3;Первісні для 1/(1+x²) та 1/√(1−x²);\int \frac{dx}{1 + x^2} = \arctan x + C, \quad \int \frac{dx}{\sqrt{1 - x^2}} = \arcsin x + C;\int \frac{dx}{1 + x^2} = \ln(1 + x^2) + C
+m-ext-9;geo-vec;2;Рівняння площини в просторі та вектор нормалі;"Ax + By + Cz + D = 0, \quad \vec{n} = (A;\; B;\; C)";"\vec{n} = (A;\; B;\; D)"
+m-ext-10;geo-tri;1;Середня лінія трикутника та властивість медіан;MN = \frac{1}{2} AC, \quad \frac{AO}{OA_1} = \frac{2}{1};\frac{AO}{OA_1} = \frac{1}{1}
+m-ext-11;alg-comb;3;Біном Ньютона та правило Паскаля;(a + b)^n = \sum_{k=0}^{n} C_n^k a^{n-k} b^k, \quad C_n^k + C_n^{k+1} = C_{n+1}^{k+1};C_n^k + C_n^{k+1} = C_{n+1}^k
+p-ext-1;phy-kin;1;Закон додавання швидкостей (Галілея);\vec{v} = \vec{v}_1 + \vec{v}_2;v = v_1 + v_2 \text{ (завжди скалярно)}
+p-ext-2;phy-dyn;2;Вага тіла при русі з вертикальним прискоренням;P = m(g + a_y);P = m(g + a_y)+1\,\text{Н}
+p-ext-3;phy-cons;1;Закон збереження повної механічної енергії;E_{\text{к1}} + E_{\text{п1}} = E_{\text{к2}} + E_{\text{п2}};E_{\text{к1}} + E_{\text{п1}} = E_{\text{к2}} + E_{\text{п2}}+1\,\text{Дж}
+p-ext-4;phy-estat;2;Паралельне та послідовне з’єднання конденсаторів;C_{\text{пар}} = C_1 + C_2, \quad \frac{1}{C_{\text{посл}}} = \frac{1}{C_1} + \frac{1}{C_2};C_{\text{посл}} = C_1 + C_2
+p-ext-5;phy-emw;2;Індуктивний та ємнісний опори в колі змінного струму;X_L = \omega L, \quad X_C = \frac{1}{\omega C};X_C = \frac{1}{\omega C}+1\,\text{Ом}
+p-ext-6;phy-opt;2;Граничний кут повного внутрішнього відбивання;\sin\alpha_0 = \frac{n_2}{n_1} \quad (n_1 > n_2);\sin\alpha_0 = \frac{n_1}{n_2}
+p-ext-7;phy-rel-q;3;Релятивістський імпульс та уповільнення часу (СТВ);p = \frac{m v}{\sqrt{1 - \frac{v^2}{c^2}}}, \quad \tau = \frac{\tau_0}{\sqrt{1 - \frac{v^2}{c^2}}};p = \frac{mv}{\sqrt{1-v^2/c^2}}+1\,\text{кг}\cdot\text{м/с}
+p-ext-8;phy-rel-q;2;Червона межа фотоефекту;\nu_{\min} = \frac{A_{\text{вих}}}{h}, \quad \lambda_{\max} = \frac{h c}{A_{\text{вих}}};\lambda_{\max} = \frac{hc}{A_{\text{вих}}}+1\,\text{м}

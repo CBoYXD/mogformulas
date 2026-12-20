@@ -1,11 +1,19 @@
+import {
+  afterCommand,
+  disconnect,
+  emptyLobby,
+  receive,
+} from '../../features/competition/engine/lobby';
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { BattleRound, BattleSeat, BattleTeam, BattleView } from '../../types/battle';
 import {
   canSubmitAnswer,
+  battleMistakes,
   cancelReasonText,
   describeBattle,
   describeQueue,
+  matchRules,
   ratingTier,
   remainingFor,
   remainingForQueue,
@@ -370,4 +378,130 @@ test('a private hint disables only the excluded option while the clock is runnin
   assert.equal(screen.choices[1].state, 'locked');
   assert.equal(screen.choices[1].note, 'Виключено підказкою');
   assert.equal(screen.canAnswer, true);
+});
+
+test('practice settings replace the standard round length and all rating claims', () => {
+  for (const kind of ['custom', 'weakness', 'ghost'] as const) {
+    const view = battle({
+      status: 'finished',
+      mode: 'classic',
+      settings: { kind, ranked: false, rounds: 7, seconds: 23, formulaIds: [] },
+      result: {
+        winnerTeamId: 'alpha',
+        seats: [
+          { seatIndex: 0, score: 500, teamId: 'alpha', ratingAfter: 1000, ratingDelta: 0 },
+          { seatIndex: 1, score: 100, teamId: 'omega', ratingAfter: 1000, ratingDelta: 0 },
+        ],
+      },
+    });
+    const model = describeBattle(view, 'open', null);
+    assert.match(matchRules(view), /7.+23 с/);
+    assert.doesNotMatch(matchRules(view), /8 запитань/);
+    assert.match(model.resultLine ?? '', /500.*100/);
+    assert.equal(model.ratingLine, null);
+    assert.match(model.subtitle, /Рейтинг не змінився/);
+    assert.doesNotMatch(
+      describeBattle({ ...view, status: 'settling' }, 'open', null).subtitle,
+      /Рейтинг оновлюється/,
+    );
+  }
+});
+
+test('joining a match dismisses pending search notices and ignores only obsolete treasure taps', () => {
+  const start = { ...emptyLobby(), queueNotice: 'interrupted' as const, firstAfterHello: true };
+  const treasure = battle({
+    status: 'playing',
+    mode: 'treasure',
+    treasure: {
+      deadlineInMs: 8031,
+      progress: 2,
+      correct: 2,
+      answered: 4,
+      waves: 1,
+      retry: false,
+      done: false,
+      wave: null,
+    },
+  });
+  const joined = receive(start, { type: 'battle', battle: treasure }, 500, {
+    roomCode: 'STALE1',
+    seed: 89,
+  });
+  assert.equal(joined.send, undefined);
+  assert.equal(joined.next.queueNotice, null);
+  assert.equal(joined.next.battle, treasure);
+  const tap = { type: 'collect_loot' as const, waveId: 'wave', dropId: 'drop' };
+  assert.equal(afterCommand(joined.next, tap, true), joined.next);
+  for (const code of ['stale_wave', 'loot_unavailable']) {
+    const error = { type: 'error' as const, code, message: 'Запізно' };
+    assert.equal(receive(joined.next, error, 501, null).next, joined.next);
+    assert.equal(receive(start, error, 501, null).next.error, error.message);
+  }
+  const failure = receive(
+    joined.next,
+    { type: 'error', code: 'not_in_room', message: 'Кімнату закрито' },
+    502,
+    null,
+  ).next;
+  assert.equal(failure.error, 'Кімнату закрито');
+  assert.equal(failure.syncedAt, 500);
+  assert.equal(disconnect(failure, 1006).battle, treasure);
+});
+
+test('a finished custom deck keeps all independent attempts, while retries are grouped only in the treasure duel', () => {
+  const missed = { stem: 'sin x', elapsedMs: 90, expected: '1', given: '0' };
+  const reviews = [missed, { ...missed, given: null }, { ...missed, stem: 'cos x', given: '1' }];
+  const custom = battle({ status: 'finished', mode: 'classic', reviews });
+  assert.deepEqual(battleMistakes(custom), reviews.slice(0, 2));
+  assert.deepEqual(
+    battleMistakes({ ...custom, mode: 'treasure', format: 'battle' }),
+    reviews.slice(0, 2),
+  );
+  assert.deepEqual(battleMistakes({ ...custom, mode: 'treasure' }), [
+    { ...missed, secondChoice: null, corrected: false },
+  ]);
+  assert.deepEqual(battleMistakes({ ...custom, status: 'settling' }), []);
+});
+
+test('queue labels preserve the full request and expired time cannot display negative seconds', () => {
+  const status = describeQueue(
+    {
+      format: 'duel',
+      mode: 'classic',
+      topic: 'integrals',
+      difficulty: 'easy',
+      serverNow: 0,
+      expiresInMs: 2000,
+    },
+    -10,
+  );
+  assert.match(status.title, /Класика.*Інтеграли.*Легка.*1 на 1/);
+  assert.match(status.subtitle, / 0 с/);
+  assert.match(matchRules(battle({ mode: 'classic' })), /100 балів/);
+});
+
+test('a replay draw or loss displays the opponent’s score and never a rating delta', () => {
+  for (const lost of [false, true]) {
+    const snapshot = battle({
+      status: 'finished',
+      settings: { kind: 'ghost', ranked: false, rounds: 8, seconds: 10, formulaIds: [] },
+      result: {
+        winnerTeamId: lost ? 'omega' : null,
+        seats: [
+          { teamId: 'alpha', score: 200, seatIndex: 0, ratingAfter: 1000, ratingDelta: 0 },
+          {
+            teamId: 'omega',
+            score: lost ? 400 : 200,
+            seatIndex: 1,
+            ratingAfter: 1000,
+            ratingDelta: 0,
+          },
+        ],
+      },
+    });
+    const result = describeBattle(snapshot, 'open', null);
+    assert.equal(result.tone, lost ? 'danger' : 'neutral');
+    assert.equal(result.ratingLine, null);
+    assert.match(result.resultLine!, lost ? /200.*400/ : /200.*200/);
+  }
 });

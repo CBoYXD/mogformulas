@@ -1,8 +1,10 @@
+import type { Appearance } from '../features/profile/engine/appearance';
 import type { WorldMode } from '../types/curriculum';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   public enabled = true;
+  public pack: Appearance['sound'] = 'classic';
 
   private ensureCtx(): AudioContext | null {
     if (!this.enabled || typeof window === 'undefined') return null;
@@ -31,8 +33,20 @@ class SoundEngine {
     const now = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
+    const pack = this.pack;
+    osc.type =
+      pack === 'glass'
+        ? 'sine'
+        : pack === 'synth'
+          ? 'triangle'
+          : pack === 'retro'
+            ? 'square'
+            : type;
+    const transpose = pack === 'glass' ? 1.5 : pack === 'synth' ? 0.75 : pack === 'retro' ? 0.5 : 1;
+    osc.frequency.setValueAtTime(freq * transpose, now);
+    if (pack === 'retro') volume *= 0.5;
+    if (pack === 'glass') duration *= 1.45;
+    if (pack === 'synth') osc.frequency.exponentialRampToValueAtTime(freq * 0.5, now + duration);
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);

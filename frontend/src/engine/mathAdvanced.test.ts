@@ -81,7 +81,7 @@ test('function domains are sets rather than false equivalences involving arbitra
   assert.equal(0 / 1, 0);
   assert.equal(Math.sqrt(0), 0);
   for (const card of [reciprocal, radical]) {
-    const task = generateSessionTasks({ world: 'terminal', sessionType: 'training', topicIds: [card.topicId], srs: {}, seed: 1 });
+    const task = generateSessionTasks({ now: 1_790_000_000_000, world: 'terminal', sessionType: 'training', topicIds: [card.topicId], srs: {}, seed: 1 });
     assert.ok(task.some(item => item.formulaId === card.id));
   }
 });
@@ -255,6 +255,7 @@ test('choice tasks are unique: every option is a distinct statement, for every m
   for (const topicId of mathTopics) {
     for (const seed of [1, 2, 3]) {
       const tasks = generateSessionTasks({
+        now: 1_790_000_000_000,
         world: 'treasure',
         sessionType: 'training',
         topicIds: [topicId],

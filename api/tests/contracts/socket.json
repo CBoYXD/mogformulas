@@ -1,0 +1,729 @@
+{
+  "BattleView": {
+    "$defs": {
+      "ChoiceView": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ChoiceView",
+        "type": "object"
+      },
+      "LootDropView": {
+        "properties": {
+          "durationMs": {
+            "title": "Durationms",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/$defs/LootKind"
+          },
+          "lane": {
+            "title": "Lane",
+            "type": "integer"
+          },
+          "startMs": {
+            "title": "Startms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "startMs",
+          "durationMs",
+          "lane"
+        ],
+        "title": "LootDropView",
+        "type": "object"
+      },
+      "LootKind": {
+        "enum": [
+          "coin",
+          "gem",
+          "crown",
+          "bomb",
+          "rock",
+          "bolt"
+        ],
+        "type": "string"
+      },
+      "LootWaveView": {
+        "properties": {
+          "boostLeftMs": {
+            "title": "Boostleftms",
+            "type": "integer"
+          },
+          "drops": {
+            "items": {
+              "$ref": "#/$defs/LootDropView"
+            },
+            "title": "Drops",
+            "type": "array"
+          },
+          "elapsedMs": {
+            "title": "Elapsedms",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "taken": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Taken",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "elapsedMs",
+          "drops",
+          "taken",
+          "boostLeftMs"
+        ],
+        "title": "LootWaveView",
+        "type": "object"
+      },
+      "ResultSeatView": {
+        "properties": {
+          "ratingAfter": {
+            "title": "Ratingafter",
+            "type": "integer"
+          },
+          "ratingDelta": {
+            "title": "Ratingdelta",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "seatIndex": {
+            "title": "Seatindex",
+            "type": "integer"
+          },
+          "teamId": {
+            "title": "Teamid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seatIndex",
+          "teamId",
+          "score",
+          "ratingDelta",
+          "ratingAfter"
+        ],
+        "title": "ResultSeatView",
+        "type": "object"
+      },
+      "ResultView": {
+        "properties": {
+          "seats": {
+            "items": {
+              "$ref": "#/$defs/ResultSeatView"
+            },
+            "title": "Seats",
+            "type": "array"
+          },
+          "winnerTeamId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winnerteamid"
+          }
+        },
+        "required": [
+          "winnerTeamId",
+          "seats"
+        ],
+        "title": "ResultView",
+        "type": "object"
+      },
+      "ReviewView": {
+        "properties": {
+          "elapsedMs": {
+            "title": "Elapsedms",
+            "type": "integer"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "string"
+          },
+          "formulaId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formulaid"
+          },
+          "given": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Given"
+          },
+          "stem": {
+            "title": "Stem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stem",
+          "given",
+          "expected",
+          "formulaId",
+          "elapsedMs"
+        ],
+        "title": "ReviewView",
+        "type": "object"
+      },
+      "RoundView": {
+        "properties": {
+          "choices": {
+            "items": {
+              "$ref": "#/$defs/ChoiceView"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "correctChoiceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correctchoiceid"
+          },
+          "deadlineInMs": {
+            "title": "Deadlineinms",
+            "type": "integer"
+          },
+          "excludedChoiceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Excludedchoiceid"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "myChoiceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mychoiceid"
+          },
+          "revealed": {
+            "title": "Revealed",
+            "type": "boolean"
+          },
+          "seatAnswers": {
+            "items": {
+              "$ref": "#/$defs/SeatAnswerView"
+            },
+            "title": "Seatanswers",
+            "type": "array"
+          },
+          "stem": {
+            "title": "Stem",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "total",
+          "id",
+          "stem",
+          "choices",
+          "deadlineInMs",
+          "revealed",
+          "correctChoiceId",
+          "myChoiceId"
+        ],
+        "title": "RoundView",
+        "type": "object"
+      },
+      "SeatAnswerView": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "boolean"
+          },
+          "correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Correct"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Points"
+          },
+          "seatIndex": {
+            "title": "Seatindex",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seatIndex",
+          "answered"
+        ],
+        "title": "SeatAnswerView",
+        "type": "object"
+      },
+      "SeatView": {
+        "properties": {
+          "callsign": {
+            "title": "Callsign",
+            "type": "string"
+          },
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "isHost": {
+            "title": "Ishost",
+            "type": "boolean"
+          },
+          "isYou": {
+            "title": "Isyou",
+            "type": "boolean"
+          },
+          "ratingPoints": {
+            "title": "Ratingpoints",
+            "type": "integer"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "seatIndex": {
+            "title": "Seatindex",
+            "type": "integer"
+          },
+          "teamId": {
+            "title": "Teamid",
+            "type": "string"
+          },
+          "tierKey": {
+            "title": "Tierkey",
+            "type": "string"
+          },
+          "tierName": {
+            "title": "Tiername",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seatIndex",
+          "callsign",
+          "teamId",
+          "tierKey",
+          "tierName",
+          "ratingPoints",
+          "ready",
+          "connected",
+          "isHost",
+          "isYou",
+          "score"
+        ],
+        "title": "SeatView",
+        "type": "object"
+      },
+      "TeamView": {
+        "properties": {
+          "bgClass": {
+            "title": "Bgclass",
+            "type": "string"
+          },
+          "colorHex": {
+            "title": "Colorhex",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "seatCount": {
+            "title": "Seatcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "colorHex",
+          "bgClass",
+          "score",
+          "seatCount"
+        ],
+        "title": "TeamView",
+        "type": "object"
+      },
+      "TreasureView": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "deadlineInMs": {
+            "title": "Deadlineinms",
+            "type": "integer"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "integer"
+          },
+          "retry": {
+            "title": "Retry",
+            "type": "boolean"
+          },
+          "wave": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LootWaveView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waves": {
+            "title": "Waves",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deadlineInMs",
+          "progress",
+          "correct",
+          "answered",
+          "waves",
+          "retry",
+          "done",
+          "wave"
+        ],
+        "title": "TreasureView",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "cancelReason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Cancelreason"
+      },
+      "deadlineInMs": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Deadlineinms"
+      },
+      "difficulty": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Difficulty"
+      },
+      "eloMultiplier": {
+        "default": 1.0,
+        "title": "Elomultiplier",
+        "type": "number"
+      },
+      "format": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Format"
+      },
+      "mode": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Mode"
+      },
+      "origin": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Origin"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ResultView"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "reviews": {
+        "items": {
+          "$ref": "#/$defs/ReviewView"
+        },
+        "title": "Reviews",
+        "type": "array"
+      },
+      "roomCode": {
+        "title": "Roomcode",
+        "type": "string"
+      },
+      "round": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RoundView"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "seats": {
+        "items": {
+          "$ref": "#/$defs/SeatView"
+        },
+        "title": "Seats",
+        "type": "array"
+      },
+      "seed": {
+        "title": "Seed",
+        "type": "integer"
+      },
+      "serverNow": {
+        "title": "Servernow",
+        "type": "integer"
+      },
+      "settleRetryable": {
+        "default": false,
+        "title": "Settleretryable",
+        "type": "boolean"
+      },
+      "status": {
+        "title": "Status",
+        "type": "string"
+      },
+      "teams": {
+        "items": {
+          "$ref": "#/$defs/TeamView"
+        },
+        "title": "Teams",
+        "type": "array"
+      },
+      "topic": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Topic"
+      },
+      "treasure": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TreasureView"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "youSeatIndex": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Youseatindex"
+      }
+    },
+    "required": [
+      "roomCode",
+      "seed",
+      "status",
+      "serverNow"
+    ],
+    "title": "BattleView",
+    "type": "object"
+  },
+  "QueueView": {
+    "properties": {
+      "difficulty": {
+        "default": "medium",
+        "title": "Difficulty",
+        "type": "string"
+      },
+      "eloMultiplier": {
+        "default": 1.0,
+        "title": "Elomultiplier",
+        "type": "number"
+      },
+      "expiresInMs": {
+        "title": "Expiresinms",
+        "type": "integer"
+      },
+      "format": {
+        "title": "Format",
+        "type": "string"
+      },
+      "mode": {
+        "default": "sapper",
+        "title": "Mode",
+        "type": "string"
+      },
+      "serverNow": {
+        "title": "Servernow",
+        "type": "integer"
+      },
+      "topic": {
+        "default": "all",
+        "title": "Topic",
+        "type": "string"
+      }
+    },
+    "required": [
+      "format",
+      "expiresInMs",
+      "serverNow"
+    ],
+    "title": "QueueView",
+    "type": "object"
+  }
+}

@@ -1,0 +1,42 @@
+[data-practice='missing'] {
+  --pp-tone: #bd99ff;
+  --pp-night: #362254;
+}
+[data-practice='builder'] {
+  --pp-tone: #68e2da;
+  --pp-night: #113b42;
+}
+[data-practice='truth'] {
+  --pp-tone: #7ce4b6;
+  --pp-night: #163e37;
+}
+[data-practice='pairs'] {
+  --pp-tone: #8fceff;
+  --pp-night: #152f5c;
+}
+[data-practice='twins'] {
+  --pp-tone: #ffa4cf;
+  --pp-night: #472341;
+}
+[data-practice='reverse'] {
+  --pp-tone: #ffc87f;
+  --pp-night: #53321f;
+}
+[data-practice='marathon'] {
+  --pp-tone: #b2e881;
+  --pp-night: #193d31;
+}
+.pp-mark {
+  display: grid;
+  place-items: center;
+  width: var(--mark-size, 3.9rem);
+  height: var(--mark-size, 3.9rem);
+  flex-shrink: 0;
+  border: 1px solid color-mix(in srgb, var(--pp-tone) 24%, var(--pp-night));
+  border-radius: 24%;
+  background: radial-gradient(ellipse at 50% 25%, var(--pp-night) 45%, #0b1223);
+}
+.pp-mark svg {
+  width: 91%;
+  filter: drop-shadow(0 4px 3px #02071940);
+}

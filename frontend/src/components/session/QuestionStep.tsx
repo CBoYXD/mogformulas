@@ -23,6 +23,7 @@ interface QuestionStepProps {
   onSelectOption: (optionId: string) => void;
   onAddToken: (tokenIndex: number) => void;
   onRemoveToken: (position: number) => void;
+  onMoveToken?: (from: number, to: number) => void;
   onClearTokens: () => void;
   onSubmitTokens: () => void;
   onNumericChange: (value: string) => void;
@@ -46,6 +47,7 @@ export const QuestionStep: React.FC<QuestionStepProps> = ({
   onSelectOption,
   onAddToken,
   onRemoveToken,
+  onMoveToken,
   onClearTokens,
   onSubmitTokens,
   onNumericChange,
@@ -56,20 +58,24 @@ export const QuestionStep: React.FC<QuestionStepProps> = ({
   onNext,
 }) => {
   const locked = Boolean(feedback);
+  const correctResult = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (feedback?.correct) correctResult.current?.scrollIntoView({ block: 'nearest' });
+  }, [feedback]);
 
   return (
     <>
-      <div className="mt-4">
+      <div className="sm:mt-4">
         {/* Never uppercased: titles carry symbols such as «sin α» where case matters. */}
-        <h2 className="ui-title text-2xl normal-case sm:text-3xl">{task.title}</h2>
+        <h2 className="ui-title text-xl normal-case sm:text-3xl">{task.title}</h2>
         <p className={`mt-2 text-[15px] leading-relaxed sm:text-base ${theme.textMuted}`}>
           {task.questionText}
         </p>
       </div>
 
       {task.lhsLatex && (
-        <div className="ui-formula ui-formula-wrap mt-4 px-4 py-3 text-center text-xl sm:text-2xl">
-          <MathFormula latex={task.lhsLatex} displayMode />
+        <div className="ui-formula ui-formula-wrap mt-4 px-4 py-3 text-center text-lg sm:text-2xl">
+          <FitFormula latex={task.lhsLatex} displayMode />
         </div>
       )}
 
@@ -112,6 +118,7 @@ export const QuestionStep: React.FC<QuestionStepProps> = ({
           locked={locked}
           onAdd={onAddToken}
           onRemove={onRemoveToken}
+          onMove={onMoveToken}
           onClear={onClearTokens}
           onSubmit={onSubmitTokens}
         />
@@ -154,15 +161,14 @@ export const QuestionStep: React.FC<QuestionStepProps> = ({
 
       {feedback && feedback.correct && (
         <div
+          ref={correctResult}
           role="status"
           className="ui-notice mt-4 border-good/60 p-3.5 sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 font-extrabold text-good">
               <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>
-                {isPractice ? 'Правильно! Розв’язання задачі' : 'Правильно! Формулу закріплено в SRS'}
-              </span>
+              <span>{isPractice ? 'Правильно! Розв’язання задачі' : 'Правильно!'}</span>
             </div>
             <button type="button" onClick={onNext} className="ui-btn ui-btn-primary">
               {isPractice ? 'Наступна задача' : 'Наступна формула'}

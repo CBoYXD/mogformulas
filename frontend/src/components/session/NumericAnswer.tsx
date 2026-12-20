@@ -1,5 +1,6 @@
 import React, { type FormEvent, type RefObject } from 'react';
 import { Delete } from 'lucide-react';
+import { parseNumericAnswer } from '../../engine/mentalMath';
 import { FitFormula } from '../FitFormula';
 import { KEYPAD_KEYS } from './constants';
 import type { WorldTheme } from './worldThemes';
@@ -30,7 +31,8 @@ export const NumericAnswer: React.FC<NumericAnswerProps> = ({
   onErase,
   onSubmit,
 }) => {
-  const submitDisabled = locked || !value.trim();
+  const valid = Number.isFinite(parseNumericAnswer(value));
+  const submitDisabled = locked || !valid;
 
   return (
     <div className="mt-4 space-y-4">
@@ -46,6 +48,8 @@ export const NumericAnswer: React.FC<NumericAnswerProps> = ({
             ref={inputRef}
             type="text"
             inputMode="decimal"
+            aria-invalid={value.trim().length > 0 && !valid}
+            maxLength={60}
             value={value}
             disabled={locked}
             onChange={(e) => onChange(e.target.value)}
@@ -58,6 +62,39 @@ export const NumericAnswer: React.FC<NumericAnswerProps> = ({
           </button>
         </div>
 
+        {!showKeypad && !locked && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <button
+              type="button"
+              className="ui-choice"
+              aria-label="Змінити знак"
+              onClick={() => {
+                const text = value.trim();
+                onChange(/^[−-]/.test(text) ? text.slice(1) : '-' + text.replace(/^\+/, ''));
+                inputRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              ±
+            </button>
+            <button
+              type="button"
+              className="ui-choice"
+              aria-label="Ввести дріб"
+              disabled={!value || value.includes('/')}
+              onClick={() => {
+                onKeyPress('/');
+                inputRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              /
+            </button>
+            <span className="text-sm text-ink-2" role="note">
+              {value.trim() && !valid && /[/]\s*[+-]?0+\s*$/.test(value)
+                ? 'Знаменник не може бути нулем'
+                : 'Число або дріб, наприклад 1/2'}
+            </span>
+          </div>
+        )}
         {showKeypad && (
           <div className="ui-card grid grid-cols-3 gap-2 p-3">
             {KEYPAD_KEYS.map((key) => (

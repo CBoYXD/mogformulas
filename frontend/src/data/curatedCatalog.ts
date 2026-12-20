@@ -1,6 +1,6 @@
 import type { FormulaItem, TopicSection } from '../types/curriculum';
 import { ALL_FORMULAS } from './formulas';
-import { TOPICS } from './topics';
+import { TOPICS, TOPIC_MAP } from './topics';
 
 /**
  * Topics consisting purely of trivial definitions, coordinate notation conventions,
@@ -71,12 +71,25 @@ export function cleanIntuition(text: string): string {
     .trim();
 }
 
-export const CORE_FORMULAS: FormulaItem[] = ALL_FORMULAS.filter((f) => !isJunkFormula(f)).map(
-  (f) => ({
+// Legacy table entries are tagged as geometry in the source ledger. All learning
+// surfaces use the same subject, topic and title without rewriting that ledger.
+export const STUDY_CARDS: FormulaItem[] = ALL_FORMULAS.map((f) => {
+  const topicId = f.id.startsWith('m-trig-t') ? 'alg-trig-base' : f.topicId;
+  const topic = TOPIC_MAP[topicId];
+  return {
     ...f,
+    topicId,
+    branch: topic.branch,
+    topicTitle: topic.title,
     intuition: cleanIntuition(f.intuition),
-  }),
+  };
+});
+
+export const STUDY_CARD_MAP: Record<string, FormulaItem> = Object.fromEntries(
+  STUDY_CARDS.map((f) => [f.id, f]),
 );
+
+export const CORE_FORMULAS = STUDY_CARDS.filter((f) => !isJunkFormula(f));
 
 export const CORE_FORMULA_MAP: Record<string, FormulaItem> = Object.fromEntries(
   CORE_FORMULAS.map((f) => [f.id, f]),
@@ -96,4 +109,21 @@ export function getCoreFormulasByTopics(topicIds: string[]): FormulaItem[] {
   if (!topicIds.length) return CORE_FORMULAS;
   const set = new Set(topicIds);
   return CORE_FORMULAS.filter((f) => set.has(f.topicId));
+}
+
+// The atlas and topic marathons cover the full book, including reference-only entries.
+// The classic quiz keeps its separate, curated pool.
+const studyGroups = new Map<string, FormulaItem[]>();
+for (const card of STUDY_CARDS) {
+  const group = studyGroups.get(card.topicId) ?? [];
+  group.push(card);
+  studyGroups.set(card.topicId, group);
+}
+
+export function studyCardsByTopic(topicId: string): readonly FormulaItem[] {
+  return studyGroups.get(topicId) ?? [];
+}
+
+export function getStudyCard(id?: string): FormulaItem | undefined {
+  return id && Object.hasOwn(STUDY_CARD_MAP, id) ? STUDY_CARD_MAP[id] : undefined;
 }

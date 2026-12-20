@@ -5,8 +5,7 @@
 #   docker compose --env-file config/.env -f docker-compose.prod.yml up -d --build --wait   # the same by hand
 #
 # Only caddy publishes host ports. Every other service is reachable on the Compose network only.
-# Existing env files must continue to select the same database, backups and Caddy volumes.
-name: ${MOGFORMULAS_STACK:-edumaster}-prod
+name: ${MOGFORMULAS_STACK:-mogformulas}-prod
 
 x-logging: &default-logging
   driver: json-file
@@ -16,7 +15,7 @@ x-logging: &default-logging
 
 x-app-env: &app-env
   ENVIRONMENT: production
-  DATABASE_URL: postgresql+psycopg://edumaster:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in config/.env}@db:5432/edumaster
+  DATABASE_URL: postgresql+psycopg://mogformulas:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in config/.env}@db:5432/mogformulas
 
 services:
   db:
@@ -24,13 +23,13 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: edumaster
+      POSTGRES_USER: mogformulas
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in config/.env}
-      POSTGRES_DB: edumaster
+      POSTGRES_DB: mogformulas
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U edumaster -d edumaster']
+      test: ['CMD-SHELL', 'pg_isready -U mogformulas -d mogformulas']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -59,6 +58,10 @@ services:
     environment:
       <<: *app-env
       API_PORT: '4100'
+      MOG_TUTOR_PERSONAL_ORIGIN: ${MOG_TUTOR_PERSONAL_ORIGIN:-}
+      MOG_TUTOR_SCHOOL_ORIGIN: ${MOG_TUTOR_SCHOOL_ORIGIN:-}
+      MOG_TUTOR_SCHOOL_MODEL: ${MOG_TUTOR_SCHOOL_MODEL:-}
+      MOG_TUTOR_OLLAMA_URL: ${MOG_TUTOR_OLLAMA_URL:-http://127.0.0.1:11434}
       COOKIE_SECURE: 'true'
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?set ALLOWED_ORIGINS in config/.env}
     depends_on:
@@ -85,8 +88,8 @@ services:
     environment:
       PGHOST: db
       PGPORT: '5432'
-      PGUSER: edumaster
-      PGDATABASE: edumaster
+      PGUSER: mogformulas
+      PGDATABASE: mogformulas
       PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in config/.env}
       PGCONNECT_TIMEOUT: '10'
       BACKUP_DIR: /backups
@@ -105,8 +108,8 @@ services:
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in config/.env}
     ports:
-      - '${EDU_BIND_ADDRESS:-0.0.0.0}:${EDU_HTTP_PORT:-80}:80'
-      - '${EDU_BIND_ADDRESS:-0.0.0.0}:${EDU_HTTPS_PORT:-443}:443'
+      - '${MOGFORMULAS_BIND_ADDRESS:-0.0.0.0}:${MOGFORMULAS_HTTP_PORT:-80}:80'
+      - '${MOGFORMULAS_BIND_ADDRESS:-0.0.0.0}:${MOGFORMULAS_HTTPS_PORT:-443}:443'
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
