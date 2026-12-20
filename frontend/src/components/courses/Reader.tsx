@@ -138,19 +138,21 @@ export function Reader({
           {practice}
         </aside>
         <article className="cr-article">
-          <select
-            value={lesson.id}
-            className="ui-input cr-mobile-outline"
-            aria-label="Перейти до уроку"
-            onChange={(e) => goTo(e.currentTarget.value)}
-          >
-            {course.lessons.map((l, i) => (
-              <option key={l.id} value={l.id}>
-                {progress.reviews[lessonKey(course.id, l.id)] ? '✓ ' : ''}
-                {i + 1}. {l.title}
-              </option>
-            ))}
-          </select>
+          <div className="cr-mobile-outline">
+            <select
+              value={lesson.id}
+              className="ui-input"
+              aria-label="Перейти до уроку"
+              onChange={(e) => goTo(e.currentTarget.value)}
+            >
+              {course.lessons.map((l, i) => (
+                <option key={l.id} value={l.id}>
+                  {progress.reviews[lessonKey(course.id, l.id)] ? '✓ ' : ''}
+                  {i + 1}. {l.title}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="cr-tag">
             Урок {index + 1} з {course.lessons.length}
             {lesson.advanced ? ' · Поглиблено' : ''}

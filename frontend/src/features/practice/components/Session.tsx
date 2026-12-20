@@ -124,16 +124,21 @@ export function Session({
         </section>
       )}
       {confirm && (
-        <Modal label="Вийти з тренування?" onClose={() => setConfirm(false)} closeOnBackdrop>
+        <Modal
+          label="Вийти з тренування?"
+          onClose={() => setConfirm(false)}
+          closeOnBackdrop
+          className="max-w-sm"
+        >
           <section className="grid gap-4 p-5">
-            <h2 className="ui-heading">Вийти з тренування?</h2>
-            <p className="text-ink-2">
+            <h2 className="ui-heading text-lg">Вийти з тренування?</h2>
+            <p className="text-sm text-ink-2">
               Зараховані відповіді збережуться. Незавершену спробу доведеться почати заново.
             </p>
             <div className="pp-controls">
               <button
                 type="button"
-                className="ui-btn ui-btn-primary"
+                className="ui-btn ui-btn-gold"
                 onClick={() => setConfirm(false)}
               >
                 Продовжити

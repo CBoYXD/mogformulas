@@ -786,15 +786,13 @@
   .cr-reader {
     display: block;
   }
-  .cr-mobile-outline,
   .cr-mobile-practice {
     display: block;
+    margin-top: 1rem;
   }
   .cr-mobile-outline {
+    display: block;
     margin-bottom: 1rem;
-  }
-  .cr-mobile-practice {
-    margin-top: 1rem;
   }
   .cr-outline {
     display: none;
@@ -910,8 +908,15 @@
   .cr .cr-top {
     font-size: 0.85rem;
   }
+  .cr-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 0.2rem;
+  }
   .cr-tabs button {
-    font-size: 0.82rem;
+    font-size: 0.8125rem;
+    padding: 0.5rem 0.15rem 0.6rem;
   }
   .cr-levels button {
     flex: 1 1 auto;

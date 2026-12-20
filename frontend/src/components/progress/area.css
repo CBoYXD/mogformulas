@@ -56,12 +56,17 @@
 }
 @media (max-width: 36rem) {
   .progress-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 0.5rem 0.75rem 0;
     gap: 0.1rem;
   }
   .progress-nav button {
-    padding: 0.45rem 0.65rem 0.6rem;
-    font-size: 0.875rem;
-    gap: 0.35rem;
+    padding: 0.5rem 0.2rem 0.6rem;
+    font-size: 0.8125rem;
+    gap: 0.25rem;
+  }
+  .progress-nav button svg {
+    display: none;
   }
 }

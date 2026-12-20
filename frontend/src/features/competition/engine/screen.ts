@@ -106,7 +106,7 @@ export function describeBattle(
     canLeave: battle.status !== 'settling',
     leaveLabel:
       battle.settings && battle.status === 'playing'
-        ? 'Завершити тренування'
+        ? 'Завершити дуель'
         : leaveLabel(battle.status),
   };
   const offline = connection !== 'open' ? reconnectingPrefix(connection) : '';
