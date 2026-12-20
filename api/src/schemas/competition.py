@@ -1,4 +1,4 @@
-"""Competitive season, consent, duel comparison and private recording contracts."""
+"""Consent, duel comparison and match history contracts."""
 
 from datetime import datetime
 from typing import Literal
@@ -9,8 +9,6 @@ from pydantic import Field
 from src.core import team as c
 from src.schemas.auth import Username
 from src.schemas.base import WireModel
-
-type League = Literal['bronze', 'silver', 'gold', 'diamond', 'grandmaster']
 
 
 class FormulaOption(WireModel):
@@ -24,28 +22,6 @@ class Catalog(WireModel):
     min_seconds: int = c.PRACTICE_MIN_SECONDS
     max_seconds: int = c.PRACTICE_MAX_SECONDS
     max_rounds: int = c.PRACTICE_MAX_ROUNDS
-
-
-class SeasonStanding(WireModel):
-    place: int
-    callsign: str
-    league: League
-    points: int
-    wins: int
-    draws: int
-    losses: int
-    matches: int
-    is_you: bool
-
-
-class Season(WireModel):
-    id: str
-    starts_at: datetime
-    ends_at: datetime
-    previous_id: str
-    next_id: str | None
-    board: list[SeasonStanding]
-    me: SeasonStanding | None
 
 
 class Invite(WireModel):
@@ -69,28 +45,56 @@ class Friends(WireModel):
     weak_formula_ids: list[str]
 
 
-class Sharing(WireModel):
-    shared: bool = Field(strict=True)
-
-
-class Recording(WireModel):
-    id: UUID
-    played_at: datetime
-    topic: str
-    rounds: int
-    seconds: int
-    score: int
-    shared: bool
-
-
-class Recordings(WireModel):
-    recordings: list[Recording]
-
-
 class RivalStats(WireModel):
     wins: int = 0
     streak: int = 0
     best_streak: int = 0
+
+
+class DuelHistoryItem(WireModel):
+    id: UUID
+    played_at: datetime
+    format: str
+    topic: str | None
+    opponent_name: str
+    opponent_rating: int | None
+    my_score: int
+    their_score: int
+    delta: int | None
+    outcome: Literal['win', 'loss', 'draw']
+    answered: int
+    mistakes: int
+    has_detail: bool
+
+
+class DuelHistoryList(WireModel):
+    matches: list[DuelHistoryItem]
+
+
+class DuelHistoryRound(WireModel):
+    index: int
+    stem: str
+    expected: str
+    formula_id: str | None = None
+    my_choice: str | None = None
+    my_correct: bool = False
+    my_elapsed_ms: int | None = None
+    their_choice: str | None = None
+    their_correct: bool | None = None
+    their_elapsed_ms: int | None = None
+
+
+class DuelHistoryDetail(WireModel):
+    id: UUID
+    played_at: datetime
+    format: str
+    topic: str | None
+    opponent_name: str
+    my_score: int
+    their_score: int
+    delta: int | None
+    outcome: Literal['win', 'loss', 'draw']
+    rounds: list[DuelHistoryRound]
 
 
 class Encounter(WireModel):
@@ -122,4 +126,3 @@ class Comparison(WireModel):
     history: list[Encounter]
     topics: list[Subject]
     common_formula_ids: list[str]
-    recordings: list[Recording]

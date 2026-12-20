@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.models.competition import DuelAnswer, DuelDetails, DuelRecording
+from src.models.competition import DuelAnswer, DuelDetails
 from src.models.ratings import OnlineRating
 from src.schemas.ratings import DuelMetadata, RankedSeat
 
@@ -47,8 +47,6 @@ async def write(
                     choice=row.choices.index(row.given) if row.given is not None else None,
                 )
             )
-        if metadata.prompts:
-            session.add(DuelRecording(match_id=match_id, user_id=seat.user_id))
 
 
 async def practice_details(session: AsyncSession, match_id: UUID) -> DuelMetadata | None:

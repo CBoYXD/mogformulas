@@ -3,7 +3,7 @@
 import json
 from typing import Any
 
-from starlette.testclient import TestClient, WebSocketTestSession
+from starlette.testclient import TestClient
 
 from src.core import team as c
 from tests.integration.competition.game_client import (
@@ -86,13 +86,16 @@ def test_custom_duel_restores_its_private_pick_and_writes_practice_but_no_elo(
         stored = read_battle(restored)
         assert stored['settings'] == waiting['settings'] and stored['status'] == 'finished'
 
-    assert a.get('/season')['board'] == [] and a.get('/recordings')['recordings'] == []
     pair = a.get(f'/friends/{b.uid}')
     assert pair['me'] == {'wins': 1, 'streak': 1, 'bestStreak': 1}
     assert pair['history'][0]['mode'] == 'custom' and pair['history'][0]['delta'] == 0
     assert pair['topics'] == [
         {'topic': 'algebra', 'mine': {'answered': 1, 'correct': 1}, 'theirs': {'answered': 1, 'correct': 0}}
     ]
+    history = a.get('/history')['matches']
+    assert len(history) == 1 and history[0]['delta'] is None
+    detail = a.get(f'/history/{history[0]["id"]}')
+    assert detail['delta'] is None
     assert query(database_url, 'SELECT count(*) FROM online_ratings') == [(0,)]
     assert query(
         database_url, 'SELECT choice IS NOT NULL, correct, elapsed_ms FROM duel_answers ORDER BY elapsed_ms'
@@ -180,87 +183,11 @@ def _classic_game(client: TestClient, a: Player, b: Player, clock: Clock) -> lis
     return original
 
 
-def _play_replay(
-    ws: WebSocketTestSession,
-    recording: str,
-    original: list[dict[str, Any]],
-    clock: Clock,
-    observers: tuple[WebSocketTestSession, ...],
-) -> None:
-    ws.send_json({'type': 'play_ghost', 'recordingId': recording})
-    for i, source in enumerate(original):
-        live = read_battle(
-            ws, lambda frame, expected=i: frame['status'] == 'playing' and frame['round']['index'] == expected
-        )
-        current = live['round']
-        assert live['settings'] == {
-            'kind': 'ghost',
-            'seconds': 15,
-            'rounds': 8,
-            'ranked': False,
-            'formulaIds': [],
-        }
-        assert current['id'] != source['id']
-        assert current['stem'] == source['stem']
-        assert [x['label'] for x in current['choices']] == [x['label'] for x in source['choices']]
-        assert not current['seatAnswers'][1]['answered'] and current['correctChoiceId'] is None
-        if i == 0:
-            assert recording not in json.dumps(live)
-            resume = {'type': 'resume', 'roomCode': live['roomCode'], 'seed': live['seed']}
-            for observer in observers:
-                observer.send_json(resume)
-                foreign = read_battle(observer)
-                assert foreign['cancelReason'] == 'lost' and not foreign['seats'] and not foreign['reviews']
-            clock.step(420)
-            hidden = read_battle(ws)['round']
-            assert hidden['seatAnswers'][1] == {
-                'seatIndex': 1,
-                'answered': True,
-                'correct': None,
-                'points': None,
-            }
-            assert hidden['myChoiceId'] is None and hidden['correctChoiceId'] is None
-            submit(ws, current, correct=True)
-        else:
-            submit(ws, current, correct=True)
-            assert not read_battle(ws)['round']['revealed']
-            clock.step(15000 if i == 7 else 420 + i)
-        revealed = read_battle(ws)
-        assert revealed['round']['revealed']
-        assert revealed['round']['seatAnswers'][1]['correct'] == (0 < i < 7)
-        assert revealed['seats'][1]['score'] == min(i, 6) * 100
-        clock.step(c.REVEAL_MS)
-    result = read_battle(ws, lambda frame: frame['status'] == 'finished')
-    assert [seat['score'] for seat in result['result']['seats']] == [800, 600]
-    assert all(not item['ratingDelta'] for item in result['result']['seats'])
-
-
-def test_classic_season_personal_history_and_consent_controlled_real_time_replay(
+def test_classic_personal_history_and_head_to_head_comparison(
     client: TestClient, clock: Clock, database_url: str
 ) -> None:
     a, b = friends(client)
-    outsider = player(client, 'outsider')
     original = _classic_game(client, a, b, clock)
-    season = a.get('/season')
-    assert (
-        season['me']
-        == season['board'][0]
-        == {
-            'place': 1,
-            'callsign': 'Alice',
-            'league': 'silver',
-            'points': 1013,
-            'wins': 1,
-            'draws': 0,
-            'losses': 0,
-            'matches': 1,
-            'isYou': True,
-        }
-    )
-    assert b.get('/season')['me']['points'] == 987
-    assert b.get('/season')['me']['league'] == 'bronze'
-    assert a.get('/season?month=' + season['previousId'])['board'] == []
-    assert a.uid not in json.dumps(season) and b.uid not in json.dumps(season)
     pair = b.get(f'/friends/{a.uid}')
     assert pair['topics'] == [
         {
@@ -274,39 +201,12 @@ def test_classic_season_personal_history_and_consent_controlled_real_time_replay
         QUESTIONS[original[-1]['stem']].formula_id,
     }
     assert pair['them'] == {'wins': 1, 'streak': 1, 'bestStreak': 1}
-    assert pair['history'][0]['delta'] == -13 and pair['recordings'] == []
-    recording = a.get('/recordings')['recordings'][0]
-    assert not recording['shared'] and recording['score'] == 600 and recording['rounds'] == 8
-    rid = recording['id']
-    play = {'type': 'play_ghost', 'recordingId': rid}
-    path = f'/recordings/{rid}'
-    b.call('PUT', path, {'shared': True}, status=404)
-    with open_socket(client, b.token) as guest, open_socket(client, outsider.token) as stranger:
-        hello(guest)
-        hello(stranger)
-        guest.send_json(play)
-        assert read_frame(guest, 'error')['code'] == 'recording_unavailable'
-        a.call('PUT', path, {'shared': True})
-        assert b.get(f'/friends/{a.uid}')['recordings'] == [{**recording, 'shared': True}]
-        stranger.send_json(play)
-        assert read_frame(stranger, 'error')['code'] == 'recording_unavailable'
-        with open_socket(client, a.token) as owner:
-            hello(owner)
-            owner.send_json(play)
-            assert read_frame(owner, 'error')['code'] == 'recording_unavailable'
-            room = create(owner)
-            _play_replay(guest, rid, original, clock, (stranger, owner))
-            owner.send_json({'type': 'resume', 'roomCode': room['roomCode'], 'seed': room['seed']})
-            assert read_battle(owner)['status'] == 'waiting'
-        a.call('PUT', path, {'shared': False})
-        guest.send_json(play)
-        assert read_frame(guest, 'error')['code'] == 'recording_unavailable'
-        a.call('PUT', path, {'shared': True})
-        a.call('DELETE', f'/friends/{b.uid}')
-        guest.send_json(play)
-        assert read_frame(guest, 'error')['code'] == 'recording_unavailable'
+    assert pair['history'][0]['delta'] == -13
+    history = b.get('/history')['matches']
+    assert len(history) == 1 and history[0]['mistakes'] == 8 and history[0]['hasDetail']
+    detail = b.get(f'/history/{history[0]["id"]}')
+    assert len(detail['rounds']) == 8
     assert query(database_url, 'SELECT count(*) FROM team_matches') == [(1,)]
-    assert query(database_url, 'SELECT count(*) FROM duel_recordings') == [(2,)]
     assert query(database_url, 'SELECT count(*) FROM duel_answers') == [(16,)]
     assert query(
         database_url, 'SELECT matches_played, rating_points FROM online_ratings ORDER BY rating_points'
@@ -339,23 +239,3 @@ def test_reconnecting_in_a_weak_lobby_rechecks_consent_before_playing(client: Te
             assert read_frame(returning, 'error')['code'] == 'friend_required'
             returning.send_json({'type': 'leave_room'})
             assert read_battle(guest, lambda s: s['status'] == 'cancelled')['cancelReason'] == 'player_left'
-
-
-def test_corrupt_or_incomplete_private_tape_never_creates_a_ghost_seat(
-    client: TestClient, clock: Clock, database_url: str
-) -> None:
-    a, b = friends(client)
-    _classic_game(client, a, b, clock)
-    rid = a.get('/recordings')['recordings'][0]['id']
-    a.call('PUT', f'/recordings/{rid}', {'shared': True})
-    with open_socket(client, b.token) as guest:
-        hello(guest)
-        for mutation in (
-            'UPDATE duel_answers SET elapsed_ms = 99999 WHERE ordinal = 0 RETURNING match_id',
-            "UPDATE duel_details SET prompts=jsonb_set(prompts,'{0,correct}','99') RETURNING match_id",
-            'DELETE FROM duel_answers WHERE ordinal = 1 RETURNING match_id',
-        ):
-            assert query(database_url, mutation)
-            guest.send_json({'type': 'play_ghost', 'recordingId': rid})
-            assert read_frame(guest, 'error')['code'] == 'recording_unavailable'
-        assert create(guest)['status'] == 'waiting'

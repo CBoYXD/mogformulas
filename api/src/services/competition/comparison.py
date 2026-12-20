@@ -4,7 +4,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.crud.competition import friends, history, recordings
+from src.crud.competition import friends, history
 from src.schemas.competition import Accuracy, Comparison, Encounter, RivalStats, Subject
 from src.services.competition.friends import require_friend
 from src.services.team.catalog import CATALOG
@@ -67,5 +67,4 @@ async def compare(session: AsyncSession, uid: UUID, peer: UUID) -> Comparison:
         history=encounters,
         topics=[subjects[key] for key in sorted(subjects)],
         common_formula_ids=await shared_difficulties(session, uid, peer),
-        recordings=await recordings.list_for(session, peer, shared_only=True),
     )

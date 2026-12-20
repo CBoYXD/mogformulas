@@ -2,22 +2,21 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 
-from src.api.dependencies.auth import CurrentUser, OptionalUser
+from src.api.dependencies.auth import CurrentUser
 from src.api.dependencies.database import DbSession
 from src.schemas.competition import (
     Catalog,
     Comparison,
+    DuelHistoryDetail,
+    DuelHistoryList,
     FormulaOption,
     Friends,
     Invite,
-    Recordings,
-    Season,
-    Sharing,
     Weaknesses,
 )
-from src.services.competition import comparison, friends, recordings, season
+from src.services.competition import comparison, friends, history
 from src.services.team.catalog import CATALOG
 
 
@@ -35,11 +34,6 @@ async def catalog() -> Catalog:
             FormulaOption(formula_id=card.id, stem=card.title, level=card.level) for card in CATALOG.values()
         ]
     )
-
-
-@router.get('/season')
-async def season_table(user: OptionalUser, session: DbSession, month: str | None = None) -> Season:
-    return await season.board(session, user.id if user else None, month)
 
 
 @router.get('/friends')
@@ -72,11 +66,14 @@ async def compare(uid: UUID, user: CurrentUser, session: DbSession) -> Compariso
     return await comparison.compare(session, user.id, uid)
 
 
-@router.get('/recordings')
-async def my_recordings(user: CurrentUser, session: DbSession) -> Recordings:
-    return await recordings.mine(session, user.id)
+@router.get('/history')
+async def duel_history(user: CurrentUser, session: DbSession) -> DuelHistoryList:
+    return await history.list_matches(session, user.id)
 
 
-@router.put('/recordings/{recording_id}', status_code=204)
-async def set_sharing(recording_id: UUID, data: Sharing, user: CurrentUser, session: DbSession) -> None:
-    await recordings.share(session, user.id, recording_id, data.shared)
+@router.get('/history/{match_id}')
+async def duel_history_detail(match_id: UUID, user: CurrentUser, session: DbSession) -> DuelHistoryDetail:
+    detail = await history.get_detail(session, user.id, match_id)
+    if detail is None:
+        raise HTTPException(status_code=404, detail='Матч не знайдено.')
+    return detail

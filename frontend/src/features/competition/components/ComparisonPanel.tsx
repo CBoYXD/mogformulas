@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Ghost, RefreshCw } from 'lucide-react';
+import { RefreshCw, Swords } from 'lucide-react';
 import type { Comparison, Encounter, Accuracy, TopicComparison } from '../../../types/competition';
 import { WORLD_MAP } from '../../../data/topics';
 import type { WorldMode } from '../../../types/curriculum';
@@ -93,23 +93,31 @@ function History({ matches }: { matches: Encounter[] }) {
 export function ComparisonPanel({
   data,
   refresh,
-  ghost,
+  onChallenge,
   children,
 }: {
   children: ReactNode;
   data: Comparison;
   refresh: () => void;
-  ghost: () => void;
+  onChallenge?: () => void;
 }) {
   const { me, them, friend, draws } = data;
   return (
     <section className="cp-stack cp-block">
       <div className="cp-row">
         <h2 className="ui-heading text-xl">Ви та {friend.callsign}</h2>
-        <button type="button" className="ui-link text-sm" onClick={refresh}>
-          <RefreshCw size={15} />
-          Оновити порівняння
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onChallenge && (
+            <button type="button" className="ui-btn ui-btn-gold text-xs !min-h-8 !px-3" onClick={onChallenge}>
+              <Swords size={14} aria-hidden="true" />
+              Викликати на дуель
+            </button>
+          )}
+          <button type="button" className="ui-link text-sm" onClick={refresh}>
+            <RefreshCw size={15} />
+            Оновити порівняння
+          </button>
+        </div>
       </div>
       <div className="cp-versus">
         <div>
@@ -133,12 +141,6 @@ export function ComparisonPanel({
         <span>Ви · {me.bestStreak}</span>
         <span>Суперник · {them.bestStreak}</span>
       </div>
-      {data.recordings.length > 0 && (
-        <button type="button" className="ui-link text-mark" onClick={ghost}>
-          <Ghost size={18} />
-          Зіграти з привидом · {data.recordings.length}
-        </button>
-      )}
       {children}
       <TopicAccuracy topics={data.topics} friend={friend.callsign} />
       <History matches={data.history} />

@@ -1,4 +1,4 @@
-"""One commit covers Elo, question outcomes and ownership of recordings, even after a retry."""
+"""One commit covers Elo and question outcomes, even after a retry."""
 
 import asyncio
 from dataclasses import replace
@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.models.competition import DuelAnswer, DuelDetails, DuelRecording
+from src.models.competition import DuelAnswer, DuelDetails
 from src.models.ratings import OnlineRating, TeamMatch, TeamMatchParticipant
 from src.models.users import User
 from src.services.ratings.service import record_ranked_match
@@ -18,7 +18,7 @@ from src.services.team.domain import Profile, Status
 from src.services.team.store import Store
 
 
-async def test_rejected_archive_rolls_back_the_rating_and_racing_retries_create_one_recording_per_seat(
+async def test_rejected_archive_rolls_back_the_rating_and_racing_retries_store_one_match(
     sessionmaker: async_sessionmaker[AsyncSession],
 ) -> None:
     alice, bob = (
@@ -46,7 +46,7 @@ async def test_rejected_archive_rolls_back_the_rating_and_racing_retries_create_
     with pytest.raises(IntegrityError):
         await record_ranked_match(sessionmaker, malformed)
     async with sessionmaker() as db:
-        for model in (TeamMatch, TeamMatchParticipant, OnlineRating, DuelDetails, DuelAnswer, DuelRecording):
+        for model in (TeamMatch, TeamMatchParticipant, OnlineRating, DuelDetails, DuelAnswer):
             assert not await db.scalar(select(func.count()).select_from(model))
 
     attempts = await asyncio.gather(*(record_ranked_match(sessionmaker, battle) for _ in range(3)))
@@ -66,9 +66,6 @@ async def test_rejected_archive_rolls_back_the_rating_and_racing_retries_create_
         assert await db.scalar(select(func.count()).select_from(TeamMatchParticipant)) == 2
         assert await db.scalar(select(func.count()).select_from(DuelAnswer)) == 16
         assert sorted(await db.scalars(select(OnlineRating.matches_played))) == [1, 1]
-        recordings = list(await db.scalars(select(DuelRecording)))
-        assert {rec.user_id for rec in recordings} == {alice.id, bob.id}
-        assert len(recordings) == 2 and not any(rec.shared for rec in recordings)
         prompts = (await db.scalars(select(DuelDetails.prompts))).one()
         assert len(prompts) == 8
         for response in await db.scalars(select(DuelAnswer)):

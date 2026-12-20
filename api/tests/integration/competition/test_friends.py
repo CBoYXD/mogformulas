@@ -19,13 +19,10 @@ async def test_guests_can_read_standings_and_catalog_but_no_learner_data(client:
     assert (options['minSeconds'], options['maxSeconds'], options['maxRounds']) == (5, 120, 25)
     assert len({item['formulaId'] for item in options['formulas']}) == 616
     assert all(set(item) == {'formulaId', 'stem', 'level'} for item in options['formulas'])
-    assert (await client.get(ROOT + '/season')).json()['me'] is None
-    for path in ('/friends', '/recordings', f'/friends/{uuid4()}'):
+    assert (await client.get(ROOT + '/catalog')).status_code == 200
+    for path in ('/friends', '/history', f'/friends/{uuid4()}'):
         response = await client.get(ROOT + path)
         assert response.status_code == 401 and set(response.json()) == {'error'}
-    for month in ('2025-13', '17', '9999-01', '2025-0X'):
-        response = await client.get(ROOT + '/season', params={'month': month})
-        assert response.status_code == 400 and set(response.json()) == {'error'}
 
 
 async def test_only_an_invitee_can_accept_and_either_party_can_revoke(
@@ -58,7 +55,7 @@ async def test_only_an_invitee_can_accept_and_either_party_can_revoke(
         comparison = (await client.get(target)).json()
         assert comparison['friend'] == outgoing['outgoing'][0]
         assert comparison['me'] == comparison['them'] == {'wins': 0, 'streak': 0, 'bestStreak': 0}
-        assert comparison['topics'] == comparison['history'] == comparison['recordings'] == []
+        assert comparison['topics'] == comparison['history'] == []
         assert (await stranger.get(target)).status_code == 404
 
         keys = ['m-fsu-1', 'm-trig-a9', 'm-int-15']

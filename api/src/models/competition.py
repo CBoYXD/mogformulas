@@ -1,7 +1,7 @@
 """Consent, optional self-reported weaknesses and server-observed duel records."""
 
 from datetime import datetime
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import (
     Boolean,
@@ -12,7 +12,6 @@ from sqlalchemy import (
     Index,
     Integer,
     Text,
-    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -89,14 +88,3 @@ class DuelAnswer(Base):
 
 
 Index('duel_answers_recent_idx', DuelAnswer.user_id, DuelAnswer.formula_id, DuelAnswer.match_id.desc())
-
-
-class DuelRecording(Base):
-    """Private by default. Sharing one seat never publishes the other player's choices."""
-
-    __tablename__ = 'duel_recordings'
-    __table_args__ = (_seat_reference(), UniqueConstraint('user_id', 'match_id'))
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    match_id: Mapped[UUID]
-    user_id: Mapped[UUID]
-    shared: Mapped[bool] = mapped_column(Boolean, server_default='false')

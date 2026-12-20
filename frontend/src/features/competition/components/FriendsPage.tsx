@@ -17,12 +17,12 @@ interface Props {
   create: (settings: RoomSettings) => void;
   live: boolean;
   srs: SrsMap;
-  ghost: (id: string) => void;
   onCourse?: (topic: string, id: string) => void;
   onReview?: (ids: string[]) => void;
+  onChallenge?: () => void;
 }
 
-type PairProps = Pick<Props, 'create' | 'live' | 'onCourse' | 'onReview'>;
+type PairProps = Pick<Props, 'create' | 'live' | 'onCourse' | 'onReview' | 'onChallenge'>;
 
 function SharedRoom({ data, create, live, onCourse, onReview }: PairProps & { data: Comparison }) {
   const competition = useCompetition();
@@ -87,13 +87,13 @@ function SharedRoom({ data, create, live, onCourse, onReview }: PairProps & { da
   );
 }
 
-function Rival({ id, ghost, ...props }: PairProps & { id: string; ghost: () => void }) {
+function Rival({ id, onChallenge, ...props }: PairProps & { id: string }) {
   const state = useComparison(id);
   return (
     <ReadPanel state={state}>
       {(data) => (
         <div className="cp-stack">
-          <ComparisonPanel data={data} ghost={ghost} refresh={state.refresh}>
+          <ComparisonPanel data={data} refresh={state.refresh} onChallenge={onChallenge}>
             <SharedRoom data={data} {...props} />
           </ComparisonPanel>
         </div>
@@ -102,7 +102,7 @@ function Rival({ id, ghost, ...props }: PairProps & { id: string; ghost: () => v
   );
 }
 
-export function FriendsPage({ uid, select, srs, ghost, ...props }: Props) {
+export function FriendsPage({ uid, select, srs, ...props }: Props) {
   const competition = useCompetition();
   const state = useCompetitionData(competition.friends);
   const selected = state.data?.friends.find((peer) => peer.uid === uid) ?? state.data?.friends[0];
@@ -129,7 +129,6 @@ export function FriendsPage({ uid, select, srs, ghost, ...props }: Props) {
                 <Rival
                   key={selected.uid + data.weakFormulaIds.join(',')}
                   id={selected.uid}
-                  ghost={() => ghost(selected.uid)}
                   {...props}
                 />
               ) : (

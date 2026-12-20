@@ -1,97 +1,51 @@
 {
-  "battle": {
-    "PracticeView": {
-      "properties": {
-        "formulaIds": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Formulaids",
-          "type": "array"
-        },
-        "kind": {
-          "title": "Kind",
-          "type": "string"
-        },
-        "ranked": {
-          "const": false,
-          "default": false,
-          "title": "Ranked",
-          "type": "boolean"
-        },
-        "rounds": {
-          "title": "Rounds",
-          "type": "integer"
-        },
-        "seconds": {
-          "title": "Seconds",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "kind",
-        "seconds",
-        "rounds",
-        "formulaIds"
-      ],
-      "title": "PracticeView",
-      "type": "object"
-    },
-    "settings": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/PracticeView"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null
-    }
-  },
   "paths": {
     "/api/competition/catalog": {
       "get": {
+        "tags": [
+          "competition"
+        ],
+        "summary": "Catalog",
         "operationId": "catalog_api_competition_catalog_get",
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Catalog"
                 }
               }
-            },
-            "description": "Successful Response"
+            }
           }
-        },
-        "summary": "Catalog",
-        "tags": [
-          "competition"
-        ]
+        }
       }
     },
     "/api/competition/friends": {
       "get": {
+        "tags": [
+          "competition"
+        ],
+        "summary": "Contacts",
         "operationId": "contacts_api_competition_friends_get",
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Friends"
                 }
               }
-            },
-            "description": "Successful Response"
+            }
           }
-        },
-        "summary": "Contacts",
-        "tags": [
-          "competition"
-        ]
+        }
       },
       "post": {
+        "tags": [
+          "competition"
+        ],
+        "summary": "Send Invitation",
         "operationId": "send_invitation_api_competition_friends_post",
         "requestBody": {
           "content": {
@@ -108,34 +62,34 @@
             "description": "Successful Response"
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Validation Error"
+            }
           }
-        },
-        "summary": "Send Invitation",
-        "tags": [
-          "competition"
-        ]
+        }
       }
     },
-    "/api/competition/friends/{uid}": {
-      "delete": {
-        "operationId": "remove_contact_api_competition_friends__uid__delete",
+    "/api/competition/friends/{uid}/accept": {
+      "post": {
+        "tags": [
+          "competition"
+        ],
+        "summary": "Accept Invitation",
+        "operationId": "accept_invitation_api_competition_friends__uid__accept_post",
         "parameters": [
           {
-            "in": "path",
             "name": "uid",
+            "in": "path",
             "required": true,
             "schema": {
+              "type": "string",
               "format": "uuid",
-              "title": "Uid",
-              "type": "string"
+              "title": "Uid"
             }
           }
         ],
@@ -144,217 +98,101 @@
             "description": "Successful Response"
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Validation Error"
+            }
           }
-        },
-        "summary": "Remove Contact",
+        }
+      }
+    },
+    "/api/competition/friends/{uid}": {
+      "delete": {
         "tags": [
           "competition"
-        ]
+        ],
+        "summary": "Remove Contact",
+        "operationId": "remove_contact_api_competition_friends__uid__delete",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Uid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       },
       "get": {
+        "tags": [
+          "competition"
+        ],
+        "summary": "Compare",
         "operationId": "compare_api_competition_friends__uid__get",
         "parameters": [
           {
-            "in": "path",
             "name": "uid",
+            "in": "path",
             "required": true,
             "schema": {
+              "type": "string",
               "format": "uuid",
-              "title": "Uid",
-              "type": "string"
+              "title": "Uid"
             }
           }
         ],
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Comparison"
                 }
               }
-            },
-            "description": "Successful Response"
+            }
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Compare",
-        "tags": [
-          "competition"
-        ]
-      }
-    },
-    "/api/competition/friends/{uid}/accept": {
-      "post": {
-        "operationId": "accept_invitation_api_competition_friends__uid__accept_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uid",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Uid",
-              "type": "string"
             }
           }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Accept Invitation",
-        "tags": [
-          "competition"
-        ]
-      }
-    },
-    "/api/competition/recordings": {
-      "get": {
-        "operationId": "my_recordings_api_competition_recordings_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Recordings"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "My Recordings",
-        "tags": [
-          "competition"
-        ]
-      }
-    },
-    "/api/competition/recordings/{recording_id}": {
-      "put": {
-        "operationId": "set_sharing_api_competition_recordings__recording_id__put",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "recording_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Recording Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Sharing"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Set Sharing",
-        "tags": [
-          "competition"
-        ]
-      }
-    },
-    "/api/competition/season": {
-      "get": {
-        "operationId": "season_table_api_competition_season_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "month",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Month"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Season"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Season Table",
-        "tags": [
-          "competition"
-        ]
+        }
       }
     },
     "/api/competition/weaknesses": {
       "put": {
+        "tags": [
+          "competition"
+        ],
+        "summary": "Update Weaknesses",
         "operationId": "update_weaknesses_api_competition_weaknesses_put",
         "requestBody": {
           "content": {
@@ -371,20 +209,80 @@
             "description": "Successful Response"
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Validation Error"
+            }
           }
-        },
-        "summary": "Update Weaknesses",
+        }
+      }
+    },
+    "/api/competition/history": {
+      "get": {
         "tags": [
           "competition"
-        ]
+        ],
+        "summary": "Duel History",
+        "operationId": "duel_history_api_competition_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuelHistoryList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/competition/history/{match_id}": {
+      "get": {
+        "tags": [
+          "competition"
+        ],
+        "summary": "Duel History Detail",
+        "operationId": "duel_history_detail_api_competition_history__match_id__get",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuelHistoryDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -392,18 +290,18 @@
     "Accuracy": {
       "properties": {
         "answered": {
-          "default": 0,
+          "type": "integer",
           "title": "Answered",
-          "type": "integer"
+          "default": 0
         },
         "correct": {
-          "default": 0,
+          "type": "integer",
           "title": "Correct",
-          "type": "integer"
+          "default": 0
         }
       },
-      "title": "Accuracy",
-      "type": "object"
+      "type": "object",
+      "title": "Accuracy"
     },
     "Catalog": {
       "properties": {
@@ -411,75 +309,69 @@
           "items": {
             "$ref": "#/components/schemas/FormulaOption"
           },
-          "title": "Formulas",
-          "type": "array"
-        },
-        "maxRounds": {
-          "default": 25,
-          "title": "Maxrounds",
-          "type": "integer"
-        },
-        "maxSeconds": {
-          "default": 120,
-          "title": "Maxseconds",
-          "type": "integer"
+          "type": "array",
+          "title": "Formulas"
         },
         "minSeconds": {
-          "default": 5,
+          "type": "integer",
           "title": "Minseconds",
-          "type": "integer"
+          "default": 5
+        },
+        "maxSeconds": {
+          "type": "integer",
+          "title": "Maxseconds",
+          "default": 120
+        },
+        "maxRounds": {
+          "type": "integer",
+          "title": "Maxrounds",
+          "default": 25
         }
       },
+      "type": "object",
       "required": [
         "formulas"
       ],
-      "title": "Catalog",
-      "type": "object"
+      "title": "Catalog"
     },
     "Comparison": {
       "properties": {
-        "commonFormulaIds": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Commonformulaids",
-          "type": "array"
-        },
-        "draws": {
-          "title": "Draws",
-          "type": "integer"
-        },
         "friend": {
           "$ref": "#/components/schemas/Peer"
+        },
+        "me": {
+          "$ref": "#/components/schemas/RivalStats"
+        },
+        "them": {
+          "$ref": "#/components/schemas/RivalStats"
+        },
+        "draws": {
+          "type": "integer",
+          "title": "Draws"
         },
         "history": {
           "items": {
             "$ref": "#/components/schemas/Encounter"
           },
-          "title": "History",
-          "type": "array"
-        },
-        "me": {
-          "$ref": "#/components/schemas/RivalStats"
-        },
-        "recordings": {
-          "items": {
-            "$ref": "#/components/schemas/Recording"
-          },
-          "title": "Recordings",
-          "type": "array"
-        },
-        "them": {
-          "$ref": "#/components/schemas/RivalStats"
+          "type": "array",
+          "title": "History"
         },
         "topics": {
           "items": {
             "$ref": "#/components/schemas/Subject"
           },
-          "title": "Topics",
-          "type": "array"
+          "type": "array",
+          "title": "Topics"
+        },
+        "commonFormulaIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Commonformulaids"
         }
       },
+      "type": "object",
       "required": [
         "friend",
         "me",
@@ -487,21 +379,309 @@
         "draws",
         "history",
         "topics",
-        "commonFormulaIds",
-        "recordings"
+        "commonFormulaIds"
       ],
-      "title": "Comparison",
-      "type": "object"
+      "title": "Comparison"
+    },
+    "DuelHistoryDetail": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Id"
+        },
+        "playedAt": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Playedat"
+        },
+        "format": {
+          "type": "string",
+          "title": "Format"
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Topic"
+        },
+        "opponentName": {
+          "type": "string",
+          "title": "Opponentname"
+        },
+        "myScore": {
+          "type": "integer",
+          "title": "Myscore"
+        },
+        "theirScore": {
+          "type": "integer",
+          "title": "Theirscore"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Delta"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "win",
+            "loss",
+            "draw"
+          ],
+          "title": "Outcome"
+        },
+        "rounds": {
+          "items": {
+            "$ref": "#/components/schemas/DuelHistoryRound"
+          },
+          "type": "array",
+          "title": "Rounds"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "playedAt",
+        "format",
+        "topic",
+        "opponentName",
+        "myScore",
+        "theirScore",
+        "delta",
+        "outcome",
+        "rounds"
+      ],
+      "title": "DuelHistoryDetail"
+    },
+    "DuelHistoryItem": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Id"
+        },
+        "playedAt": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Playedat"
+        },
+        "format": {
+          "type": "string",
+          "title": "Format"
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Topic"
+        },
+        "opponentName": {
+          "type": "string",
+          "title": "Opponentname"
+        },
+        "opponentRating": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Opponentrating"
+        },
+        "myScore": {
+          "type": "integer",
+          "title": "Myscore"
+        },
+        "theirScore": {
+          "type": "integer",
+          "title": "Theirscore"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Delta"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "win",
+            "loss",
+            "draw"
+          ],
+          "title": "Outcome"
+        },
+        "answered": {
+          "type": "integer",
+          "title": "Answered"
+        },
+        "mistakes": {
+          "type": "integer",
+          "title": "Mistakes"
+        },
+        "hasDetail": {
+          "type": "boolean",
+          "title": "Hasdetail"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "playedAt",
+        "format",
+        "topic",
+        "opponentName",
+        "opponentRating",
+        "myScore",
+        "theirScore",
+        "delta",
+        "outcome",
+        "answered",
+        "mistakes",
+        "hasDetail"
+      ],
+      "title": "DuelHistoryItem"
+    },
+    "DuelHistoryList": {
+      "properties": {
+        "matches": {
+          "items": {
+            "$ref": "#/components/schemas/DuelHistoryItem"
+          },
+          "type": "array",
+          "title": "Matches"
+        }
+      },
+      "type": "object",
+      "required": [
+        "matches"
+      ],
+      "title": "DuelHistoryList"
+    },
+    "DuelHistoryRound": {
+      "properties": {
+        "index": {
+          "type": "integer",
+          "title": "Index"
+        },
+        "stem": {
+          "type": "string",
+          "title": "Stem"
+        },
+        "expected": {
+          "type": "string",
+          "title": "Expected"
+        },
+        "formulaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Formulaid"
+        },
+        "myChoice": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mychoice"
+        },
+        "myCorrect": {
+          "type": "boolean",
+          "title": "Mycorrect",
+          "default": false
+        },
+        "myElapsedMs": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Myelapsedms"
+        },
+        "theirChoice": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Theirchoice"
+        },
+        "theirCorrect": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Theircorrect"
+        },
+        "theirElapsedMs": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Theirelapsedms"
+        }
+      },
+      "type": "object",
+      "required": [
+        "index",
+        "stem",
+        "expected"
+      ],
+      "title": "DuelHistoryRound"
     },
     "Encounter": {
       "properties": {
-        "delta": {
-          "title": "Delta",
-          "type": "integer"
-        },
-        "format": {
-          "title": "Format",
-          "type": "string"
+        "playedAt": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Playedat"
         },
         "mode": {
           "anyOf": [
@@ -514,18 +694,9 @@
           ],
           "title": "Mode"
         },
-        "myScore": {
-          "title": "Myscore",
-          "type": "integer"
-        },
-        "playedAt": {
-          "format": "date-time",
-          "title": "Playedat",
-          "type": "string"
-        },
-        "theirScore": {
-          "title": "Theirscore",
-          "type": "integer"
+        "format": {
+          "type": "string",
+          "title": "Format"
         },
         "topic": {
           "anyOf": [
@@ -537,8 +708,21 @@
             }
           ],
           "title": "Topic"
+        },
+        "myScore": {
+          "type": "integer",
+          "title": "Myscore"
+        },
+        "theirScore": {
+          "type": "integer",
+          "title": "Theirscore"
+        },
+        "delta": {
+          "type": "integer",
+          "title": "Delta"
         }
       },
+      "type": "object",
       "required": [
         "playedAt",
         "mode",
@@ -548,349 +732,151 @@
         "theirScore",
         "delta"
       ],
-      "title": "Encounter",
-      "type": "object"
+      "title": "Encounter"
     },
     "FormulaOption": {
       "properties": {
         "formulaId": {
-          "title": "Formulaid",
-          "type": "string"
-        },
-        "level": {
-          "title": "Level",
-          "type": "integer"
+          "type": "string",
+          "title": "Formulaid"
         },
         "stem": {
-          "title": "Stem",
-          "type": "string"
+          "type": "string",
+          "title": "Stem"
+        },
+        "level": {
+          "type": "integer",
+          "title": "Level"
         }
       },
+      "type": "object",
       "required": [
         "formulaId",
         "stem",
         "level"
       ],
-      "title": "FormulaOption",
-      "type": "object"
+      "title": "FormulaOption"
     },
     "Friends": {
       "properties": {
-        "friends": {
-          "items": {
-            "$ref": "#/components/schemas/Peer"
-          },
-          "title": "Friends",
-          "type": "array"
-        },
         "incoming": {
           "items": {
             "$ref": "#/components/schemas/Peer"
           },
-          "title": "Incoming",
-          "type": "array"
+          "type": "array",
+          "title": "Incoming"
         },
         "outgoing": {
           "items": {
             "$ref": "#/components/schemas/Peer"
           },
-          "title": "Outgoing",
-          "type": "array"
+          "type": "array",
+          "title": "Outgoing"
+        },
+        "friends": {
+          "items": {
+            "$ref": "#/components/schemas/Peer"
+          },
+          "type": "array",
+          "title": "Friends"
         },
         "weakFormulaIds": {
           "items": {
             "type": "string"
           },
-          "title": "Weakformulaids",
-          "type": "array"
+          "type": "array",
+          "title": "Weakformulaids"
         }
       },
+      "type": "object",
       "required": [
         "incoming",
         "outgoing",
         "friends",
         "weakFormulaIds"
       ],
-      "title": "Friends",
-      "type": "object"
+      "title": "Friends"
     },
     "Invite": {
       "properties": {
         "username": {
+          "type": "string",
           "maxLength": 32,
           "minLength": 3,
-          "title": "Username",
-          "type": "string"
+          "title": "Username"
         }
       },
+      "type": "object",
       "required": [
         "username"
       ],
-      "title": "Invite",
-      "type": "object"
-    },
-    "League": {
-      "enum": [
-        "bronze",
-        "silver",
-        "gold",
-        "diamond",
-        "grandmaster"
-      ],
-      "type": "string"
+      "title": "Invite"
     },
     "Peer": {
       "properties": {
+        "uid": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Uid"
+        },
         "callsign": {
-          "title": "Callsign",
-          "type": "string"
+          "type": "string",
+          "title": "Callsign"
         },
         "rating": {
-          "title": "Rating",
-          "type": "integer"
-        },
-        "uid": {
-          "format": "uuid",
-          "title": "Uid",
-          "type": "string"
+          "type": "integer",
+          "title": "Rating"
         }
       },
+      "type": "object",
       "required": [
         "uid",
         "callsign",
         "rating"
       ],
-      "title": "Peer",
-      "type": "object"
-    },
-    "Recording": {
-      "properties": {
-        "id": {
-          "format": "uuid",
-          "title": "Id",
-          "type": "string"
-        },
-        "playedAt": {
-          "format": "date-time",
-          "title": "Playedat",
-          "type": "string"
-        },
-        "rounds": {
-          "title": "Rounds",
-          "type": "integer"
-        },
-        "score": {
-          "title": "Score",
-          "type": "integer"
-        },
-        "seconds": {
-          "title": "Seconds",
-          "type": "integer"
-        },
-        "shared": {
-          "title": "Shared",
-          "type": "boolean"
-        },
-        "topic": {
-          "title": "Topic",
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "playedAt",
-        "topic",
-        "rounds",
-        "seconds",
-        "score",
-        "shared"
-      ],
-      "title": "Recording",
-      "type": "object"
-    },
-    "Recordings": {
-      "properties": {
-        "recordings": {
-          "items": {
-            "$ref": "#/components/schemas/Recording"
-          },
-          "title": "Recordings",
-          "type": "array"
-        }
-      },
-      "required": [
-        "recordings"
-      ],
-      "title": "Recordings",
-      "type": "object"
+      "title": "Peer"
     },
     "RivalStats": {
       "properties": {
-        "bestStreak": {
-          "default": 0,
-          "title": "Beststreak",
-          "type": "integer"
+        "wins": {
+          "type": "integer",
+          "title": "Wins",
+          "default": 0
         },
         "streak": {
-          "default": 0,
+          "type": "integer",
           "title": "Streak",
-          "type": "integer"
+          "default": 0
         },
-        "wins": {
-          "default": 0,
-          "title": "Wins",
-          "type": "integer"
+        "bestStreak": {
+          "type": "integer",
+          "title": "Beststreak",
+          "default": 0
         }
       },
-      "title": "RivalStats",
-      "type": "object"
-    },
-    "Season": {
-      "properties": {
-        "board": {
-          "items": {
-            "$ref": "#/components/schemas/SeasonStanding"
-          },
-          "title": "Board",
-          "type": "array"
-        },
-        "endsAt": {
-          "format": "date-time",
-          "title": "Endsat",
-          "type": "string"
-        },
-        "id": {
-          "title": "Id",
-          "type": "string"
-        },
-        "me": {
-          "anyOf": [
-            {
-              "$ref": "#/components/schemas/SeasonStanding"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "nextId": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Nextid"
-        },
-        "previousId": {
-          "title": "Previousid",
-          "type": "string"
-        },
-        "startsAt": {
-          "format": "date-time",
-          "title": "Startsat",
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "startsAt",
-        "endsAt",
-        "previousId",
-        "nextId",
-        "board",
-        "me"
-      ],
-      "title": "Season",
-      "type": "object"
-    },
-    "SeasonStanding": {
-      "properties": {
-        "callsign": {
-          "title": "Callsign",
-          "type": "string"
-        },
-        "draws": {
-          "title": "Draws",
-          "type": "integer"
-        },
-        "isYou": {
-          "title": "Isyou",
-          "type": "boolean"
-        },
-        "league": {
-          "$ref": "#/components/schemas/League"
-        },
-        "losses": {
-          "title": "Losses",
-          "type": "integer"
-        },
-        "matches": {
-          "title": "Matches",
-          "type": "integer"
-        },
-        "place": {
-          "title": "Place",
-          "type": "integer"
-        },
-        "points": {
-          "title": "Points",
-          "type": "integer"
-        },
-        "wins": {
-          "title": "Wins",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "place",
-        "callsign",
-        "league",
-        "points",
-        "wins",
-        "draws",
-        "losses",
-        "matches",
-        "isYou"
-      ],
-      "title": "SeasonStanding",
-      "type": "object"
-    },
-    "Sharing": {
-      "properties": {
-        "shared": {
-          "title": "Shared",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "shared"
-      ],
-      "title": "Sharing",
-      "type": "object"
+      "type": "object",
+      "title": "RivalStats"
     },
     "Subject": {
       "properties": {
+        "topic": {
+          "type": "string",
+          "title": "Topic"
+        },
         "mine": {
           "$ref": "#/components/schemas/Accuracy"
         },
         "theirs": {
           "$ref": "#/components/schemas/Accuracy"
-        },
-        "topic": {
-          "title": "Topic",
-          "type": "string"
         }
       },
+      "type": "object",
       "required": [
         "topic",
         "mine",
         "theirs"
       ],
-      "title": "Subject",
-      "type": "object"
+      "title": "Subject"
     },
     "Weaknesses": {
       "properties": {
@@ -898,15 +884,65 @@
           "items": {
             "type": "string"
           },
+          "type": "array",
           "maxItems": 1000,
-          "title": "Formulaids",
-          "type": "array"
+          "title": "Formulaids"
         }
       },
+      "type": "object",
       "required": [
         "formulaIds"
       ],
-      "title": "Weaknesses",
+      "title": "Weaknesses"
+    }
+  },
+  "battle": {
+    "settings": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PracticeView"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "PracticeView": {
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "integer"
+        },
+        "rounds": {
+          "title": "Rounds",
+          "type": "integer"
+        },
+        "formulaIds": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Formulaids",
+          "type": "array"
+        },
+        "ranked": {
+          "const": false,
+          "default": false,
+          "title": "Ranked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "seconds",
+        "rounds",
+        "formulaIds"
+      ],
+      "title": "PracticeView",
       "type": "object"
     }
   }

@@ -21,9 +21,8 @@ async def test_stale_tab_cannot_read_or_change_another_players_private_state(
         ('POST', ratings + '/start', None),
         ('POST', ratings + '/answer', {'day': '2026-05-05', 'index': 0, 'choice': 1}),
         ('POST', '/api/auth/logout', None),
-        ('GET', matches + '/season', None),
         ('GET', matches + '/friends', None),
-        ('GET', matches + '/recordings', None),
+        ('GET', matches + '/history', None),
         ('PUT', matches + '/weaknesses', {'formulaIds': ['m-fsu-1']}),
         ('POST', matches + '/friends', {'username': previous['username']}),
     ]:

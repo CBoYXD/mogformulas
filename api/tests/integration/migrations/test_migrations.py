@@ -135,7 +135,7 @@ def test_upgrade_from_baseline_keeps_accounts_ratings_and_legacy_matches(migrati
         migration_url,
         'SELECT world, format, winner_team_id, player_count FROM team_matches WHERE id = %s',
         (seeded['match'],),
-    ) == [('sapper', None, 'alpha', 2)]
+    ) == [('classic', None, 'alpha', 2)]
     assert fetch(
         migration_url,
         'SELECT team_id, callsign, score, rating_delta, rating_after'
@@ -155,7 +155,7 @@ def test_downgrade_and_upgrade_again_keeps_rating_and_legacy_data(migration_url:
         migration_url, 'SELECT rating_points FROM online_ratings WHERE user_id = %s', (seeded['user'],)
     ) == [(1100,)]
     assert fetch(migration_url, 'SELECT world FROM team_matches WHERE id = %s', (seeded['match'],)) == [
-        ('sapper',)
+        ('classic',)
     ]
 
     command.upgrade(config, HEAD)

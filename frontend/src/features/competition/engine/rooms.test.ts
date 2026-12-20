@@ -4,7 +4,7 @@ import type { RoomCatalog } from '../../../types/competition';
 import type { RoomSettings } from '../../../types/battle';
 import type { SrsRecord } from '../../../types/curriculum';
 import { roomError, suggestWeaknesses, filterCatalog } from './rooms';
-import { accuracy, comparedSubjects, playedAt, seasonTitle, topicName } from './results';
+import { accuracy, comparedSubjects, playedAt, topicName } from './results';
 
 const ids = ['m-trig-a8', 'm-fsu-3', 'm-int-19'];
 const rules: RoomCatalog = {
@@ -83,6 +83,5 @@ test('empty histories are distinct from zero accuracy and season dates use Kyiv 
   assert.equal(accuracy({ answered: 3, correct: 2 }), 67);
   assert.equal(topicName('physics'), 'Фізика');
   assert.equal(topicName('geometry'), 'Геометрія');
-  assert.match(seasonTitle('2027-01'), /Січень.*2027/);
   assert.match(playedAt('2026-12-31T22:30:00Z'), /2027.*00:30/);
 });

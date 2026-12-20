@@ -1,24 +1,3 @@
-export type League = 'bronze' | 'silver' | 'gold' | 'diamond' | 'grandmaster';
-export interface Standing {
-  place: number;
-  callsign: string;
-  league: League;
-  points: number;
-  wins: number;
-  draws: number;
-  losses: number;
-  matches: number;
-  isYou: boolean;
-}
-export interface Season {
-  id: string;
-  startsAt: string;
-  endsAt: string;
-  previousId: string;
-  nextId: string | null;
-  board: Standing[];
-  me: Standing | null;
-}
 export interface Peer {
   uid: string;
   callsign: string;
@@ -29,15 +8,6 @@ export interface FriendList {
   outgoing: Peer[];
   friends: Peer[];
   weakFormulaIds: string[];
-}
-export interface Recording {
-  id: string;
-  playedAt: string;
-  topic: string;
-  rounds: number;
-  seconds: number;
-  score: number;
-  shared: boolean;
 }
 export interface RivalStats {
   wins: number;
@@ -70,7 +40,6 @@ export interface Comparison {
   history: Encounter[];
   topics: TopicComparison[];
   commonFormulaIds: string[];
-  recordings: Recording[];
 }
 export interface FormulaOption {
   formulaId: string;
@@ -82,4 +51,46 @@ export interface RoomCatalog {
   minSeconds: number;
   maxSeconds: number;
   maxRounds: number;
+}
+export interface DuelHistoryItem {
+  id: string;
+  playedAt: string;
+  format: string;
+  topic: string | null;
+  opponentName: string;
+  opponentRating: number | null;
+  myScore: number;
+  theirScore: number;
+  delta: number | null;
+  outcome: 'win' | 'loss' | 'draw';
+  answered: number;
+  mistakes: number;
+  hasDetail: boolean;
+}
+export interface DuelHistoryList {
+  matches: DuelHistoryItem[];
+}
+export interface DuelHistoryRound {
+  index: number;
+  stem: string;
+  expected: string;
+  formulaId?: string | null;
+  myChoice: string | null;
+  myCorrect: boolean;
+  myElapsedMs: number | null;
+  theirChoice: string | null;
+  theirCorrect: boolean | null;
+  theirElapsedMs: number | null;
+}
+export interface DuelHistoryDetail {
+  id: string;
+  playedAt: string;
+  format: string;
+  topic: string | null;
+  opponentName: string;
+  myScore: number;
+  theirScore: number;
+  delta: number | null;
+  outcome: 'win' | 'loss' | 'draw';
+  rounds: DuelHistoryRound[];
 }

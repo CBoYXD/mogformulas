@@ -18,7 +18,7 @@ async def test_register_returns_account_and_sets_cookie(client: AsyncClient) -> 
     body = response.json()
     assert body['username'] == 'ivan_1'
     assert body['callsign'] == 'Іван Тест'
-    assert body['preferredWorld'] == 'sapper'
+    assert body['preferredWorld'] == 'classic'
     assert body['offline'] == {
         'totalScore': 0,
         'bestScore': 0,
