@@ -13,7 +13,7 @@ export async function authenticate(
   player: ReturnType<typeof account>,
   mode: 'register' | 'login' = 'register',
 ) {
-  await page.getByRole('button', { name: 'Увійти', exact: true }).click();
+  await page.getByRole('button', { name: 'Увійти', exact: true }).first().click();
   const dialog = page.getByRole('dialog');
   if (mode === 'register') {
     await dialog.getByRole('button', { name: /Немає акаунта/ }).click();
@@ -36,7 +36,7 @@ export async function authenticate(
 export async function signOut(page: Page) {
   await page.getByRole('button', { name: 'Відкрити профіль гравця' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Вийти', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Увійти', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Увійти', exact: true }).first()).toBeVisible();
   expect((await page.request.get('/api/auth/me')).status()).toBe(401);
 }
 

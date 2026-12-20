@@ -38,11 +38,13 @@ async function finish(page: Page, result: string) {
   await assertFits(page);
 }
 
-test('three keyboard-accessible categories retain the original classic and treasure screens', async ({
+test('two keyboard-accessible categories retain classic and arcade screens without removed modes', async ({
   page,
 }) => {
   await page.goto('/#games');
-  await expect(tab(page, 'Навчання')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab')).toHaveCount(2);
+  await expect(tab(page, 'Вправи')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('daily-puzzle-card')).toBeVisible();
   await page.getByRole('button', { name: /Увімкнути .* тему/ }).click();
   await page.setViewportSize({ width: 320, height: 700 });
   await assertFits(page);
@@ -50,19 +52,22 @@ test('three keyboard-accessible categories retain the original classic and treas
   await expect(page.locator('.mg-play[data-mode="classic"]')).toBeVisible();
   await expect(button(page, 'Розпочати')).toBeEnabled();
   await button(page, 'До вибору режиму').click();
-  await tab(page, 'Навчання').press('ArrowRight');
+  await tab(page, 'Вправи').press('ArrowRight');
   await expect(tab(page, 'Аркада')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('button[data-mode="treasure"]')).toHaveCount(0);
   await assertFits(page);
-  await page.locator('button[data-mode="treasure"]').click();
-  await expect(page).toHaveURL(/#games\/treasure$/);
-  await expect(button(page, 'Зіграти вдвох')).toBeVisible();
+  await page.locator('button[data-mode="blitz"]').click();
+  await expect(page).toHaveURL(/#games\/blitz$/);
+  await expect(button(page, 'Розпочати')).toBeVisible();
+  await expect(button(page, 'Рейтингова хвилина')).toBeVisible();
   await button(page, 'До вибору режиму').click();
   await expect(tab(page, 'Аркада')).toHaveAttribute('aria-selected', 'true');
-  await tab(page, 'Змагання').click();
-  await expect(page.getByRole('button', { name: /Рейтингова хвилина/ })).toBeVisible();
-  await assertFits(page);
-  await page.getByRole('button', { name: /Власна кімната/ }).click();
-  await expect(page).toHaveURL(/#duels\/room$/);
+  await tab(page, 'Аркада').press('ArrowLeft');
+  await expect(tab(page, 'Вправи')).toHaveAttribute('aria-selected', 'true');
+  await tab(page, 'Аркада').click();
+  await page.locator('button[data-mode="blitz"]').click();
+  await button(page, 'Рейтингова хвилина').click();
+  await expect(page).toHaveURL(/#leaderboard\/minute$/);
 });
 
 test('missing pieces hide after preview and a direct passport check starts closed-book', async ({
@@ -87,7 +92,8 @@ test('missing pieces hide after preview and a direct passport check starts close
   await page.getByRole('dialog').getByRole('button', { name: 'Вийти', exact: true }).click();
   await expect(page).toHaveURL(/#games$/);
   expect(await records(page)).toEqual({});
-  await page.getByRole('button', { name: /Паспорти формул/ }).click();
+  await button(page, 'Прогрес').click();
+  await button(page, 'Пам’ять').click();
   await page.getByRole('searchbox', { name: 'Знайти формулу' }).fill('Косинус подвійного кута');
   await button(page, 'Косинус подвійного кута (основна форма) · Незнайома').click();
   await expect(page).toHaveURL(/#progress\/memory\/m-trig-a8$/);
@@ -302,10 +308,11 @@ test('marathon fails immediately, then covers every formula in a successful rema
   await page.goto('/#progress/profile');
   await button(page, 'Лавр').click();
   await expect(page.locator('.mf-identity .mf-avatar[data-border="laurel"]')).toBeVisible();
-  await page.goto('/#games/treasure');
-  await expect(page.locator('.mg-guide svg .mf-laurel')).toBeVisible();
   await page.reload();
-  await expect(page.locator('.mg-guide svg .mf-laurel')).toBeVisible();
+  await expect(page.locator('.mf-identity .mf-avatar[data-border="laurel"]')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Відкрити профіль гравця' }).locator('.mf-avatar'),
+  ).toHaveAttribute('data-border', 'laurel');
 });
 
 test('long systems, fractions and multiple equalities fit a narrow screen without animation', async ({
@@ -354,77 +361,4 @@ test('long systems, fractions and multiple equalities fit a narrow screen withou
       );
     expect(oversized).toEqual([]);
   }
-});
-
-test.describe('treasure on touch screens', () => {
-  test.use({ hasTouch: true, viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' });
-
-  test('three new answers earn a catch, one missed card returns and coins persist once', async ({
-    page,
-  }) => {
-    await page.goto('/#games/treasure');
-    await page.locator('.mg-settings select').first().selectOption('physics');
-    await page.locator('.mg-settings select').last().selectOption('phy-media');
-    await expect(page.locator('.mg-settings')).toContainText('Формул у наборі — 4');
-    await button(page, 'Розпочати').tap();
-
-    const titles: string[] = [];
-    const prompt = page.locator('#vault-prompt');
-    const options = page.locator('.vault-options button:enabled');
-    async function question() {
-      await expect(options).toHaveCount(4);
-      const title = await prompt.innerText();
-      const card = media.find((f) => f.title === title);
-      expect(card).toBeDefined();
-      const labels = await options.evaluateAll((buttons) =>
-        buttons.map((b) => b.querySelector('annotation')?.textContent),
-      );
-      const slot = labels.indexOf(card!.latex);
-      expect(slot).toBeGreaterThanOrEqual(0);
-      return { title, slot, id: card!.id };
-    }
-
-    const missed = await question();
-    titles.push(missed.title);
-    await assertFits(page);
-    await options.nth((missed.slot + 1) % 4).tap();
-    for (let n = 0; n < 3; n++) {
-      const next = await question();
-      expect(titles).not.toContain(next.title);
-      titles.push(next.title);
-      await expect(page.locator('.vault-charge')).toHaveAttribute(
-        'aria-label',
-        'До збору · ' + n + ' із 3',
-      );
-      await options.nth(next.slot).tap();
-    }
-
-    await expect(page.locator('.mcf-catch')).toBeVisible();
-    await assertFits(page);
-    await page.getByRole('button', { name: /^Корона,/ }).tap();
-    await expect(page.locator('.vault-total')).toHaveAttribute('aria-label', 'Ваші бали · 150');
-    const retry = await question();
-    expect(retry.title).toBe(missed.title);
-    expect(retry.slot).not.toBe(missed.slot);
-    await expect(page.locator('.vault-number')).toContainText('Ще одна спроба');
-    await options.nth(retry.slot).tap();
-
-    const result = page.locator('.vault-results');
-    await expect(result).toContainText(
-      'Правильних відповідей — 4 з 5 · Зборів — 1 · Виправлено — 1',
-    );
-    await expect(result).toContainText('+7 до гаманця');
-    await expect(result).not.toContainText('Повторити невивчені');
-    expect((await records(page))[missed.id]).toMatchObject({ wrongCount: 1, correctCount: 1 });
-    await button(page, 'Зіграти ще раз').tap();
-    await expect(prompt).toBeVisible();
-    await expect(prompt).not.toHaveText(missed.title);
-    await page.reload();
-    await expect(button(page, 'Розпочати')).toBeVisible();
-    expect(
-      await page.evaluate(() =>
-        JSON.parse(localStorage.getItem('mogformulas.games.v1.guest') ?? '{}'),
-      ),
-    ).toMatchObject({ gold: 7, treasure: 150 });
-  });
 });

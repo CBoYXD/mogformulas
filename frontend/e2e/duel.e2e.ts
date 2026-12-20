@@ -46,13 +46,13 @@ test('classic duel keeps the seat through disconnect and settles exactly once', 
       b = await mobile.newPage();
     const host = observe(a),
       guest = observe(b);
-    await Promise.all([a.goto('/#duels'), b.goto('/#duels')]);
+    await Promise.all([a.goto('/#duels/online'), b.goto('/#duels/online')]);
     const [winner, loser] = await Promise.all([
       authenticate(a, account('Олег')),
       authenticate(b, account('Олеся')),
     ]);
     for (const p of [a, b]) await expect(button(p, 'Створити кімнату')).toBeEnabled();
-    await a.getByTestId('world-card-classic').click();
+    await expect(a.getByTestId('duel-format-duel')).toHaveAttribute('aria-pressed', 'true');
     await a.getByTestId('duel-topic-trigonometry').click();
     await a.getByTestId('duel-diff-easy').click();
     await button(a, 'Створити кімнату').click();

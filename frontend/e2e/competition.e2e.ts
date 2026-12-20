@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { account, authenticate, assertFits, readDatabase, signOut } from './accounts';
 import type { BattleView, ServerFrame } from '../src/types/battle';
-import type { Comparison, FriendList, Recording, Season } from '../src/types/competition';
+import type {
+  Comparison,
+  DuelHistoryDetail,
+  DuelHistoryList,
+  FriendList,
+} from '../src/types/competition';
 
 async function register(page: Page, name: string) {
   const tag = randomUUID().slice(0, 8);
@@ -58,7 +63,7 @@ test('real queue cancellation and private waiting room survive a reload without 
     if (socket.url().endsWith('/ws/team'))
       socket.on('framesent', (event) => sent.push(JSON.parse(event.payload.toString())));
   });
-  await page.goto('/#duels');
+  await page.goto('/#duels/online');
   await page.getByRole('button', { name: /Знайти суперника/ }).click();
   await button(page, 'Скасувати пошук').click();
   await button(page, 'Створити кімнату').click();
@@ -69,7 +74,7 @@ test('real queue cancellation and private waiting room survive a reload without 
   await page.reload();
   await expect(room).toContainText(code);
   await button(page, 'Покинути кімнату').click();
-  await expect(button(page, 'Створити кімнату')).toBeEnabled();
+  await expect(page.getByTestId('duel-page-online')).toBeVisible();
   const standard = { format: 'duel', mode: 'classic', topic: 'all', difficulty: 'medium' };
   await expect.poll(() => sent.map((frame) => frame.type)).toContain('leave_room');
   expect(sent.filter((frame) => frame.type !== 'hello' && frame.type !== 'resume')).toEqual([
@@ -79,8 +84,10 @@ test('real queue cancellation and private waiting room survive a reload without 
     { type: 'leave_room' },
   ]);
   await page.reload();
-  await expect(button(page, 'Створити кімнату')).toBeEnabled();
+  await expect(page.getByTestId('duel-page-online')).toBeVisible();
   expect(sent.at(-1)?.type).toBe('hello');
+  await page.getByTestId('duel-page-online').click();
+  await expect(button(page, 'Створити кімнату')).toBeEnabled();
 });
 
 async function read<T>(page: Page, path: string): Promise<T> {
@@ -104,11 +111,11 @@ function snapshots(page: Page) {
 
 async function makeFriends(first: Page, other: Page) {
   const [one, two] = await Promise.all([register(first, 'Штурман'), register(other, 'Ліра')]);
-  await first.goto('/#duels/friends');
+  await first.goto('/#friends');
   await first.getByLabel('Логін друга').fill(two.username);
   await button(first, 'Запросити').click();
   await expect(first.getByText('Запит надіслано.')).toBeVisible();
-  await other.goto('/#duels/friends');
+  await other.goto('/#friends');
   await button(other, 'Прийняти').click();
   await expect(other.getByRole('heading', { name: 'Ви та ' + one.callsign })).toBeVisible();
   await button(first, 'Оновити запити').click();
@@ -116,14 +123,24 @@ async function makeFriends(first: Page, other: Page) {
   return { one, two };
 }
 
-async function joinFriend(host: Page, guest: Page, entry: 'play' | 'room' = 'play') {
+async function joinFriend(
+  host: Page,
+  guest: Page,
+  entry: 'online' | 'friend' = 'friend',
+  beforeReady?: () => Promise<void>,
+) {
   const room = host.getByText(/^Кімната [A-Z0-9]{6}/);
   await expect(room).toBeVisible();
   const code = (await room.innerText()).split(' ')[1];
-  await guest.getByTestId('duel-page-' + entry).click();
+  const entryButton = guest.getByTestId('duel-page-' + entry);
+  if (!(await entryButton.isVisible())) {
+    await button(guest, 'Грати').click();
+  }
+  await entryButton.click();
   await guest.getByLabel('Код кімнати від друга').fill(code);
   await button(guest, 'Приєднатися').click();
   await expect(guest.getByText(/^Кімната [A-Z0-9]{6}/)).toContainText(code);
+  if (beforeReady) await beforeReady();
   await Promise.all([button(host, 'Я готовий').click(), button(guest, 'Я готовий').click()]);
 }
 
@@ -144,7 +161,7 @@ async function answerTogether(first: Page, other: Page, rounds: number) {
 
 async function returnToLobby(...players: Page[]) {
   await Promise.all(players.map((page) => button(page, 'Назад до лобі').click()));
-  for (const page of players) await expect(page.getByTestId('duel-page-play')).toBeVisible();
+  for (const page of players) await expect(page.getByTestId('duel-page-online')).toBeVisible();
 }
 
 async function chooseWeakness(page: Page, extra: string) {
@@ -187,8 +204,9 @@ test('friends can train on shared weaknesses and exact custom decks without affe
   });
   await expect(page.getByText('Тренування завершено. Рейтинг не змінився.')).toBeVisible();
   await returnToLobby(page, friend);
-  await page.getByTestId('duel-page-room').click();
-  await expect(page).toHaveURL(/#duels\/room$/);
+  await page.getByTestId('duel-page-friend').click();
+  await expect(page).toHaveURL(/#duels\/friend$/);
+  await page.getByTestId('custom-room-toggle').click();
   await page
     .getByRole('searchbox', { name: 'Пошук у списку формул' })
     .fill('косинус подвійного кута');
@@ -202,8 +220,9 @@ test('friends can train on shared weaknesses and exact custom decks without affe
   await expect(create).toBeDisabled();
   await page.getByLabel('Секунд на раунд').fill('9');
   await create.click();
-  await joinFriend(page, friend, 'room');
-  await expect(friend.getByText(/Раундів · 2. Час на відповідь · 9 с/)).toBeVisible();
+  await joinFriend(page, friend, 'friend', async () => {
+    await expect(friend.getByText(/Раундів · 2. Час на відповідь · 9 с/)).toBeVisible();
+  });
   await answerTogether(page, friend, 2);
   const last = events.at(-1);
   expect(last?.settings).toMatchObject({ kind: 'custom', seconds: 9, rounds: 2, ranked: false });
@@ -230,8 +249,8 @@ test('friends can train on shared weaknesses and exact custom decks without affe
   await expect(page.locator('main[data-kind="custom"][data-status="finished"]')).toBeVisible();
   expect(events.at(-1)?.settings).toEqual(last?.settings);
   expect(await progress()).toEqual(expected);
-  // Both practice matches are saved for head-to-head history. Fresh practice-only
-  // accounts must have no online_ratings row and no rating delta.
+  // Both practice matches are saved for head-to-head history and game review.
+  // Fresh practice-only accounts must have no online_ratings row and no rating delta.
   for (const kind of ['weakness', 'custom']) {
     const view = events.find(
       (match) => match.status === 'finished' && match.settings?.kind === kind,
@@ -253,13 +272,20 @@ test('friends can train on shared weaknesses and exact custom decks without affe
   ]);
   expect(comparison.topics.find((t) => t.topic === 'trigonometry')?.mine.answered).toBe(2);
   expect(comparison.them.wins + comparison.me.wins + comparison.draws).toBe(2);
+
+  const history = await read<DuelHistoryList>(page, 'history');
+  expect(history.matches).toHaveLength(2);
+  expect(history.matches.every((match) => match.delta === null)).toBe(true);
+  const detail = await read<DuelHistoryDetail>(page, 'history/' + history.matches[0].id);
+  expect(detail.rounds).toHaveLength(2);
+
   for (const player of [page, friend]) {
     const profile = await (await player.request.get('/api/auth/me')).json();
     expect(profile.online).toMatchObject({ matchesPlayed: 0, ratingPoints: 1000 });
-    expect((await read<Season>(player, 'season')).me).toBeNull();
   }
   await returnToLobby(page, friend);
-  await friend.getByTestId('duel-page-friends').click();
+  await button(friend, 'Друзі').click();
+  await expect(friend).toHaveURL(/#friends$/);
   await expect(friend.getByText('Тригонометрія', { exact: true })).toBeVisible();
   await expect(friend.getByText('Без ELO', { exact: true })).toHaveCount(2);
   await assertFits(friend);
@@ -274,82 +300,60 @@ test('friends can train on shared weaknesses and exact custom decks without affe
   await friend.close();
 });
 
-test('a shared recording repeats a real friend’s questions and score without another ranked match', async ({
+test('unranked bot battles record unified match history and game review without changing ELO', async ({
   page,
-  browser,
-  baseURL,
 }) => {
-  // The ordinary server runs two eight-round matches, each with 3 seconds of reveal per round.
-  test.setTimeout(105_000);
-  const friend = await browser.newPage({ baseURL });
-  const events = snapshots(page);
-  const { two } = await makeFriends(page, friend);
-  await page.getByTestId('duel-page-play').click();
-  await page.getByTestId('world-card-classic').click();
-  await page.getByTestId('duel-topic-trigonometry').click();
-  await button(page, 'Створити кімнату').click();
-  await joinFriend(page, friend);
-  await answerTogether(page, friend, 8);
-  const finished = events.at(-1)!;
-  const ledger = readDatabase('duel', finished.roomCode, String(finished.seed)).sort((a, b) =>
-    String(a.user_id).localeCompare(String(b.user_id)),
-  );
-  expect(ledger).toHaveLength(2);
-  const recorded = finished.result?.seats.find(
-    (seat) => seat.seatIndex !== finished.youSeatIndex,
-  )?.score;
-  expect(recorded).toBeDefined();
-  const original = events.filter(
-    (event) => event.status === 'playing' && event.round && !event.round.revealed,
-  );
-  const summary = await read<Comparison>(page, 'friends/' + two.uid);
-  expect(summary.recordings).toEqual([]);
-  expect(summary.history).toHaveLength(1);
-  await button(friend, 'Мої записи').click();
-  await button(friend, 'Відкрити друзям').click();
-  await expect(friend.getByText('Запис доступний друзям.')).toBeVisible();
-  const published = await read<{ recordings: Recording[] }>(friend, 'recordings');
-  expect(published.recordings).toMatchObject([{ rounds: 8, shared: true, score: recorded }]);
-  await button(page, 'Мої записи').click();
-  await button(page, 'Зіграти з привидом').click();
-  for (let i = 1; i <= 8; i++) {
-    const scene = page.locator('main[data-round="' + i + '"]');
-    await expect(scene.getByTestId('ghost-playback')).toHaveAttribute('data-answered', 'true');
-    const current = events.at(-1)?.round;
-    const source = original.find((match) => match.round?.index === i - 1)?.round;
-    expect(current?.stem).toBe(source?.stem);
-    expect(current?.choices.map((option) => option.label)).toEqual(
-      source?.choices.map((option) => option.label),
-    );
-    expect(current?.id).not.toEqual(source?.id);
-    expect(current?.correctChoiceId).toBeNull();
-    await choice(page, i).click();
+  await register(page, 'Борис');
+  await page.goto('/#duels/unranked');
+  await expect(page.getByRole('button', { name: 'Увійти', exact: true })).toHaveCount(0);
+
+  for (const botId of ['timi', 'olenka', 'maksym', 'sofiia', 'artem', 'newton']) {
+    await expect(page.getByTestId('bot-card-' + botId)).toBeVisible();
   }
-  await expect(page.locator('main[data-kind="ghost"][data-status="finished"]')).toBeVisible();
-  await expect(page.getByTestId('opponent-score')).toHaveText(String(recorded));
-  expect(await page.evaluate(() => sessionStorage.getItem('formulariumBattleResume'))).toBeNull();
-  const playback = events.at(-1)!;
-  expect(readDatabase('duel', playback.roomCode, String(playback.seed))).toEqual([]);
-  expect(
-    readDatabase('duel', finished.roomCode, String(finished.seed)).sort((a, b) =>
-      String(a.user_id).localeCompare(String(b.user_id)),
-    ),
-  ).toEqual(ledger);
-  expect((await read<Comparison>(page, 'friends/' + two.uid)).history).toEqual(summary.history);
-  await returnToLobby(page);
-  await page.getByTestId('duel-page-season').click();
-  const season = await read<Season>(page, 'season');
-  expect(season.me).toMatchObject({ matches: 1, points: 1000 + summary.history[0].delta });
-  await expect(page.getByText(two.callsign, { exact: true })).toBeVisible();
-  await expect(page.getByText('Гросмейстер', { exact: true }).first()).toBeVisible();
-  await button(page, 'Попередній сезон').click();
-  await expect(button(page, 'Наступний сезон')).toBeEnabled();
-  await button(page, 'Наступний сезон').click();
-  await expect(page.getByText(two.callsign, { exact: true })).toBeVisible();
-  await button(friend, 'Закрити доступ').click();
-  await expect(friend.getByText('Доступ закрито.')).toBeVisible();
-  expect((await read<Comparison>(page, 'friends/' + two.uid)).recordings).toEqual([]);
-  await friend.close();
+  await page.getByTestId('duel-format-battle').click();
+  await page.getByTestId('bot-card-newton').click();
+  await page.getByTestId('unranked-topic-trigonometry').click();
+  await page.getByTestId('play-bot-btn').click();
+
+  const finished = page.locator('main[data-kind="bot"][data-status="finished"]');
+  for (let round = 1; round <= 12; round++) {
+    const active = page.locator('main[data-round="' + round + '"]');
+    await expect(finished.or(active)).toBeVisible();
+    if (await finished.isVisible()) break;
+    await active.getByTestId('battle-choice').first().click();
+  }
+  await expect(finished).toBeVisible();
+  await expect(page.getByText('Тренування завершено. Рейтинг не змінився.')).toBeVisible();
+  await expect(button(page, 'Реванш')).toBeVisible();
+
+  await button(page, 'Історія та розбір').click();
+  await expect(page).toHaveURL(/#duels\/history$/);
+  const rows = page.getByTestId('history-row');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Ньютон');
+  await expect(rows.first()).toContainText('Битва');
+
+  await page.getByTestId('history-filter-bot').click();
+  await expect(rows).toHaveCount(1);
+  await page.getByTestId('history-filter-online').click();
+  await expect(rows).toHaveCount(0);
+  await page.getByTestId('history-filter-all').click();
+  await expect(rows).toHaveCount(1);
+
+  await rows.first().click();
+  await expect(page.getByRole('heading', { name: 'Ви vs Ньютон' })).toBeVisible();
+  await expect(page.getByText('Точність матчу')).toBeVisible();
+  await expect(page.getByText('Питання 1')).toBeVisible();
+  await expect(page.getByText('Правильна відповідь').first()).toBeVisible();
+  await assertFits(page);
+
+  await button(page, 'До списку матчів').click();
+  await page.reload();
+  await expect(page.getByTestId('history-row')).toHaveCount(1);
+
+  const profile = await (await page.request.get('/api/auth/me')).json();
+  expect(profile.online).toMatchObject({ matchesPlayed: 0, ratingPoints: 1000 });
+  expect((await read<DuelHistoryList>(page, 'history')).matches).toEqual([]);
 });
 
 test('the mobile light room picker fits the whole catalog and keeps its selection across pages', async ({
@@ -357,7 +361,8 @@ test('the mobile light room picker fits the whole catalog and keeps its selectio
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await register(page, 'Орися');
-  await page.goto('/#duels/room');
+  await page.goto('/#duels/friend');
+  await page.getByTestId('custom-room-toggle').click();
   await button(page, 'Увімкнути світлу тему').click();
   const cards = page.getByRole('checkbox');
   await button(page, 'Обрати формули').click();
@@ -392,7 +397,7 @@ test('the mobile light room picker fits the whole catalog and keeps its selectio
   await assertFits(page);
 });
 
-test('guests may browse seasons without requesting another player’s friends, deck or recordings', async ({
+test('guests can browse play, bots and history without triggering authenticated competition requests', async ({
   page,
 }) => {
   const reads: string[] = [];
@@ -400,15 +405,30 @@ test('guests may browse seasons without requesting another player’s friends, d
     const url = new URL(request.url());
     if (url.pathname.startsWith('/api/competition/')) reads.push(url.pathname);
   });
-  await page.goto('/#duels/season');
-  await expect(page.getByRole('heading', { name: 'Таблиця сезону' })).toBeVisible();
-  for (const target of ['ghost', 'friends', 'room']) {
-    await page.getByTestId('duel-page-' + target).click();
-    await expect(
-      page.getByText('Увійдіть, щоб змагатися з друзями та створювати власні кімнати.'),
-    ).toBeVisible();
-  }
-  expect(new Set(reads)).toEqual(new Set(['/api/competition/season']));
+  await page.goto('/#duels');
+  await expect(page.getByTestId('duel-page-online')).toBeVisible();
+  await page.getByTestId('duel-page-unranked').click();
+  await expect(page).toHaveURL(/#duels\/unranked$/);
+  await expect(page.getByTestId('bot-card-timi')).toBeVisible();
+  await expect(page.getByTestId('play-bot-btn')).toBeEnabled();
+
+  await button(page, 'Назад до «Грати»').click();
+  await page.getByTestId('duel-page-history').click();
+  await expect(page).toHaveURL(/#duels\/history$/);
+  await expect(page.getByText(/Поки що тут порожньо/)).toBeVisible();
+
+  await button(page, 'Назад до «Грати»').click();
+  await page.getByTestId('duel-page-friend').click();
+  await expect(page).toHaveURL(/#duels\/friend$/);
+  await expect(
+    page.getByRole('heading', { name: 'Гра з другом доступна після входу' }),
+  ).toBeVisible();
+
+  await page.goto('/#friends');
+  await expect(page.getByRole('heading', { name: 'Спільнота та порівняння' })).toBeVisible();
+  await expect(button(page, 'Увійти в акаунт')).toBeVisible();
+
+  expect(reads).toEqual([]);
 });
 
 test('signing into a second profile removes the first profile’s rivals and shared selections', async ({
@@ -423,7 +443,7 @@ test('signing into a second profile removes the first profile’s rivals and sha
   await signOut(page);
   await expect(page.getByText(two.callsign, { exact: true })).toHaveCount(0);
   await authenticate(page, account('Софія'));
-  await page.getByTestId('duel-page-friends').click();
+  await expect(page).toHaveURL(/#friends$/);
   await expect(page.getByRole('heading', { name: 'Мої друзі · 0' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Мої слабкі місця · 0' })).toBeVisible();
   await expect(page.getByText(two.callsign, { exact: true })).toHaveCount(0);

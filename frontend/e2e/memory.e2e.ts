@@ -159,7 +159,9 @@ test('unlocked cards, showcase, styling and offline PNG stay with their owner', 
     await expect(button(page, label)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.mf-person')).toContainText('Картограф знань');
   await expect(page.locator('.al-favorite')).toContainText('Косинус подвійного кута');
-  await expect(page.locator('.nav-profile .mf-avatar')).toHaveAttribute('data-border', 'prism');
+  await expect(
+    page.getByRole('button', { name: 'Відкрити профіль гравця' }).locator('.mf-avatar'),
+  ).toHaveAttribute('data-border', 'prism');
   await expect(page.getByLabel('Анімація карток і нагород')).not.toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'mint');
   await expect(page.locator('.mf-preview [data-formula-segment]').first()).toHaveCSS(
