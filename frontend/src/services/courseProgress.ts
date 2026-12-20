@@ -1,5 +1,6 @@
 import { withStorageLock } from './storageLock';
 import { learningKey } from './learningKey';
+import { notifyProgressChanged } from './progressSync';
 import type { CourseProgress, Review } from '../engine/progress/lessons';
 
 const KEY = 'mogformulas.courses.v1';
@@ -41,9 +42,14 @@ export function loadProgress(playerId?: string): CourseProgress {
   return empty;
 }
 
-export function saveProgress(progress: CourseProgress, playerId?: string): boolean {
+export function saveProgress(
+  progress: CourseProgress,
+  playerId?: string,
+  silent = false,
+): boolean {
   try {
     localStorage.setItem(learningKey(KEY, playerId), JSON.stringify(progress));
+    if (!silent) notifyProgressChanged(playerId);
     return true;
   } catch {
     return false;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { soundEngine } from '../../../services/sound';
+import { PROGRESS_SYNCED_EVENT } from '../../../services/progressSync';
 import type { SrsMap } from '../../../types/curriculum';
 import { type Appearance } from '../engine/appearance';
 import { hasLaurel } from '../../memory/engine/report';
@@ -12,6 +13,14 @@ export function useAppearance(owner: string, srs: SrsMap) {
   const earned = useMemo(() => hasLaurel(srs), [srs]);
   const appearance: Appearance =
     state.value.frame === 'laurel' && !earned ? { ...state.value, frame: 'plain' } : state.value;
+  useEffect(() => {
+    const onSynced = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== owner) return;
+      setState(read(owner));
+    };
+    window.addEventListener(PROGRESS_SYNCED_EVENT, onSynced);
+    return () => window.removeEventListener(PROGRESS_SYNCED_EVENT, onSynced);
+  }, [owner]);
   useEffect(() => {
     soundEngine.pack = appearance.sound;
     document.documentElement.dataset.accent = appearance.accent;

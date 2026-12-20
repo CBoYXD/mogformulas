@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { positionFor, resolvePosition } from '../../../data/courses/curriculum';
 import { editProgress, loadProgress, watchCourseProgress } from '../../../services/courseProgress';
+import { PROGRESS_SYNCED_EVENT } from '../../../services/progressSync';
 import {
   completeLesson,
   type CourseProgress,
@@ -40,6 +41,16 @@ export function useCourseReader({
       }),
     [playerId],
   );
+
+  useEffect(() => {
+    const owner = playerId || 'guest';
+    const onSynced = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== owner) return;
+      setProgress(loadProgress(playerId));
+    };
+    window.addEventListener(PROGRESS_SYNCED_EVENT, onSynced);
+    return () => window.removeEventListener(PROGRESS_SYNCED_EVENT, onSynced);
+  }, [playerId]);
 
   function save(edit: (before: CourseProgress) => CourseProgress) {
     const token = ++revision.current;

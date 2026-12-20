@@ -1,4 +1,5 @@
 import { idbGet } from '../../../services/indexedStore';
+import { PROGRESS_SYNCED_EVENT } from '../../../services/progressSync';
 import { loadSrsSync, readSrsCache, saveSrs, srsKey } from '../../../services/storage';
 import { withStorageLock } from '../../../services/storageLock';
 import type { SrsMap } from '../../../types/curriculum';
@@ -39,20 +40,29 @@ export function openReviews(owner: string) {
     if (event.key === key && event.newValue !== null) sync();
   }
 
+  function synced(event: Event) {
+    if ((event as CustomEvent<string>).detail === owner) sync();
+  }
+
   return {
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
       listeners.add(listener);
       if (listeners.size === 1) {
         window.addEventListener('storage', changed);
+        window.addEventListener(PROGRESS_SYNCED_EVENT, synced);
         sync();
       }
       return () => {
         listeners.delete(listener);
-        if (listeners.size === 0) window.removeEventListener('storage', changed);
+        if (listeners.size === 0) {
+          window.removeEventListener('storage', changed);
+          window.removeEventListener(PROGRESS_SYNCED_EVENT, synced);
+        }
       };
     },
     edit: (change: Edit) => sync(change),
+    mergeRemote: (remote: SrsMap) => sync((current) => mergeReviews(current, remote)),
     reset: () => sync(() => ({})),
   };
 }

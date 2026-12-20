@@ -1,5 +1,6 @@
-import { createContext, useContext, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useCallback, type Context, type ReactNode } from 'react';
 import { useAppearance } from '../features/profile/hooks/useAppearance';
+import { useProgressSync } from '../features/profile/hooks/useProgressSync';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { usePlayerProfile } from '../hooks/usePlayerProfile';
 import {
@@ -19,10 +20,11 @@ function usePlayerState(session: PlayerSession, device: Device) {
   const { profile, rename, flushOfflineQueue, refreshAccount, signIn, signOut, learning } = session;
   const playerId = profile.uid ?? 'guest';
   const study = useStudyPreferences(playerId, profile.preferredWorld);
-  const { srs, recordResult: recordFormulaResult, reset: resetSrs } = learning;
+  const { srs, recordResult: recordFormulaResult, mergeRemote, reset: resetSrs } = learning;
   const style = useAppearance(playerId, srs);
   const flushQueueQuietly = useCallback(() => void flushOfflineQueue(), [flushOfflineQueue]);
   const isOnline = useOnlineStatus(flushQueueQuietly);
+  const progressSync = useProgressSync(profile.isAuthenticated ? profile.uid ?? null : null, isOnline, mergeRemote);
 
   function resetLearning() {
     resetSrs();
@@ -35,6 +37,7 @@ function usePlayerState(session: PlayerSession, device: Device) {
     resetPlan(playerId);
     resetCourseProgress(playerId);
     resetGameProgress(playerId);
+    if (profile.isAuthenticated) void progressSync.resetRemote();
   }
 
   return {
@@ -48,13 +51,22 @@ function usePlayerState(session: PlayerSession, device: Device) {
     srs,
     recordFormulaResult,
     resetLearning,
+    progressSync,
     ...device,
     ...study,
     isOnline,
   };
 }
 
-const PlayerContext = createContext<ReturnType<typeof usePlayerState> | null>(null);
+type PlayerContextValue = ReturnType<typeof usePlayerState> | null;
+
+const PlayerContext: Context<PlayerContextValue> =
+  (import.meta.hot?.data.playerContext as Context<PlayerContextValue> | undefined) ??
+  createContext<PlayerContextValue>(null);
+
+if (import.meta.hot) {
+  import.meta.hot.data.playerContext = PlayerContext;
+}
 
 /** Rebuild open dialogs, active exercises and sockets when the account changes. */
 export function PlayerProvider({ children }: { children: ReactNode }) {

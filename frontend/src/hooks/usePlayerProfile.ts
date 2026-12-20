@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { countsForUpdate, studyCounts } from '../features/profile/engine/account';
 import { fetchAccount, logoutAccount, updateAccount } from '../services/api';
 import {
   createDefaultProfile,
   loadProfileSync,
-  loadSrsSync,
   saveProfile,
 } from '../services/storage';
 import type { PlayerAccount, PlayerProfile } from '../types/curriculum';
 import { accountPatch } from '../features/profile/engine/offline';
 import { useOfflineResults } from '../features/profile/hooks/useOfflineResults';
 import { useSrsProgress } from './useSrsProgress';
+import { migrateGuestProgressToAccount } from '../services/progressSync';
 
 export type { SoloSessionResult } from '../features/profile/engine/offline';
 
@@ -56,17 +55,13 @@ export function usePlayerProfile() {
   const refreshAccount = useCallback(() => restore(false), [restore]);
   const signIn = useCallback((account: PlayerAccount, mode: 'register' | 'login') => {
     revision.current++;
-    // A new profile starts in classic. A returning player keeps their local choice or
-    // the one saved on the server, even when this browser previously had another owner.
     const registration = mode === 'register';
     const patch = accountPatch(registration ? { ...account, preferredWorld: 'classic' } : account);
+    void migrateGuestProgressToAccount(account.uid);
     setProfile((prev) => ({ ...prev, ...patch }));
     if (registration) {
       void updateAccount({ preferredWorld: 'classic' }, account.uid).catch(() => {});
-      return;
     }
-    const counts = countsForUpdate(studyCounts(loadSrsSync(account.uid), Date.now()), account);
-    if (counts) void updateAccount(counts, account.uid).catch(() => {});
   }, []);
 
   // A late save cannot undo a sign-out or overwrite a newer rating refresh.

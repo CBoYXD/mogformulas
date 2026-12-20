@@ -1,11 +1,23 @@
 import type React from 'react';
-import { CheckCircle2, LogIn, LogOut, Trash2, User, X } from 'lucide-react';
+import { CheckCircle2, Cloud, CloudOff, LogIn, LogOut, RefreshCw, Trash2, User, X } from 'lucide-react';
 import type { PlayerProfile, SrsMap, WorldMode } from '../types/curriculum';
 import { ALL_FORMULAS } from '../data/formulas';
 import { useProfileForm } from '../features/profile/hooks/useProfileForm';
+import type { ProgressSyncState } from '../features/profile/hooks/useProgressSync';
 import { ratingTier } from './battle/battlePresenter';
 import { countsByStage } from '../features/memory/engine/report';
 import { Modal } from './Modal';
+
+function formatSyncTime(ts: number | null): string {
+  if (!ts) return '';
+  try {
+    return new Intl.DateTimeFormat('uk-UA', { hour: '2-digit', minute: '2-digit' }).format(
+      new Date(ts),
+    );
+  } catch {
+    return '';
+  }
+}
 
 interface ProfileModalProps {
   profile: PlayerProfile;
@@ -18,6 +30,7 @@ interface ProfileModalProps {
   onAssistant?: () => void;
   onResetProgress: () => void;
   onCustomize?: () => void;
+  progressSync?: ProgressSyncState;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -31,6 +44,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onAssistant,
   onResetProgress,
   onCustomize,
+  progressSync,
 }) => {
   const {
     confirmReset,
@@ -96,22 +110,67 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         {/* Account card */}
         <div className="ui-card p-3.5">
           {profile.isAuthenticated ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0 flex-1 basis-48">
-                <div className="text-sm font-semibold text-good">Ви увійшли в акаунт</div>
-                <div className="mt-1 text-sm text-balance text-ink-2">
-                  На рейтинг впливають лише залікові дуелі. Тренувальні кімнати та привиди не
-                  змінюють Elo.
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1 basis-48">
+                  <div className="text-sm font-semibold text-good">Ви увійшли в акаунт</div>
+                  <div className="mt-1 text-sm text-balance text-ink-2">
+                    На рейтинг впливають лише залікові дуелі. Тренувальні кімнати та матчі з ботами
+                    не змінюють Elo.
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => void onSignOut()}
+                  className="ui-btn ui-btn-secondary shrink-0"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Вийти
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => void onSignOut()}
-                className="ui-btn ui-btn-secondary shrink-0"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Вийти
-              </button>
+              {progressSync && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hair pt-2.5 text-xs">
+                  <span
+                    className={
+                      'inline-flex items-center gap-1.5 font-medium ' +
+                      (progressSync.status === 'offline' || progressSync.dirty
+                        ? 'text-warn'
+                        : progressSync.status === 'synced'
+                          ? 'text-good'
+                          : 'text-ink-2')
+                    }
+                  >
+                    {progressSync.status === 'offline' || (progressSync.dirty && progressSync.status !== 'syncing') ? (
+                      <>
+                        <CloudOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        Збережено локально · очікує мережі
+                      </>
+                    ) : progressSync.status === 'syncing' ? (
+                      <>
+                        <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+                        Синхронізація прогресу…
+                      </>
+                    ) : (
+                      <>
+                        <Cloud className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        Прогрес прив’язано до акаунта
+                        {progressSync.lastSyncedAt
+                          ? ` · ${formatSyncTime(progressSync.lastSyncedAt)}`
+                          : ''}
+                      </>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={progressSync.status === 'syncing'}
+                    onClick={() => void progressSync.syncNow()}
+                    className="ui-link text-xs font-semibold text-mark"
+                  >
+                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                    Оновити
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -175,12 +234,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {!confirmReset ? (
             <button type="button" onClick={() => setConfirmReset(true)} className="ui-link text-sm">
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Скинути локальний прогрес
+              {profile.isAuthenticated ? 'Скинути прогрес' : 'Скинути локальний прогрес'}
             </button>
           ) : (
             <div className="ui-alert flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
               <span className="font-bold">
-                Скинути формули, помилки, план, курси та ігрові досягнення на цьому пристрої?
+                {profile.isAuthenticated
+                  ? 'Скинути формули, помилки, план, курси та досягнення на цьому пристрої й в акаунті?'
+                  : 'Скинути формули, помилки, план, курси та ігрові досягнення на цьому пристрої?'}
               </span>
               <div className="flex gap-2">
                 <button
@@ -193,7 +254,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="ui-btn ui-btn-secondary !border-bad"
+                  className="ui-btn ui-btn-danger"
                 >
                   Так, скинути
                 </button>

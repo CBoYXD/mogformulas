@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { reviewRecord, type RecordReview } from '../engine/progress/review';
 import { openReviews } from '../features/memory/services/reviews';
+import { notifyProgressChanged } from '../services/progressSync';
 
 export function useSrsProgress(playerId = 'guest') {
   const store = useMemo(() => openReviews(playerId), [playerId]);
@@ -34,8 +35,9 @@ export function useSrsProgress(playerId = 'guest') {
           evidence,
         ),
       }));
+      notifyProgressChanged(playerId);
     },
-    [store],
+    [store, playerId],
   );
-  return { srs, recordResult, reset: store.reset };
+  return { srs, recordResult, mergeRemote: store.mergeRemote, reset: store.reset };
 }

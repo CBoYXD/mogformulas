@@ -65,3 +65,20 @@ export async function idbGet<T>(key: string): Promise<T | null> {
     }
   });
 }
+
+export async function idbDelete(key: string): Promise<boolean> {
+  const db = await openDb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_KV, 'readwrite');
+      db.close();
+      tx.objectStore(STORE_KV).delete(key);
+      tx.oncomplete = () => resolve(true);
+      tx.onabort = () => resolve(false);
+      tx.onerror = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}

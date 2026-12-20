@@ -16,11 +16,6 @@ function getRoute() {
   return parseRoute(location.hash, location.search);
 }
 
-function updateLesson(next?: Position) {
-  const hash = lessonHash(next);
-  if (location.hash !== hash) history.pushState(null, '', hash);
-}
-
 type Dialog = 'auth' | 'profile' | AssistantRequest | null;
 
 export function useWorkspace() {
@@ -33,9 +28,15 @@ export function useWorkspace() {
   const [revision, setRevision] = useState(0);
   const [dialog, showDialog] = useState<Dialog>(null);
   const study = useStudySession(route.startClassic);
-  const { activeSession, clearSession } = study;
+  const { clearSession } = study;
   const activeTab = route.tab;
   const isMinute = activeTab === 'leaderboard' && route.topicId === 'minute';
+
+  const updateLesson = useCallback((next?: Position) => {
+    const hash = lessonHash(next);
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    setRoute((prev) => ({ ...prev, position: next }));
+  }, []);
 
   const readLocation = useCallback(() => {
     setRoute(getRoute());
@@ -106,7 +107,7 @@ export function useWorkspace() {
     showDialog,
     closeDialog: () => showDialog(null),
     assistant: typeof dialog === 'object' ? dialog : null,
-    showTutor: !inMatch && Boolean(activeSession || (!isMinute && activeTab !== 'games')),
+    showTutor: !inMatch && !isMinute,
     navigate,
     changeMode,
     updateLesson,

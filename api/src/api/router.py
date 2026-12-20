@@ -6,6 +6,7 @@ from src.api.assistant import router as assistant_router
 from src.api.auth import router as auth_router
 from src.api.competition import router as competition_router
 from src.api.leaderboards import router as leaderboards_router
+from src.api.progress import router as progress_router
 from src.api.ratings import router as ratings_router
 from src.api.system import router as system_router
 from src.api.team import router as team_ws_router
@@ -17,6 +18,7 @@ for router in (
     auth_router,
     assistant_router,
     users_router,
+    progress_router,
     ratings_router,
     leaderboards_router,
     competition_router,
