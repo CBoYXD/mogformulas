@@ -182,7 +182,7 @@ export function Catalog({
               <span>{shown.length}</span>
             </h2>
             <div className="cr-tiles">
-              {shown.map(({ course, detail, position }) => {
+              {shown.map(({ course, detail, position }, idx) => {
                 const done = completion(course, progress);
                 return (
                   <button
@@ -192,11 +192,16 @@ export function Catalog({
                     onClick={() => show(position)}
                   >
                     <span className="cr-tile-meta">
-                      {course.grades}
+                      <span className="inline-flex items-center gap-2">
+                        <span className="font-mono text-xs text-ink-3 tabular-nums">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span>{course.grades}</span>
+                      </span>
                       {done === course.lessons.length ? (
-                        <CheckCircle2 size={17} color="var(--cr-green)" />
+                        <CheckCircle2 size={16} color="var(--cr-green)" />
                       ) : (
-                        <ChevronRight size={17} />
+                        <ChevronRight size={16} />
                       )}
                     </span>
                     <strong>{course.title}</strong>

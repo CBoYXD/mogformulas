@@ -56,31 +56,15 @@ class SoundEngine {
     osc.stop(now + duration + 0.02);
   }
 
-  public playCorrect(world: WorldMode, streak: number): void {
+  public playCorrect(_world: WorldMode, streak: number): void {
     const boost = Math.min(streak * 25, 220);
-    if (world === 'terminal') {
-      this.tone(520 + boost, 0.08, 'square', 0.045, 0);
-      this.tone(780 + boost, 0.12, 'triangle', 0.06, 0.07);
-    } else if (world === 'sapper') {
-      this.tone(440 + boost, 0.07, 'sawtooth', 0.04, 0);
-      this.tone(880 + boost, 0.11, 'sine', 0.065, 0.06);
-    } else if (world === 'treasure') {
-      this.tone(660 + boost, 0.08, 'sine', 0.065, 0);
-      this.tone(990 + boost, 0.14, 'triangle', 0.07, 0.06);
-    } else {
-      this.tone(587 + boost, 0.1, 'sine', 0.06, 0);
-      this.tone(880 + boost, 0.16, 'sine', 0.05, 0.07);
-    }
+    this.tone(587 + boost, 0.1, 'sine', 0.06, 0);
+    this.tone(880 + boost, 0.16, 'sine', 0.05, 0.07);
   }
 
-  public playWrong(world: WorldMode): void {
-    if (world === 'sapper') {
-      this.tone(170, 0.18, 'sawtooth', 0.07, 0);
-      this.tone(130, 0.24, 'sawtooth', 0.07, 0.12);
-    } else {
-      this.tone(210, 0.14, 'triangle', 0.06, 0);
-      this.tone(160, 0.18, 'sine', 0.06, 0.1);
-    }
+  public playWrong(_world: WorldMode): void {
+    this.tone(210, 0.14, 'triangle', 0.06, 0);
+    this.tone(160, 0.18, 'sine', 0.06, 0.1);
   }
 
   public playWireSnip(): void {
@@ -113,6 +97,32 @@ class SoundEngine {
     this.tone(220, 0.12, 'sawtooth', 0.05, 0);
     this.tone(277, 0.12, 'sawtooth', 0.05, 0.11);
     this.tone(330, 0.2, 'triangle', 0.06, 0.22);
+  }
+
+  public playTick(): void {
+    this.tone(920, 0.025, 'sine', 0.03, 0);
+  }
+
+  public playVictory(): void {
+    this.tone(523, 0.1, 'triangle', 0.07, 0);
+    this.tone(659, 0.1, 'triangle', 0.07, 0.09);
+    this.tone(784, 0.12, 'triangle', 0.07, 0.18);
+    this.tone(1047, 0.24, 'sine', 0.08, 0.27);
+  }
+
+  public playDefeat(): void {
+    this.tone(330, 0.14, 'triangle', 0.06, 0);
+    this.tone(262, 0.22, 'sine', 0.06, 0.12);
+  }
+
+  public haptic(pattern: number | number[]): void {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(pattern);
+      } catch {
+        // Ignore blocked vibration calls.
+      }
+    }
   }
 }
 

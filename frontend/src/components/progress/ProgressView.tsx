@@ -19,16 +19,20 @@ import { BattleMath } from '../battle/BattleMath';
 import type { FormulaItem, SrsMap, SrsRecord } from '../../types/curriculum';
 import { loadGameProgress } from '../../services/gameProgress';
 import { loadProgress } from '../../services/courseProgress';
+import { PROGRESS_SYNCED_EVENT } from '../../services/progressSync';
 import { mistakeLabel, reviewQueues } from '../../engine/progress/review';
 import { STUDY_CARDS } from '../../data/curatedCatalog';
 import { activity, dailyPlan, type Plan } from '../../engine/progress/plan';
 import { loadPlan, savePlan } from '../../services/learningPlan';
 import { skillReport } from '../../engine/progress/skills';
+import { EloSparkline } from './EloSparkline';
 import './progress.css';
 
 interface Props {
   srs: SrsMap;
   playerId: string;
+  uid?: string | null;
+  onlineRating?: number;
   onCourse: (topic: string, id?: string) => void;
   onAsk?: (question: string, id?: string, context?: string) => void;
   onReview: (ids: string[], assembleOnly?: boolean) => void;
@@ -152,7 +156,7 @@ function MistakeRow({
   );
 }
 
-export function ProgressView({ srs, playerId, onCourse, onAsk, onReview, onPractice }: Props) {
+export function ProgressView({ srs, playerId, uid, onlineRating, onCourse, onAsk, onReview, onPractice }: Props) {
   const [plan, setPlan] = useState(() => loadPlan(playerId));
   const [all, setAll] = useState(false);
   const [showMap, setShowMap] = useState(false);
@@ -165,13 +169,18 @@ export function ProgressView({ srs, playerId, onCourse, onAsk, onReview, onPract
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const updateClock = () => setNow(Date.now());
+    const onSynced = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === playerId) updateClock();
+    };
     const timer = window.setInterval(updateClock, 30_000);
     document.addEventListener('visibilitychange', updateClock);
+    window.addEventListener(PROGRESS_SYNCED_EVENT, onSynced);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', updateClock);
+      window.removeEventListener(PROGRESS_SYNCED_EVENT, onSynced);
     };
-  }, []);
+  }, [playerId]);
   const { active, due, mistakes, seen } = reviewQueues(STUDY_CARDS, srs, now);
   const { goal, done, pending } = dailyPlan(plan, srs, now);
   const { rows, recall } = skillReport(seen, srs);
@@ -199,7 +208,7 @@ export function ProgressView({ srs, playerId, onCourse, onAsk, onReview, onPract
           <p className="ui-label">
             {playerId === 'guest'
               ? 'Гостьовий прогрес на цьому пристрої'
-              : 'Мій профіль на цьому пристрої'}
+              : 'Синхронізовано з акаунтом'}
           </p>
           <h1 className="ui-title ui-page-title mt-1">Мій прогрес</h1>
         </div>
@@ -328,6 +337,9 @@ export function ProgressView({ srs, playerId, onCourse, onAsk, onReview, onPract
           </div>
         ))}
       </dl>
+      {uid && typeof onlineRating === 'number' && (
+        <EloSparkline uid={uid} currentRating={onlineRating} />
+      )}
       <section>
         <div className="flex flex-wrap justify-between items-center gap-3">
           <h2>
@@ -453,11 +465,29 @@ export function ProgressView({ srs, playerId, onCourse, onAsk, onReview, onPract
             .map((t) => {
               const mastery = getTopicMastery(t.id, STUDY_CARDS, srs);
               return (
-                <button className="ui-card" key={t.id} onClick={() => onCourse(t.id)}>
-                  <span>{t.title}</span>
-                  <strong>{mastery}%</strong>
-                  <progress value={mastery} max={100} />
-                </button>
+                <div className="ui-card flex flex-col gap-2" key={t.id}>
+                  <button
+                    type="button"
+                    className="flex flex-1 flex-col gap-2 text-left"
+                    onClick={() => onCourse(t.id)}
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span>{t.title}</span>
+                      <strong>{mastery}%</strong>
+                    </div>
+                    <progress value={mastery} max={100} />
+                  </button>
+                  {mastery < 80 && (
+                    <button
+                      type="button"
+                      className="ui-link self-start text-xs font-semibold text-mark"
+                      onClick={() => onPractice([t.id])}
+                    >
+                      Підтягнути
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               );
             })}
         </div>
@@ -484,7 +514,7 @@ export function ProgressView({ srs, playerId, onCourse, onAsk, onReview, onPract
         </div>
         <p className="text-sm text-ink-2 mt-4">
           Рекорди · Бліц {games.blitz} · Виживання {games.survival} · Реактор {games.reactor} ·
-          Лабораторія {games.lab} · Скарбничка {games.treasure}
+          Лабораторія {games.lab}
         </p>
       </section>
     </main>

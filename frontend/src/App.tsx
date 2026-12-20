@@ -1,6 +1,5 @@
-import './arena.css';
 import './features/profile/appearance.css';
-import { Activity, lazy, Suspense } from 'react';
+import { Activity, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AppScreen } from './components/AppScreen';
 import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -9,6 +8,9 @@ import { Modal } from './components/Modal';
 import { ProfileModal } from './components/ProfileModal';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { TopNav } from './components/TopNav';
+import { computeDailyStreak } from './engine/progress/streak';
+import { loadGameProgress, watchGameProgress } from './services/gameProgress';
+import { PROGRESS_DIRTY_EVENT, PROGRESS_SYNCED_EVENT } from './services/progressSync';
 import { getUiArea } from './components/uiArea';
 import { PlayerProvider, usePlayer } from './context/PlayerContext';
 import { useWorkspace } from './hooks/useWorkspace';
@@ -36,6 +38,7 @@ function AppContent() {
     signIn,
     signOut,
     isOnline,
+    progressSync,
   } = usePlayer();
   const workspace = useWorkspace();
   const {
@@ -48,6 +51,7 @@ function AppContent() {
     battle,
     inMatch,
     activeTab,
+    route,
     activeSession,
     revision,
     navigate,
@@ -61,11 +65,43 @@ function AppContent() {
     resumeStudy,
     resetProgress,
   } = workspace;
+  const [clock, setClock] = useState(() => ({
+    nowMs: Date.now(),
+    dailyDate: loadGameProgress(playerId).daily?.date,
+  }));
+  useEffect(() => {
+    const refresh = () =>
+      setClock({ nowMs: Date.now(), dailyDate: loadGameProgress(playerId).daily?.date });
+    const onProgress = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== playerId) return;
+      refresh();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    const unwatchGames = watchGameProgress(playerId, (games) =>
+      setClock({ nowMs: Date.now(), dailyDate: games.daily?.date }),
+    );
+    window.addEventListener(PROGRESS_DIRTY_EVENT, onProgress);
+    window.addEventListener(PROGRESS_SYNCED_EVENT, onProgress);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      unwatchGames();
+      window.removeEventListener(PROGRESS_DIRTY_EVENT, onProgress);
+      window.removeEventListener(PROGRESS_SYNCED_EVENT, onProgress);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [playerId]);
+  const streak = useMemo(
+    () => computeDailyStreak(srs, clock.nowMs, clock.dailyDate).streak,
+    [clock.dailyDate, clock.nowMs, srs],
+  );
   return (
     <div
       data-theme={theme}
       data-accent={appearance.accent}
       data-animated={appearance.animated}
+      data-focus-mode={activeSession || Boolean(route.mode) ? 'true' : undefined}
       data-area={getUiArea(battleVisible ? undefined : activeSession?.sessionType, activeTab)}
       className="flex min-h-screen flex-col bg-page text-ink selection:bg-mark selection:text-on-mark"
     >
@@ -82,58 +118,61 @@ function AppContent() {
         onOpenProfile={() => showDialog('profile')}
         onSignIn={openSignIn}
         isOffline={!isOnline}
+        streak={streak}
       />
 
-      {!activeSession && <PwaInstallBanner />}
+      <div className="chess-main flex min-h-screen min-w-0 flex-1 flex-col">
+        {!activeSession && <PwaInstallBanner />}
 
-      {activeSession && (
-        <div hidden={battleVisible}>
-          {battle && inMatch && (
-            <div
-              role="status"
-              className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3"
-            >
-              <span>Матч знайдено. Кімната очікує на вас.</span>
-              <button type="button" className="ui-btn ui-btn-gold" onClick={enterRoom}>
-                Перейти до дуелі
-              </button>
-            </div>
-          )}
-          <GameSessionView
-            key={`study-${activeSession.world}-${activeSession.seed}`}
-            paused={Boolean(dialog || battleVisible)}
-            world={activeSession.world}
-            sessionType={activeSession.sessionType}
-            tasks={activeSession.tasks}
-            recall={activeSession.assembleOnly}
-            onRecordFormulaResult={recordFormulaResult}
-            onReview={launchReview}
-            onProgress={() => navigate('progress')}
-            onAsk={inMatch ? undefined : ask}
-            onExit={leaveSession}
-            onOpenDuels={openDuels}
-            onPlayAgain={repeatSession}
-          />
-        </div>
-      )}
-      {activeSession && battleVisible && (
-        <div className="mx-auto max-w-3xl px-4 pt-4">
-          <button type="button" className="ui-btn ui-btn-secondary" onClick={resumeStudy}>
-            Повернутися до навчання
-          </button>
-        </div>
-      )}
-      <Suspense
-        fallback={
-          <div className="ui-sheet text-ink-2" role="status">
-            Завантаження…
+        {activeSession && (
+          <div hidden={battleVisible}>
+            {battle && inMatch && (
+              <div
+                role="status"
+                className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3"
+              >
+                <span>Матч знайдено. Кімната очікує на вас.</span>
+                <button type="button" className="ui-btn ui-btn-gold" onClick={enterRoom}>
+                  Перейти до дуелі
+                </button>
+              </div>
+            )}
+            <GameSessionView
+              key={`study-${activeSession.world}-${activeSession.seed}`}
+              paused={Boolean(dialog || battleVisible)}
+              world={activeSession.world}
+              sessionType={activeSession.sessionType}
+              tasks={activeSession.tasks}
+              recall={activeSession.assembleOnly}
+              onRecordFormulaResult={recordFormulaResult}
+              onReview={launchReview}
+              onProgress={() => navigate('progress')}
+              onAsk={inMatch ? undefined : ask}
+              onExit={leaveSession}
+              onOpenDuels={openDuels}
+              onPlayAgain={repeatSession}
+            />
           </div>
-        }
-      >
-        <Activity key={revision} mode={!activeSession || battleVisible ? 'visible' : 'hidden'}>
-          <AppScreen workspace={workspace} />
-        </Activity>
-      </Suspense>
+        )}
+        {activeSession && battleVisible && (
+          <div className="mx-auto max-w-3xl px-4 pt-4">
+            <button type="button" className="ui-btn ui-btn-secondary" onClick={resumeStudy}>
+              Повернутися до навчання
+            </button>
+          </div>
+        )}
+        <Suspense
+          fallback={
+            <div className="ui-sheet text-ink-2" role="status">
+              Завантаження…
+            </div>
+          }
+        >
+          <Activity key={revision} mode={!activeSession || battleVisible ? 'visible' : 'hidden'}>
+            <AppScreen workspace={workspace} />
+          </Activity>
+        </Suspense>
+      </div>
       {assistant && !inMatch && (
         <Modal onClose={closeDialog} className="tutor-dialog" label="Помічник">
           <Suspense
@@ -169,6 +208,7 @@ function AppContent() {
           onAssistant={showTutor ? () => showDialog({ settings: true }) : undefined}
           onResetProgress={resetProgress}
           onCustomize={() => navigate('progress', 'profile')}
+          progressSync={progressSync}
         />
       )}
     </div>
