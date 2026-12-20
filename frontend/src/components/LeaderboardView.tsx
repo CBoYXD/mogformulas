@@ -87,17 +87,16 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
     <main className="ui-sheet space-y-6">
       <div className="flex flex-col gap-4 border-b border-hair pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <span className="ui-label">Спільна ліга для всіх 4 режимів</span>
+          <span className="ui-label">Спільний Elo для Бліцу, Стандарту та Битви</span>
           <h1 className="ui-title ui-page-title mt-1.5">Рейтинг дуелей</h1>
-          <p className="ui-intro mt-2">
-            Єдина таблиця гравців за результатами онлайн-дуелей 1 на 1. Вивчення формул у розділі
-            «Курси» не впливає на рейтинг.
+          <p className="ui-intro mt-1.5">
+            Таблиця гравців за результатами онлайн-дуелей 1 на 1.
           </p>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           {!profile.isAuthenticated && (
-            <button type="button" onClick={onSignIn} className="ui-btn ui-btn-gold">
+            <button type="button" onClick={onSignIn} className="ui-btn ui-btn-secondary">
               <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
               Увійти, щоб змагатися
             </button>
@@ -122,28 +121,29 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
       <button
         type="button"
-        className="ui-panel flex flex-wrap gap-3 justify-between items-center text-left cursor-pointer w-full p-4 hover:!border-mark"
+        className="ui-panel flex w-full cursor-pointer flex-wrap items-center justify-between gap-3 p-4 text-left transition hover:border-mark"
         onClick={onMinute}
       >
-        <span className="flex gap-2 items-center font-semibold">
+        <span className="flex items-center gap-2 font-semibold">
           <Timer size={18} className="text-mark" />
           Рейтингова хвилина
         </span>
         <span className="text-sm text-ink-2">60 секунд · Окрема таблиця щодня</span>
-        <span className="text-sm text-mark">Перейти →</span>
+        <span className="text-sm font-semibold text-mark">Перейти →</span>
       </button>
       {errorMsg && (
-        <div role="alert" className="ui-alert p-4 text-sm font-semibold">
+        <div role="alert" className="ui-alert p-4 text-sm font-medium">
           {errorMsg}
         </div>
       )}
 
-      <section className="overflow-hidden rounded-xl border border-hair bg-sheet">
-        {rows.length === 0 ? (
-          <p role="status" className="px-4 py-14 text-center text-sm text-ink-2">
-            {emptyText}
-          </p>
-        ) : (
+      {(!errorMsg || rows.length > 0) && (
+        <section className="overflow-hidden rounded-[var(--ui-radius-lg)] border border-hair bg-sheet">
+          {rows.length === 0 ? (
+            <p role="status" className="px-4 py-14 text-center text-sm text-ink-2">
+              {emptyText}
+            </p>
+          ) : (
           <>
             <table className="hidden w-full text-left text-sm md:table">
               <thead className="ui-label border-b border-hair bg-well">
@@ -230,7 +230,8 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             </ol>
           </>
         )}
-      </section>
+        </section>
+      )}
 
       {profile.isAuthenticated && (
         <div className="flex items-center gap-2 text-xs text-ink-3">

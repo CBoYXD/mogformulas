@@ -127,7 +127,7 @@ test('top confusions remain bounded and preserve catalogue identity without acce
   assert.deepEqual(row.memory.confusions[0], { answer: 'y', count: 3, formulaId: 'm-trig-a8' });
   const target = CORE_FORMULAS[0];
   const cards = CORE_FORMULAS.slice(0, 30);
-  const sample = quizCard(cards, 2, 0, 'treasure', false, target);
+  const sample = quizCard(cards, 2, 0, 'blitz', false, target);
   const prior = sample.options.find(
     (value) => value !== sample.correct && value !== target.wrongLatex,
   )!;
@@ -143,8 +143,8 @@ test('top confusions remain bounded and preserve catalogue identity without acce
   let before = 0,
     after = 0;
   for (let seed = 1; seed <= 32; seed++) {
-    const fresh = quizCard(cards, seed, 0, 'treasure', false, target);
-    const personal = quizCard(cards, seed, 0, 'treasure', false, target, history);
+    const fresh = quizCard(cards, seed, 0, 'blitz', false, target);
+    const personal = quizCard(cards, seed, 0, 'blitz', false, target, history);
     before += Number(fresh.options.includes(prior));
     after += Number(personal.options.includes(prior));
     assert.equal(new Set(personal.options).size, 4);
@@ -160,8 +160,8 @@ test('top confusions remain bounded and preserve catalogue identity without acce
     { answer: target.latex, count: 30 },
   ];
   assert.deepEqual(
-    quizCard(cards, 1, 0, 'treasure', false, target, history),
-    quizCard(cards, 1, 0, 'treasure', false, target),
+    quizCard(cards, 1, 0, 'blitz', false, target, history),
+    quizCard(cards, 1, 0, 'blitz', false, target),
   );
 });
 

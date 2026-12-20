@@ -93,12 +93,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
           </label>
 
           {error && (
-            <div role="alert" className="ui-alert px-3 py-2 text-[13px] font-bold">
+            <div role="alert" className="ui-alert px-3 py-2 text-xs font-semibold">
               {error}
             </div>
           )}
 
-          <button type="submit" disabled={busy} className="ui-btn ui-btn-primary w-full">
+          <button type="submit" disabled={busy} className="ui-btn ui-btn-gold w-full">
             {isRegister ? (
               <UserPlus className="h-4 w-4" aria-hidden="true" />
             ) : (
@@ -113,7 +113,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
               setMode(isRegister ? 'login' : 'register');
               setError(null);
             }}
-            className="ui-link w-full justify-center !text-[13px]"
+            className="ui-link w-full justify-center text-xs"
           >
             {isRegister ? 'Уже є акаунт? Увійти' : 'Немає акаунта? Зареєструватися'}
           </button>

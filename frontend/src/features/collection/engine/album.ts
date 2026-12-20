@@ -1,6 +1,6 @@
 import { STUDY_CARDS } from '../../../data/curatedCatalog';
 import { TOPIC_MAP } from '../../../data/topics';
-import { BADGES, type GameProgress } from '../../../engine/games/rewards';
+import type { GameProgress } from '../../../engine/games/records';
 import type { SrsMap, FormulaItem } from '../../../types/curriculum';
 import { stageOf, type Stage } from '../../memory/engine/mastery';
 import { memoryReport } from '../../memory/engine/report';
@@ -113,7 +113,7 @@ function secrets(srs: SrsMap, unlocked: Edition[]): Prize[] {
   ];
 }
 
-export function album(srs: SrsMap, games: GameProgress) {
+export function album(srs: SrsMap, _games?: GameProgress) {
   const report = memoryReport(srs);
   const cards: Edition[] = STUDY_CARDS.map((formula, index) => {
     const rank = stageOf(srs[formula.id]);
@@ -131,13 +131,7 @@ export function album(srs: SrsMap, games: GameProgress) {
   const opened = cards.filter((card) => card.open);
   const artifacts = artifactSet(opened);
   const surprises = secrets(srs, opened);
-  const medals: Prize[] = games.badges.map((id) => ({
-    id: 'badge:' + id,
-    name: BADGES[id].title,
-    mark: BADGES[id].mark,
-    description: 'Медальйон зі Скарбнички',
-    open: true,
-  }));
+  const medals: Prize[] = [];
   const honors: Prize[] = report.groups
     .filter((group) => group.perfect)
     .map(({ id }) => ({

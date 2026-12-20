@@ -19,10 +19,10 @@ test('lesson steps and formula links survive a refresh', () => {
 });
 
 test('valid tab links win over legacy autostart URLs', () => {
-  const old = '?autostart=1&world=sapper';
-  assert.deepEqual(parseRoute('', old), { tab: 'games', mode: 'reactor' });
+  const old = '?autostart=1&world=blitz';
+  assert.deepEqual(parseRoute('', old), { tab: 'games', mode: 'blitz' });
   assert.deepEqual(parseRoute('#courses', old), { tab: 'courses' });
   assert.equal(parseRoute('#leaderboard/minute', old).topicId, 'minute');
   assert.equal(parseRoute('', '?autostart=1&world=classic').startClassic, true);
-  assert.equal(parseRoute('#games/treasure').mode, 'treasure');
+  assert.equal(parseRoute('#games/treasure').mode, undefined);
 });

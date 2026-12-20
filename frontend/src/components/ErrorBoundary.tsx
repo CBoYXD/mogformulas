@@ -33,17 +33,21 @@ export class ErrorBoundary extends React.Component<
               <h1 className="ui-heading text-lg">Сталася помилка інтерфейсу</h1>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-ink-2">
-              Непередбачена помилка під час відображення екрана. Спробуйте оновити інтерфейс.
+              Непередбачена помилка під час відображення екрана. Спробуйте оновити сторінку — ваш
+              навчальний прогрес збережено.
             </p>
-            {this.state.message && (
-              <p className="mt-3 rounded-lg border border-hair bg-well px-3 py-2 font-mono text-xs text-ink-2 break-words">
-                {this.state.message}
-              </p>
+            {import.meta.env.DEV && this.state.message && (
+              <details className="mt-3 text-xs text-ink-3">
+                <summary className="cursor-pointer select-none">Технічні деталі</summary>
+                <p className="mt-2 rounded-[var(--ui-radius-sm)] border border-hair bg-well px-3 py-2 font-mono text-xs text-ink-2 break-words">
+                  {this.state.message}
+                </p>
+              </details>
             )}
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="ui-btn ui-btn-primary mt-5 w-full"
+              className="ui-btn ui-btn-gold mt-5 w-full"
             >
               <RotateCcw className="h-4 w-4" />
               Перезавантажити сторінку

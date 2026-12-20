@@ -19,59 +19,18 @@ export const WORLD_CONFIGS: WorldConfig[] = [
     name: 'Класика',
     subtitle: 'Формули й задачі',
     tagline:
-      'Лише запитання та чотири варіанти відповіді. У стандартній класиці немає підказок і бонусів за швидкість.',
+      'Один чистий формат дуелей: оберіть контроль часу (Бліц 60 с, Стандарт 8×15 с або Битва 5 HP), тему та складність.',
     mechanicPrimary: 'Вибір із чотирьох варіантів',
-    mechanicSecondary: 'Лише запитання та відповіді, без підказок',
+    mechanicSecondary: 'Клавіші 1–4 або дотик',
     actionVerb: 'Відповісти',
     teamGoalLabel: 'Точних відповідей',
-    accentHex: '#38BDF8',
-    surfaceClass: 'bg-[#0F172A] text-sky-50',
-  },
-  {
-    id: 'sapper',
-    name: 'Сапер',
-    subtitle: 'Логіка й точність',
-    tagline:
-      'Зіставте номер відповіді з перемикачем на ігровій панелі. Після раунду індикатори покажуть результат.',
-    mechanicPrimary: 'Панель перемикачів',
-    mechanicSecondary: 'Вибір відповіді клавішами 1–4',
-    actionVerb: 'Розв’язати головоломку',
-    teamGoalLabel: 'Модулів знешкоджено',
-    accentHex: '#EF4444',
-    surfaceClass: 'bg-[#17181B] text-zinc-100',
-  },
-  {
-    id: 'terminal',
-    name: 'Кібер-термінал',
-    subtitle: 'Інтерактивна консоль',
-    tagline: 'Виберіть рядок із відповіддю в консолі або натисніть клавішу 1–4.',
-    mechanicPrimary: 'Вибір рядка в консолі',
-    mechanicSecondary: 'Вибір відповіді клавішами 1–4',
-    actionVerb: 'Ввести відповідь',
-    teamGoalLabel: 'Шарів зламано',
-    accentHex: '#10B981',
-    surfaceClass: 'bg-[#0B110E] text-emerald-50',
-  },
-  {
-    id: 'treasure',
-    name: 'Скарбничка',
-    subtitle: 'Зала скарбів',
-    tagline:
-      'Помилка не забирає кристалів. Таке завдання може повернутися один раз, щонайменше через три інші. Порядок відповідей зміниться.',
-    mechanicPrimary: 'Збір скарбів за 3 влучання',
-    mechanicSecondary: 'Дві хвилини у власному темпі',
-    actionVerb: 'Зібрати скарби',
-    teamGoalLabel: 'Скарбів у банку',
     accentHex: '#F59E0B',
-    surfaceClass: 'bg-[#171209] text-amber-50',
+    surfaceClass: 'bg-[#0D1017] text-zinc-50',
   },
 ];
 
 export const WORLD_MAP: Record<WorldMode, WorldConfig> = {
   classic: WORLD_CONFIGS[0],
-  sapper: WORLD_CONFIGS[1],
-  terminal: WORLD_CONFIGS[2],
-  treasure: WORLD_CONFIGS[3],
 };
 
 export const TOPICS: TopicSection[] = [

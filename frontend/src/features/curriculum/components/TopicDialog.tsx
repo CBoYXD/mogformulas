@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { Layers, X } from 'lucide-react';
 import { Modal } from '../../../components/Modal';
 import type { TopicSection } from '../../../types/curriculum';
 import { topicCards, topicConcepts, pluralFormulas, type GradeFilter } from '../engine/catalog';
@@ -33,7 +33,7 @@ export function TopicDialog({
   const [run, restart] = useState(0);
   const openTopicFormulas = topicCards(openTopic.id, grade);
   const openConcepts = topicConcepts(openTopic.id, grade);
-  const tab = 'ui-choice !min-h-8 !px-2.5 !text-xs';
+  const tab = 'ui-choice ui-btn-sm';
   return (
     <Modal label={`Довідник: ${openTopic.title}`} onClose={onClose} className="max-w-4xl">
       <div className="flex min-h-0 flex-1 flex-col">
@@ -74,7 +74,7 @@ export function TopicDialog({
                 setPage('cards');
               }}
             >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               Флешкартки
             </button>
             {openConcepts.length > 0 && (
@@ -91,7 +91,7 @@ export function TopicDialog({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className="ui-btn ui-btn-gold !min-h-8 !px-3 !text-xs"
+              className="ui-btn ui-btn-gold ui-btn-sm"
               onClick={() => actions.onCourse(openTopic.id)}
             >
               До курсу
@@ -103,7 +103,7 @@ export function TopicDialog({
                 onClose();
                 onStartWithTopics([tid], 'training');
               }}
-              className="ui-btn ui-btn-secondary !min-h-8 !px-3 !text-xs"
+              className="ui-btn ui-btn-secondary ui-btn-sm"
             >
               Класика
             </button>
@@ -114,7 +114,7 @@ export function TopicDialog({
                 onClose();
                 onStartWithTopics([tid], 'practice');
               }}
-              className="ui-btn ui-btn-primary !min-h-8 !px-3 !text-xs"
+              className="ui-btn ui-btn-secondary ui-btn-sm"
             >
               Задачі з теми
             </button>

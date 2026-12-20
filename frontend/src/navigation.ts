@@ -2,9 +2,26 @@ import type { Position } from './engine/progress/lessons';
 import type { DuelPage } from './types/battle';
 import { isPracticeMode, type PracticeMode } from './features/practice/types';
 
-export type ActiveTab = 'courses' | 'games' | 'progress' | 'curriculum' | 'duels' | 'leaderboard';
+export type ActiveTab =
+  | 'courses'
+  | 'games'
+  | 'progress'
+  | 'curriculum'
+  | 'duels'
+  | 'leaderboard'
+  | 'friends';
 
-const modes = ['treasure', 'blitz', 'survival', 'reactor', 'lab', 'daily'] as const;
+export type PrimarySection = 'play' | 'learn' | 'leaderboard' | 'friends' | 'progress';
+
+export function primarySection(tab: ActiveTab): PrimarySection {
+  if (tab === 'duels') return 'play';
+  if (tab === 'courses' || tab === 'curriculum' || tab === 'games') return 'learn';
+  if (tab === 'friends') return 'friends';
+  if (tab === 'progress') return 'progress';
+  return 'leaderboard';
+}
+
+const modes = ['blitz', 'survival', 'reactor', 'lab', 'daily'] as const;
 type Mode = (typeof modes)[number] | PracticeMode;
 export interface Route {
   tab: ActiveTab;
@@ -13,6 +30,7 @@ export interface Route {
   position?: Position;
   mode?: Mode;
   duelPage?: DuelPage;
+  joinCode?: string;
   startClassic?: boolean;
 }
 
@@ -26,8 +44,7 @@ export function parseRoute(hash: string, search = ''): Route {
     if (params.get('autostart') === '1') {
       const world = params.get('world') || 'classic';
       if (world === 'classic') return { tab: 'games', startClassic: true };
-      const game = world === 'sapper' ? 'reactor' : world === 'terminal' ? 'blitz' : world;
-      return parseRoute('#games/' + game);
+      return parseRoute('#games/' + world);
     }
   }
   const [tab, topicId, target, lessonId, section, card] = hash.replace(/^#/, '').split('/');
@@ -38,15 +55,19 @@ export function parseRoute(hash: string, search = ''): Route {
       if (topicId === 'memory' || topicId === 'collection' || topicId === 'profile')
         return isId(target) ? { tab, topicId, formulaId: target } : { tab, topicId };
       return { tab };
+    case 'friends':
+      return { tab: 'friends' };
+    case 'play':
     case 'duels':
-      if (
-        topicId === 'season' ||
-        topicId === 'friends' ||
-        topicId === 'ghost' ||
-        topicId === 'room'
-      )
-        return { tab, duelPage: topicId };
-      return { tab };
+      if (topicId === 'friends') return { tab: 'friends' };
+      if (topicId === 'join' && target && /^[a-zA-Z0-9]{4,12}$/.test(target)) {
+        return { tab: 'duels', joinCode: target.toUpperCase() };
+      }
+      if (topicId === 'online' || topicId === 'unranked' || topicId === 'history' || topicId === 'friend')
+        return { tab: 'duels', duelPage: topicId };
+      if (topicId === 'bots') return { tab: 'duels', duelPage: 'unranked' };
+      if (topicId === 'room') return { tab: 'duels', duelPage: 'friend' };
+      return { tab: 'duels' };
     case 'leaderboard':
       return topicId === 'minute' ? { tab, topicId } : { tab };
     case 'courses': {

@@ -89,7 +89,7 @@ export function TopicIndex({
                       <button
                         type="button"
                         onClick={() => onOpen(topic)}
-                        className="ui-link !min-h-8"
+                        className="ui-link text-xs"
                       >
                         Довідник і картки
                         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -97,7 +97,7 @@ export function TopicIndex({
                       <button
                         type="button"
                         onClick={() => onStartWithTopics([topic.id], 'practice')}
-                        className="ui-btn ui-btn-secondary !min-h-8 !px-2.5 !text-xs"
+                        className="ui-btn ui-btn-secondary ui-btn-sm"
                       >
                         <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
                         Задачі

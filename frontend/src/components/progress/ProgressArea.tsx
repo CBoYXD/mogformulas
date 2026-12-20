@@ -16,7 +16,7 @@ const links = [
 ] as const;
 
 export function ProgressArea({ workspace }: { workspace: Workspace }) {
-  const { srs, playerId } = usePlayer();
+  const { srs, playerId, profile } = usePlayer();
   const { route, navigate, openCourse, inMatch, ask, launchReview, launchSession } = workspace;
   const page = route.topicId;
   const onAsk = inMatch ? undefined : ask;
@@ -46,7 +46,7 @@ export function ProgressArea({ workspace }: { workspace: Workspace }) {
         <CollectionView
           open={openPassport}
           profile={() => navigate('progress', 'profile')}
-          play={() => navigate('games', 'treasure')}
+          play={() => navigate('duels')}
         />
       ) : page === 'memory' ? (
         <MemoryView
@@ -62,6 +62,8 @@ export function ProgressArea({ workspace }: { workspace: Workspace }) {
         <ProgressView
           srs={srs}
           playerId={playerId}
+          uid={profile.isAuthenticated ? profile.uid : null}
+          onlineRating={profile.onlineRatingPoints}
           onReview={launchReview}
           onCourse={openCourse}
           onAsk={onAsk}

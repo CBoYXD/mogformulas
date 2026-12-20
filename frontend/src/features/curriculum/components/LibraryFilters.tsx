@@ -34,7 +34,7 @@ export function LibraryFilters({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Пошук формули, величини чи теми"
             aria-label="Пошук формули"
-            className="ui-input !pl-9"
+            className="ui-input pl-9"
           />
         </div>
 

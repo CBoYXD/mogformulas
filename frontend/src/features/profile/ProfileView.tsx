@@ -45,8 +45,8 @@ export default function ProfileView({ openCollection, openMemory, onAccount }: P
         <StageStrip counts={items.report.counts} />
       </section>
       <p className="al-tip">
-        Оформлення й вітрина зберігаються в цьому профілі на пристрої. Картка PNG містить позивний,
-        титул, статистику та вибрані нагороди.
+        Оформлення й вітрина прив’язані до вашого акаунта й синхронізуються автоматично. Картка PNG
+        містить позивний, титул, статистику та вибрані нагороди.
       </p>
       {!appearanceSaved && (
         <p role="alert">Сховище недоступне. Зміни діятимуть до перезавантаження сторінки.</p>

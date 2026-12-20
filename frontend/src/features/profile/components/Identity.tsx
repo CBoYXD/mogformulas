@@ -38,11 +38,6 @@ export function Identity({ profile, style, counts, pins, onAccount }: Props) {
   };
   return (
     <section className="mf-identity" aria-label="Картка гравця">
-      <div className="mf-orbits" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, i) => (
-          <i key={i} style={{ transform: 'rotate(' + i * 30 + 'deg)' }} />
-        ))}
-      </div>
       <div className="mf-person">
         <Avatar avatar={style.avatar} frame={style.frame} />
         <div>

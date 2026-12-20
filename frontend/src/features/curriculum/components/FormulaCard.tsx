@@ -1,4 +1,4 @@
-import { GraduationCap, PenLine, Sparkles, BookUser } from 'lucide-react';
+import { GraduationCap, PenLine, MessageCircleQuestion, BookUser } from 'lucide-react';
 import { FitFormula, fitInlineSegments } from '../../../components/FitFormula';
 import { MathConditions, MathFormula } from '../../../components/MathFormula';
 import { referenceFormulaLayout } from '../../../components/referenceFormulaLayout';
@@ -88,32 +88,32 @@ function FormulaLinks({
   actions: FormulaActions;
 }) {
   return (
-    <div className="flex flex-wrap gap-x-5 gap-y-1 mt-3">
+    <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-0.5 border-t border-hair pt-2">
       <button
         type="button"
-        className="ui-link text-mark text-sm"
+        className="ui-link text-xs text-mark"
         onClick={() => onCourse(f.topicId, f.id)}
       >
-        <GraduationCap size={16} /> Вивчити на уроці
+        <GraduationCap size={14} /> Урок
       </button>
       {onRecall && (
-        <button type="button" className="ui-link text-sm" onClick={() => onRecall(f.id)}>
-          <PenLine size={15} /> Записати з пам’яті
+        <button type="button" className="ui-link text-xs" onClick={() => onRecall(f.id)}>
+          <PenLine size={13} /> З пам’яті
         </button>
       )}
       {onAsk && (
         <button
           type="button"
-          className="ui-link text-sm"
+          className="ui-link text-xs"
           onClick={() => onAsk('Поясни цю формулу простими словами. Як її запам’ятати?', f.id)}
         >
-          <Sparkles size={15} /> Поясни простіше
+          <MessageCircleQuestion size={13} /> Поясни простіше
         </button>
       )}
 
       {onPassport && (
-        <button type="button" className="ui-link text-sm" onClick={() => onPassport(f.id)}>
-          <BookUser size={15} /> Паспорт формули
+        <button type="button" className="ui-link text-xs" onClick={() => onPassport(f.id)}>
+          <BookUser size={13} /> Паспорт
         </button>
       )}
     </div>

@@ -25,11 +25,8 @@
   gap: 16px;
 }
 .progress-plan {
-  background: linear-gradient(
-    125deg,
-    color-mix(in srgb, var(--ui-mark) 8%, var(--ui-sheet)),
-    var(--ui-sheet) 75%
-  );
+  background: var(--ui-sheet);
+  border-top: 2px solid var(--ui-mark);
 }
 .progress-view progress {
   width: 100%;
@@ -156,12 +153,13 @@
 }
 .review-values > div,
 .review-reference {
-  background: var(--ui-sheet);
-  padding: 16px;
-  border-radius: 12px;
+  background: var(--ui-well);
+  border: 1px solid var(--ui-hair);
+  padding: 0.9rem 1rem;
+  border-radius: var(--ui-radius);
   min-width: 0;
   display: grid;
-  gap: 8px;
+  gap: 0.45rem;
   grid-template-columns: minmax(0, 1fr);
 }
 .review-values p,

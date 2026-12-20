@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderToString } from 'katex';
 import { getStudyCard, studyCardsByTopic } from '../../../data/curatedCatalog';
-import { empty, reward } from '../../../engine/games/rewards';
+import { empty } from '../../../engine/games/records';
 import { reviewRecord, type ReviewKind } from '../../../engine/progress/review';
 import { hasLaurel } from '../../memory/engine/report';
 import { DAY } from '../../memory/engine/mastery';
@@ -78,16 +78,15 @@ test('secret achievements, full marathon and wallet medals can be displayed with
     });
     assert.equal(hasLaurel(srs), correct === total);
   }
-  const wallet = reward({ ...empty(), gold: 100 }, { type: 'badge', badge: 'circle' });
-  const next = album(srs, wallet);
+  const next = album(srs, empty());
   assert.equal(next.honors.length, 1);
-  const favorites = ['secret:again', 'badge:circle', 'topic:' + topicId];
+  const favorites = ['secret:again', 'topic:' + topicId];
   assert.deepEqual(
     showcase(next.earned, [...favorites, 'artifact:light', 'other']).map((item) => item.id),
     favorites,
   );
-  assert.deepEqual(pinAward(favorites, 'card:' + id), favorites);
-  assert.deepEqual(pinAward(favorites, favorites[1]), [favorites[0], favorites[2]]);
+  assert.deepEqual(pinAward(favorites, 'card:' + id), [...favorites, 'card:' + id]);
+  assert.deepEqual(pinAward(favorites, favorites[1]), [favorites[0]]);
   assert.deepEqual(pinAward([], favorites[1]), [favorites[1]]);
 });
 

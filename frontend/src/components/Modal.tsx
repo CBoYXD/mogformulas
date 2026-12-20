@@ -28,15 +28,20 @@ export const Modal: React.FC<ModalProps> = ({
   // A layout effect so `close()` runs while the dialog is still attached, which restores focus.
   useLayoutEffect(() => {
     const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
+    if (!dialog) return;
+    dialog.showModal();
+    if (!dialog.querySelector('[autofocus]')) {
+      dialog.focus({ preventScroll: true });
+    }
+    return () => dialog.close();
   }, []);
 
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       aria-label={label}
-      className={`ui-dialog ${className}`}
+      className={`ui-dialog focus:outline-none ${className}`}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

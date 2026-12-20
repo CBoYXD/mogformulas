@@ -11,6 +11,13 @@ interface MathFormulaProps {
   className?: string;
 }
 
+const UK_TRIG_MACROS: Record<string, string> = {
+  '\\tan': '\\operatorname{tg}',
+  '\\cot': '\\operatorname{ctg}',
+  '\\arctan': '\\operatorname{arctg}',
+  '\\arccot': '\\operatorname{arcctg}',
+};
+
 export const MathFormula: React.FC<MathFormulaProps> = React.memo(
   ({ latex, visualLatex, displayMode = false, className = '' }) => {
     const htmlParts = useMemo(() => {
@@ -23,6 +30,7 @@ export const MathFormula: React.FC<MathFormulaProps> = React.memo(
             throwOnError: false,
             strict: false,
             trust: false,
+            macros: UK_TRIG_MACROS,
           });
         } catch {
           return part;
@@ -47,11 +55,17 @@ export const MathFormula: React.FC<MathFormulaProps> = React.memo(
 
     if (htmlParts.length > 1 || (visualLatex && visualLatex !== latex)) {
       return (
-        <span className={`inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 ${className}`}>
+        <span className={`inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 ${className}`}>
           <span className="sr-only" dangerouslySetInnerHTML={{ __html: fullMathml }} />
           <span aria-hidden="true" className="contents">
             {htmlParts.map((html, index) => (
-              <span key={index} data-formula-segment className="max-w-full overflow-x-auto overflow-y-hidden px-[3px]" dangerouslySetInnerHTML={{ __html: html }} />
+              <span
+                key={index}
+                data-formula-segment
+                data-display-formula={displayMode ? 'true' : undefined}
+                className="max-w-full overflow-x-auto overflow-y-hidden px-[3px]"
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
             ))}
           </span>
         </span>
@@ -61,6 +75,7 @@ export const MathFormula: React.FC<MathFormulaProps> = React.memo(
     return (
       <span
         data-formula-segment
+        data-display-formula={displayMode ? 'true' : undefined}
         className={`inline-block align-middle max-w-full overflow-x-auto overflow-y-hidden pr-[3px] ${className}`}
         dangerouslySetInnerHTML={{ __html: htmlParts[0] ?? '' }}
       />

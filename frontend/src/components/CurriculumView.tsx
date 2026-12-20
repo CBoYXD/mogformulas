@@ -40,7 +40,7 @@ export function CurriculumView({
               type="button"
               data-testid="start-practice-btn"
               onClick={() => onStartWithTopics(selectedTopicIds, 'practice')}
-              className="ui-btn ui-btn-primary"
+              className="ui-btn ui-btn-gold"
             >
               <Calculator size={16} />
               Генератор задач

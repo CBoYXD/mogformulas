@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { Illustration } from '../../components/games/Illustrations';
-import { CHESTS } from '../../engine/games/rewards';
 import { usePlayer } from '../../context/PlayerContext';
 import { useCollection } from './hooks/useCollection';
 import { Showcase } from './components/Showcase';
@@ -17,13 +15,13 @@ interface Props {
 }
 export default function CollectionView({ open, profile, play }: Props) {
   const { appearanceSaved, earnedLaurel } = usePlayer();
-  const { items, pin, pins, games } = useCollection();
+  const { items, pin, pins } = useCollection();
   const [cards, showCards] = useState(true);
   return (
     <main className="ui-sheet al-view">
       <header className="al-cover">
         <div>
-          <p className="ui-label">Скарбничка · {games.gold} монет</p>
+          <p className="ui-label">Колекція формул</p>
           <h1 className="ui-title ui-page-title">Моя колекція</h1>
           <p className="al-caption">
             Карток відкрито ·{' '}
@@ -37,16 +35,12 @@ export default function CollectionView({ open, profile, play }: Props) {
           </p>
           <div className="al-buttons">
             <button type="button" className="ui-btn ui-btn-gold" onClick={play}>
-              До Скарбнички <ArrowUpRight size={16} />
+              До дуелей <ArrowUpRight size={16} />
             </button>
             <button type="button" className="ui-btn ui-btn-secondary" onClick={profile}>
               Мій профіль
             </button>
           </div>
-        </div>
-        <div className="al-chest">
-          <Illustration mode="treasure" skin={games.skin} badge={games.badge} />
-          <span>Скриня «{CHESTS[games.skin].title}»</span>
         </div>
       </header>
       {!appearanceSaved && <p role="alert">Браузер не зберігає зміни вітрини.</p>}
@@ -58,8 +52,8 @@ export default function CollectionView({ open, profile, play }: Props) {
         <Showcase pins={pins} remove={pin} />
         <p className="al-tip">
           {earnedLaurel
-            ? 'Відкрито оформлення «Лавр» для профілю та скрині. Увімкніть його в налаштуваннях профілю.'
-            : 'Пройдіть марафон цілої теми без помилок, щоб відкрити лаврову рамку та оздоблення скрині.'}
+            ? 'Відкрито оформлення «Лавр» для профілю. Увімкніть його в налаштуваннях профілю.'
+            : 'Пройдіть марафон цілої теми без помилок, щоб відкрити лаврову рамку для профілю.'}
         </p>
       </section>
       <div className="al-mode">

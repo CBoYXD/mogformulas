@@ -334,13 +334,8 @@
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 }
 .mem-certificate {
-  background:
-    radial-gradient(
-      ellipse at 95% -35%,
-      color-mix(in srgb, var(--stage) 23%, transparent),
-      transparent 63%
-    ),
-    var(--ui-sheet);
+  background: var(--ui-sheet);
+  border-top: 2px solid var(--stage);
 }
 .mem-certificate h1 {
   font-size: clamp(1.55rem, 3.25vw, 2.45rem);

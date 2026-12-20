@@ -1,51 +1,67 @@
+/* Unified editorial underline tab bar matching .learn-subnav and .cr-tabs. */
 .progress-nav {
   width: 100%;
   max-width: 76rem;
   margin-inline: auto;
-  padding: 1.1rem 1rem 0;
-  display: flex;
-  gap: 0.25rem;
-}
-.progress-nav button {
-  min-height: 44px;
-  min-width: 0;
+  padding: 0.75rem 1rem 0;
   display: flex;
   align-items: center;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--ui-hair);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.progress-nav::-webkit-scrollbar {
+  display: none;
+}
+.progress-nav button {
+  position: relative;
+  min-height: 2.65rem;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   color: var(--ui-ink-2);
-  padding: 0.65rem 1rem;
-  font-size: 0.9rem;
-  font-weight: 560;
-  border-radius: var(--ui-radius);
+  padding: 0.45rem 0.9rem 0.65rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 140ms ease;
 }
 .progress-nav button:hover {
   color: var(--ui-ink);
-  background: var(--ui-hair);
 }
 .progress-nav button[aria-current] {
   color: var(--ui-ink);
-  background: var(--ui-sheet-2);
-  box-shadow: inset 0 0 0 1px var(--ui-line);
+  font-weight: 600;
 }
 .progress-nav button[aria-current] svg {
   color: var(--ui-mark);
 }
-@media (min-width: 48rem) {
+.progress-nav button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.25rem;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--ui-mark);
+}
+@media (width >= 56rem) {
   .progress-nav {
-    padding-inline: 2rem;
+    padding: 1.25rem 2rem 0;
   }
 }
 @media (max-width: 36rem) {
   .progress-nav {
-    padding: 0.8rem 0.45rem 0;
+    padding: 0.5rem 0.75rem 0;
+    gap: 0.1rem;
   }
   .progress-nav button {
-    flex: 1;
-    flex-direction: column;
-    gap: 0.3rem;
-    padding: 0.45rem 0.15rem;
-    font-size: 0.8rem;
+    padding: 0.45rem 0.65rem 0.6rem;
+    font-size: 0.875rem;
+    gap: 0.35rem;
   }
 }

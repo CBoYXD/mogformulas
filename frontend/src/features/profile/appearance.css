@@ -62,19 +62,17 @@ html[data-formula='terminal'] {
   --math-bg: repeating-linear-gradient(0deg, #0c1c18 0 2px, #0d211c 2px 4px);
 }
 html:is([data-formula='chalk'], [data-formula='paper'], [data-formula='terminal'])
-  [data-formula-segment] {
+  [data-formula-segment][data-display-formula='true'] {
   background: var(--math-bg);
   color: var(--math-fg);
-  padding: 0.13em 0.3em;
-  border-radius: 0.23em;
+  padding: 0.22em 0.45em;
+  border-radius: 0.35em;
 }
-html[data-formula='chalk'] [data-formula-segment] {
-  text-shadow:
-    0.04em 0 0.04em #b2ffdb44,
-    -0.03em 0.02em 0.05em #b2ffdb44;
+html[data-formula='chalk'] [data-formula-segment][data-display-formula='true'] {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
-html[data-formula='terminal'] [data-formula-segment] {
-  text-shadow: 0 0 0.28em #80ffb644;
+html[data-formula='terminal'] [data-formula-segment][data-display-formula='true'] {
+  text-shadow: 0 0 0.22em #80ffb633;
 }
 .mf-avatar {
   --diameter: 4.25rem;
