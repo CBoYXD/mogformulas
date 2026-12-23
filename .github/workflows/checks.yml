@@ -12,11 +12,16 @@ env:
   ENVIRONMENT: local
 
 # Every job runs on its own machine at the same time. Jobs that need PostgreSQL start it through scripts/check/postgres.sh.
+# A newer push to the same branch cancels the older checks, and with them the deploy waiting for them. A deploy that has
+# started is never cancelled: its group is separate. Runs started by hand are not cancelled by pushes.
 jobs:
   backend:
     name: Backend (ruff, mypy)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: backend-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -26,6 +31,9 @@ jobs:
     name: Frontend (types, lint, bun test, build)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: frontend-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -36,6 +44,9 @@ jobs:
     name: Tests (pytest and Bun with coverage)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: tests-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -46,6 +57,9 @@ jobs:
     name: Browser (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      group: browser-${{ matrix.name }}-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -69,6 +83,9 @@ jobs:
     name: Compose files and deploy scripts
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    concurrency:
+      group: config-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - name: Validate both Compose files
