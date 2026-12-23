@@ -82,14 +82,37 @@ jobs:
       - name: Shell syntax
         run: |
           for script in scripts/deploy/*.sh scripts/check/*.sh; do bash -n "$script"; done
-          shellcheck scripts/deploy/ci-entry.sh scripts/deploy/deploy.sh
+          shellcheck scripts/deploy/ci-entry.sh scripts/deploy/deploy.sh .github/scripts/*.sh
+      - name: Test the deploy decision
+        run: bash .github/scripts/test-needs-deploy.sh
 
-  # Only after every check has passed on main. The key can run one forced command on the server, scripts/deploy/ci-entry.sh:
+  # Compares main with the last deployed commit: tests, docs and CI alone do not restart production.
+  changes:
+    name: Decide whether to deploy
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The last deployed commit may be many pushes back.
+          fetch-depth: 0
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/needs-deploy.sh
+
+  # Only after every check has passed on main, and only if production changes. The key can run one forced command on the server, scripts/deploy/ci-entry.sh:
   # deploy a commit that is already on main. No checkout and no third-party action runs next to it.
   deploy:
     name: Deploy production
-    needs: [backend, frontend, tests, browser, config]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [backend, frontend, tests, browser, config, changes]
+    if: needs.changes.outputs.needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions: {}
