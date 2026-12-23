@@ -49,6 +49,11 @@ start() {
 log "commit $(git log -1 --format='%h %s')"
 sh scripts/deploy/preflight.sh "$env_file"
 compose config --quiet
+# A broken Caddyfile would take the site down, and going back to the previous images would not repair it.
+compose run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 || {
+	log "FAILED: the Caddyfile is not valid; the site still runs the previous version"
+	exit 1
+}
 
 for name in api frontend; do
 	if docker image inspect "mogformulas-$name:latest" >/dev/null 2>&1; then
