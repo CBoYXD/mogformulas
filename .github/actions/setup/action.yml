@@ -25,8 +25,10 @@ runs:
         api=$!
         (cd frontend && bun install --frozen-lockfile)
         wait "$api"
+    # Without --with-deps: the GitHub image already has Chromium's libraries, the site ships its own fonts, and the
+    # Ubuntu mirror sometimes takes minutes to serve the extra ones.
     - name: Install Chromium
       if: inputs.chromium == 'true'
       shell: bash
       working-directory: frontend
-      run: node node_modules/@playwright/test/cli.js install --with-deps --only-shell chromium
+      run: node node_modules/@playwright/test/cli.js install --only-shell chromium
