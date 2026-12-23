@@ -1,0 +1,32 @@
+name: Set up the project
+description: Locked toolchains and dependencies, the same for every job in checks.yml.
+inputs:
+  chromium:
+    description: Also install Chromium for Playwright
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.14'
+    - uses: astral-sh/setup-uv@v6
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: '1.4.3'
+    - uses: extractions/setup-just@v2
+    - name: Install locked dependencies
+      shell: bash
+      run: |
+        (cd api && uv sync --frozen) &
+        api=$!
+        (cd frontend && bun install --frozen-lockfile)
+        wait "$api"
+    - name: Install Chromium
+      if: inputs.chromium == 'true'
+      shell: bash
+      working-directory: frontend
+      run: node node_modules/@playwright/test/cli.js install --with-deps --only-shell chromium
