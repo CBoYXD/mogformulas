@@ -30,6 +30,7 @@ export const suites = {
   // A generated task's fields or TeX validity are assertions on runtime output.
   behavior: [
     'navigation',
+    'components/AppScreen',
     'components/battle/battlePresenter',
     'components/games/progressPersistence',
     'components/modes/three/studyModels',
@@ -42,12 +43,15 @@ export const suites = {
     'engine/games/legacyRoutes',
     'engine/games/loot',
     'engine/games/treasure',
+    'engine/progress/streak',
     'engine/taskGenerator',
     'engine/volumeProblem',
     'features/classic/engine/session',
     'features/collection/engine/album',
     'features/profile/engine/offline',
     'features/profile/engine/account',
+    'features/profile/engine/progressSync',
+    'features/competition/engine/botDuel',
     'features/competition/engine/lobby',
     'features/competition/engine/rooms',
     'features/curriculum/engine/search',
@@ -62,6 +66,7 @@ export const suites = {
     'features/practice/engine/session',
     'features/problems/engine/generation',
     'services/battleSocket',
+    'services/progressSync', // Local stores and a stubbed API transport.
   ],
 };
 
@@ -81,7 +86,13 @@ export const cases = {
   'components/assistant/assistant': {
     ssr: ['tutor has', 'provider text'],
     ssrAndBehavior: ['the formula guide'], // Search, intent and recommendations.
-    behavior: ['a key goes', 'blocked or oversized', 'shared sites', 'switching accounts'],
+    behavior: [
+      'a key goes',
+      'blocked or oversized',
+      'shared sites',
+      'switching accounts',
+      'server-hosted AI tutor',
+    ],
   },
   'components/battle/TreasureDuel': {
     ssr: ['wave snapshots'], // Drops only supply props.

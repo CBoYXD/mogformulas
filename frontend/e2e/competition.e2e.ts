@@ -341,7 +341,7 @@ test('unranked bot battles record unified match history and game review without 
   await expect(rows).toHaveCount(1);
 
   await rows.first().click();
-  await expect(page.getByRole('heading', { name: 'Ви vs Ньютон' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ви проти Ньютон' })).toBeVisible();
   await expect(page.getByText('Точність матчу')).toBeVisible();
   await expect(page.getByText('Питання 1')).toBeVisible();
   await expect(page.getByText('Правильна відповідь').first()).toBeVisible();
@@ -425,7 +425,7 @@ test('guests can browse play, bots and history without triggering authenticated 
   ).toBeVisible();
 
   await page.goto('/#friends');
-  await expect(page.getByRole('heading', { name: 'Спільнота та порівняння' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Друзі', level: 1 })).toBeVisible();
   await expect(button(page, 'Увійти в акаунт')).toBeVisible();
 
   expect(reads).toEqual([]);
