@@ -1,3 +1,4 @@
+import { useSearchShortcut } from '../../../hooks/usePageShortcut';
 import { Search, X } from 'lucide-react';
 import { PRESETS, selectedPreset } from '../engine/catalog';
 import type { useLibrary } from '../hooks/useLibrary';
@@ -20,9 +21,10 @@ export function LibraryFilters({
   selectedSet,
   onChangeSelectedTopics,
 }: Props) {
+  const searchInput = useSearchShortcut();
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-2.5 min-[72rem]:flex-row min-[72rem]:items-center">
         <div className="relative min-w-0 flex-1">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
@@ -30,9 +32,11 @@ export function LibraryFilters({
           />
           <input
             type="search"
+            ref={searchInput}
+            aria-keyshortcuts="/"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Пошук формули, величини чи теми"
+            placeholder="Формула, величина чи тема"
             aria-label="Пошук формули"
             className="ui-input pl-9"
           />
@@ -51,7 +55,7 @@ export function LibraryFilters({
               type="button"
               aria-pressed={subjectFilter === item.id}
               onClick={() => setSubjectFilter(item.id)}
-              className="ui-choice flex-1 whitespace-nowrap px-2 text-xs sm:px-3 lg:flex-none"
+              className="ui-choice flex-1 whitespace-nowrap px-2 text-xs sm:px-3 min-[72rem]:flex-none"
             >
               {item.label}
             </button>
@@ -65,7 +69,7 @@ export function LibraryFilters({
               type="button"
               aria-pressed={gradeFilter === g}
               onClick={() => setGradeFilter(g)}
-              className="ui-choice flex-1 whitespace-nowrap px-1 text-xs sm:px-2.5 lg:flex-none"
+              className="ui-choice flex-1 whitespace-nowrap px-1 text-xs sm:px-2.5 min-[72rem]:flex-none"
             >
               {g === 'all' ? 'Усі' : `${g} кл`}
             </button>
@@ -73,7 +77,7 @@ export function LibraryFilters({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 text-xs">
+      <div className="flex flex-wrap items-center gap-3 text-sm">
         <label className="flex min-w-0 flex-wrap items-center gap-2 text-ink-2">
           Набір
           <select

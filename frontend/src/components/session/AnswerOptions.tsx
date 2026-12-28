@@ -53,11 +53,11 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
           className="ui-answer"
         >
           <span className="ui-answer-key">{idx + 1}</span>
-          <span className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1.5 px-2 py-2 text-center text-[15px] sm:items-start sm:px-3 sm:py-2.5 sm:text-left sm:text-lg">
+          <span className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1.5 px-2 py-2 text-center text-[17px] sm:items-start sm:px-4 sm:py-3 sm:text-left sm:text-[22px]">
             {opt.isLatex ? (
               <FitFormula latex={opt.label} />
             ) : (
-              <span className="max-w-full font-semibold">{opt.label}</span>
+              <span className="max-w-full text-base font-semibold sm:text-lg">{opt.label}</span>
             )}
             {(state === 'correct' || state === 'wrong') && (
               // Takes the width the card already has: a verdict must not rearrange the answers.

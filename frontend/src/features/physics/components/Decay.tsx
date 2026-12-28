@@ -19,7 +19,14 @@ export function Decay() {
           />
         ))}
       </Plot>
-      <Slider label="Періоди напіврозпаду" min={0} max={7} value={cycles} onChange={setCycles} />
+      <Slider
+        playback={5.6}
+        label="Періоди напіврозпаду"
+        min={0}
+        max={7}
+        value={cycles}
+        onChange={setCycles}
+      />
       <Readout
         items={[
           ['Залишилося', fmt(n), gold],

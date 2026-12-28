@@ -51,7 +51,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
         </div>
 
         <div className="min-h-0 space-y-4 overflow-y-auto p-4 sm:p-6">
-          <label className="block text-xs font-semibold text-ink-2">
+          <label className="block text-sm font-medium text-ink-2">
             Логін
             <input
               className={`${INPUT_CLASS} mt-1.5`}
@@ -65,7 +65,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
           </label>
 
           {isRegister && (
-            <label className="block text-xs font-semibold text-ink-2">
+            <label className="block text-sm font-medium text-ink-2">
               Позивний (ім’я в рейтингу)
               <input
                 className={`${INPUT_CLASS} mt-1.5`}
@@ -78,7 +78,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
             </label>
           )}
 
-          <label className="block text-xs font-semibold text-ink-2">
+          <label className="block text-sm font-medium text-ink-2">
             Пароль
             <input
               className={`${INPUT_CLASS} mt-1.5`}
@@ -93,7 +93,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
           </label>
 
           {error && (
-            <div role="alert" className="ui-alert px-3 py-2 text-xs font-semibold">
+            <div role="alert" className="ui-alert px-3 py-2 text-sm font-medium">
               {error}
             </div>
           )}
@@ -113,7 +113,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
               setMode(isRegister ? 'login' : 'register');
               setError(null);
             }}
-            className="ui-link w-full justify-center text-xs"
+            className="ui-link w-full justify-center"
           >
             {isRegister ? 'Уже є акаунт? Увійти' : 'Немає акаунта? Зареєструватися'}
           </button>

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createRoundedBoxGeometry } from './pbrUtils';
-import { Pendulum } from './pendulum';
+import { cradleControls } from './modelOrbit';
 import type { ThreeStageContext } from './ThreeStage';
 
 const radius = 0.355;
@@ -8,7 +8,7 @@ const length = 1.87;
 const pivot = 2.53;
 
 export function mountCradle(stage: ThreeStageContext) {
-  const { scene, camera, canvas } = stage;
+  const { scene, camera } = stage;
   camera.fov = 17.7;
   camera.position.set(3.95, 4.45, 11.2);
   camera.lookAt(0, 1.09, 0);
@@ -133,38 +133,18 @@ export function mountCradle(stage: ThreeStageContext) {
     line.computeLineDistances();
     root.add(line);
   }
-  const motion = new Pendulum();
-  let pointer: number | null = null;
-  let side = 1;
   const ray = new THREE.Raycaster();
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   const target = new THREE.Vector3();
-  const drag = (e: PointerEvent) => {
-    const rect = canvas.getBoundingClientRect();
-    const dx = (e.clientX - rect.left) / rect.width - 0.5;
-    if (e.type === 'pointerdown') {
-      if (!e.isPrimary || e.button !== 0) return;
-      pointer = e.pointerId;
-      canvas.setPointerCapture(e.pointerId);
-      side = dx > 0 ? 1 : -1;
-    }
-    if (e.pointerId !== pointer) return;
+  const motion = cradleControls(stage, (dx, clientY, rect, side) => {
     ray.setFromCamera(
-      new THREE.Vector2(dx * 2, 1 - (2 * (e.clientY - rect.top)) / rect.height),
+      new THREE.Vector2(dx * 2, 1 - (2 * (clientY - rect.top)) / rect.height),
       camera,
     );
     if (!ray.ray.intersectPlane(plane, target)) return;
     const offset = (side * target.x) / root.scale.x - 4 * radius;
-    stage.invalidate();
-    motion.lift(side * Math.asin(THREE.MathUtils.clamp(offset / length, 0.05, 0.91)));
-  };
-  const release = () => {
-    pointer = null;
-    motion.held = false;
-  };
-  canvas.addEventListener('pointerdown', drag);
-  canvas.addEventListener('pointermove', drag);
-  canvas.addEventListener('lostpointercapture', release);
+    return Math.asin(THREE.MathUtils.clamp(offset / length, 0.05, 0.91));
+  });
   stage.setOnFrame((dt) => {
     motion.advance(dt);
     root.scale.setScalar(Math.min(1, camera.aspect / 1.91));
@@ -177,9 +157,4 @@ export function mountCradle(stage: ThreeStageContext) {
       shadow.material.opacity = Math.max(0, 1 - 2.5 * Math.abs(angle));
     }
   });
-  return () => {
-    canvas.removeEventListener('pointerdown', drag);
-    canvas.removeEventListener('pointermove', drag);
-    canvas.removeEventListener('lostpointercapture', release);
-  };
 }

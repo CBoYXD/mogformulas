@@ -103,12 +103,12 @@ function AppContent() {
       data-animated={appearance.animated}
       data-focus-mode={activeSession || Boolean(route.mode) ? 'true' : undefined}
       data-area={getUiArea(battleVisible ? undefined : activeSession?.sessionType, activeTab)}
-      className="flex min-h-screen flex-col bg-page text-ink selection:bg-mark selection:text-on-mark"
+      className="app-shell flex min-h-dvh flex-col bg-page text-ink selection:bg-brand selection:text-on-brand"
     >
       <TopNav
-        activeTab={activeTab}
+        activeTab={workspace.selection.tab}
         appearance={appearance}
-        onSelectTab={(tab) => navigate(tab)}
+        onSelectTab={workspace.selectTab}
         onAssistant={!showTutor ? undefined : () => showDialog({})}
         profile={profile}
         theme={theme}
@@ -121,7 +121,7 @@ function AppContent() {
         streak={streak}
       />
 
-      <div className="chess-main flex min-h-screen min-w-0 flex-1 flex-col">
+      <div className="app-main flex min-w-0 flex-1 flex-col" aria-busy={workspace.switching}>
         {!activeSession && <PwaInstallBanner />}
 
         {activeSession && (
@@ -163,8 +163,8 @@ function AppContent() {
         )}
         <Suspense
           fallback={
-            <div className="ui-sheet text-ink-2" role="status">
-              Завантаження…
+            <div className="ui-sheet grid place-items-center" role="status">
+              <span className="ui-loader">Завантаження…</span>
             </div>
           }
         >

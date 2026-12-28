@@ -23,10 +23,12 @@ function Card({ item, open, pins, pin }: Omit<Props, 'items'> & { item: Edition 
     <article
       className="al-edition"
       data-locked={!item.open}
+      data-subject={formula.subject}
       data-stage={item.rank}
       data-edition={formula.id}
     >
-      <button type="button" aria-label={'Паспорт · ' + item.name} onClick={() => open(formula.id)}>
+      <button type="button" onClick={() => open(formula.id)}>
+        <span className="sr-only">Паспорт · </span>
         <div className="al-line">
           <b>№ {String(item.serial).padStart(3, '0')}</b>
           {item.open ? <span>{STAGES[item.rank]}</span> : <LockKeyhole size={15} />}

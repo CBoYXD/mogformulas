@@ -17,9 +17,10 @@ import {
   type Experiment,
 } from '../../engine/games/experiments';
 
-const coin = '#ffc760',
-  sky = '#75d8ff',
-  mint = '#61ead0';
+// Defined for both themes in games.css, next to the .mg-device rules.
+const coin = 'var(--lab-target)',
+  sky = 'var(--lab-setup)',
+  mint = 'var(--lab-result)';
 
 type VisualProps = { value: number; parameter: number; target: number; progress: number };
 

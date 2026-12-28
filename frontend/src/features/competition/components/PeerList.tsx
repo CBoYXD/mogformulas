@@ -31,7 +31,7 @@ export function PeerList({ data, selected, select, refresh }: Props) {
           void invite();
         }}
       >
-        <h2 className="ui-heading text-lg">Додати друга</h2>
+        <h2 className="ui-heading text-base">Додати друга</h2>
         <div className="cp-inline">
           <input
             type="text"
@@ -119,7 +119,7 @@ export function PeerList({ data, selected, select, refresh }: Props) {
               <strong>{peer.callsign}</strong>
               <small>{peer.rating} ELO</small>
             </span>
-            <ChevronRight size={16} />
+            <ChevronRight size={16} className="text-ink-2" />
           </button>
         ))}
         {selected && (

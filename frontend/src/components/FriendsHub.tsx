@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { LogIn } from 'lucide-react';
+import { Bot, LogIn } from 'lucide-react';
 import type { RoomSettings } from '../types/battle';
 import type { ConnectionState } from '../types/battle';
 import type { PlayerProfile, SrsMap } from '../types/curriculum';
 import type { BattleActions } from '../features/competition/engine/commands';
 import { createCompetitionClient } from '../services/competition';
 import { CompetitionContext } from '../features/competition/hooks/useCompetition';
+import { CompetitionBanner } from '../features/competition/components/CompetitionBanner';
 import { FriendsPage } from '../features/competition/components/FriendsPage';
 import '../features/competition/competition.css';
 
@@ -20,6 +21,7 @@ interface FriendsHubProps {
   onCourse: (topic: string, id: string) => void;
   onReview: (ids: string[]) => void;
   onOpenRoom: () => void;
+  onBots: () => void;
 }
 
 export function FriendsHub({
@@ -33,6 +35,7 @@ export function FriendsHub({
   onCourse,
   onReview,
   onOpenRoom,
+  onBots,
 }: FriendsHubProps) {
   const [selectedUid, setSelectedUid] = useState<string>();
   const uid = profile.uid;
@@ -68,17 +71,22 @@ export function FriendsHub({
         )}
 
         {!profile.isAuthenticated ? (
-          <div className="cp-block cp-empty">
-            <h2 className="ui-heading text-lg">Потрібен акаунт</h2>
+          <CompetitionBanner kind="friends">
+            <h2>Тренуйтеся з друзями</h2>
             <p className="cp-note mt-1.5 max-w-xl">
               Увійдіть, щоб додавати суперників за логіном, переглядати історію зустрічей і
               тренувати формули разом.
             </p>
-            <button type="button" onClick={onSignIn} className="ui-btn ui-btn-gold mt-4">
-              <LogIn className="h-4 w-4" aria-hidden="true" />
-              Увійти в акаунт
-            </button>
-          </div>
+            <div className="cp-banner-actions">
+              <button type="button" onClick={onSignIn} className="ui-btn ui-btn-gold">
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                Увійти в акаунт
+              </button>
+              <button type="button" onClick={onBots} className="ui-btn ui-btn-secondary">
+                <Bot size={17} /> Грати проти бота
+              </button>
+            </div>
+          </CompetitionBanner>
         ) : (
           <FriendsPage
             key={uid ?? 'guest'}

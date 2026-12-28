@@ -1,3 +1,4 @@
+import { notationMatcher } from '../../../engine/notationSearch';
 import type { FormulaItem, Subject, TopicSection } from '../../../types/curriculum';
 import { CORE_FORMULAS, CORE_TOPIC_IDS, CORE_TOPICS } from '../../../data/curatedCatalog';
 import concepts from '../../../data/formulas/physics-concepts.json';
@@ -64,6 +65,7 @@ export function searchFormulas(
   grade: number | 'all',
 ): FormulaItem[] {
   const q = query.trim().toLowerCase();
+  const byNotation = notationMatcher(q);
   return formulas.filter((f) => {
     if (subject !== 'all' && f.subject !== subject) return false;
     if (grade !== 'all' && f.grade !== grade) return false;
@@ -71,6 +73,7 @@ export function searchFormulas(
       f.title.toLowerCase().includes(q) ||
       f.topicTitle.toLowerCase().includes(q) ||
       f.intuition.toLowerCase().includes(q) ||
+      byNotation(f.latex) ||
       f.variables.some(
         (v) => v.name.toLowerCase().includes(q) || v.symbol.toLowerCase().includes(q),
       )

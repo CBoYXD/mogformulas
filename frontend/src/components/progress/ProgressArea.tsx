@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { ChartNoAxesColumn, Brain, Gem, IdCard } from 'lucide-react';
 import type { Workspace } from '../../hooks/useWorkspace';
+import { useSlidingNav } from '../../hooks/useSlidingNav';
 import { usePlayer } from '../../context/PlayerContext';
 import { ProgressView } from './ProgressView';
 import './area.css';
@@ -19,18 +20,21 @@ export function ProgressArea({ workspace }: { workspace: Workspace }) {
   const { srs, playerId, profile } = usePlayer();
   const { route, navigate, openCourse, inMatch, ask, launchReview, launchSession } = workspace;
   const page = route.topicId;
+  const selected = workspace.selection.tab === 'progress' ? workspace.selection.topicId : page;
+  const nav = useSlidingNav(selected);
   const onAsk = inMatch ? undefined : ask;
   const openPassport = (id?: string) => navigate('progress', 'memory', id);
   return (
     <>
-      <nav className="progress-nav" aria-label="Розділи прогресу">
+      <nav ref={nav} className="progress-nav" aria-label="Розділи прогресу">
         {links.map(({ page: next, title, icon: Icon }) => (
           <button
             type="button"
             key={title}
-            onClick={() => navigate('progress', next)}
-            aria-current={page === next ? 'page' : undefined}
+            onClick={() => workspace.selectTab('progress', next)}
+            aria-current={selected === next ? 'page' : undefined}
           >
+            <span className="nav-marker" aria-hidden="true" />
             <Icon size={17} />
             {title}
           </button>

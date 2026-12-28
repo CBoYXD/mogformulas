@@ -10,18 +10,18 @@ interface Props {
 export function Prompt({ state, left, busy, pick }: Props) {
   if (!state.prompt) return null;
   return (
-    <section className="ui-panel p-5 sm:p-7">
+    <section className="ui-panel p-5">
       <div className="flex justify-between gap-2 text-sm text-ink-2">
         <span>Запитання {state.answered + 1}</span>
-        <strong>Правильно · {state.score}</strong>
+        <strong className="font-semibold">Правильно · {state.score}</strong>
       </div>
       <progress
         aria-label="Час до завершення"
         max={60000}
         value={left}
-        className="w-full h-1 accent-mark mb-5"
+        className="mt-2 mb-5 block h-1 w-full appearance-none overflow-hidden rounded-full border-0 bg-hair [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-hair [&::-webkit-progress-value]:bg-brand"
       />
-      <h2 className="ui-heading text-xl mb-5">
+      <h2 className="ui-heading mb-5 text-lg">
         <BattleMath text={state.prompt.text} />
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -29,11 +29,11 @@ export function Prompt({ state, left, busy, pick }: Props) {
           <button
             type="button"
             key={state.answered + '-' + i}
-            className="ui-choice !min-h-16 !text-lg"
+            className="ui-choice !min-h-16 !justify-start gap-3 bg-well px-4 !text-lg text-ink hover:bg-sheet-2"
             disabled={!left || busy}
             onClick={() => pick(i)}
           >
-            <span className="ui-answer-key">{i + 1}</span>
+            <span className="ui-answer-key mt-0 ml-0">{i + 1}</span>
             {choice}
           </button>
         ))}

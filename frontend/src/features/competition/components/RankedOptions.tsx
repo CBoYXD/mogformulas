@@ -82,12 +82,12 @@ export function RankedOptions({
       <div data-testid="elo-multiplier-badge" className="space-y-1 border-t border-hair pt-4">
         <div className="flex items-center justify-between gap-2">
           <span className="ui-heading flex items-center gap-2 text-base">
-            <Shield className="h-4 w-4 shrink-0 text-mark" aria-hidden="true" />
+            <Shield className="h-4 w-4 shrink-0 text-ink-2" aria-hidden="true" />
             Множник ELO
           </span>
-          <strong className="text-lg font-semibold text-mark">{eloPct}%</strong>
+          <strong className="text-lg font-semibold text-ink tabular-nums">{eloPct}%</strong>
         </div>
-        <p className="text-pretty text-ink-2">
+        <p className="text-sm text-pretty text-ink-2">
           {topic === 'all'
             ? 'Множник залежить від теми й складності. На зміну рейтингу також впливають результат і сила суперника.'
             : 'Для цієї теми за рейтингу від 1400 приріст зменшується вдвічі.'}

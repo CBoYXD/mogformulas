@@ -126,7 +126,7 @@ function IntegralLab() {
         <Slider label="Межа a" min={-3} max={b - 0.5} step={0.5} value={a} onChange={setA} />
         <Slider label="Межа b" min={a + 0.5} max={5} step={0.5} value={b} onChange={setB} />
       </div>
-      <Slider label="Прямокутники" min={1} max={80} value={n} onChange={setN} />
+      <Slider playback={6} label="Прямокутники" min={1} max={80} value={n} onChange={setN} />
       <Choices
         label="Висота смужки"
         value={sample}
@@ -206,6 +206,7 @@ function AreaLab() {
         min={0.5}
         max={3}
         step={0.25}
+        playback={4}
         label="Нахил прямої"
         value={slope}
         onChange={setSlope}
@@ -296,7 +297,7 @@ function RotationLab() {
         <Slider label="Радіус" value={radius} min={1} max={4} onChange={setRadius} />
         <Slider label="Висота" value={height} min={1} max={6} onChange={setHeight} />
       </div>
-      <Slider label="Перерізи" min={1} max={35} value={disks} onChange={setDisks} />
+      <Slider playback={5} label="Перерізи" min={1} max={35} value={disks} onChange={setDisks} />
       <Readout
         items={[
           ['За дисками', fmt(sum) + 'π', blue],
@@ -368,7 +369,15 @@ function DerivativeLab({ primitive }: { primitive: boolean }) {
           strokeWidth="1.5"
         />
       </Plot>
-      <Slider label="Точка x" min={-2} max={2} step={0.1} value={point} onChange={setPoint} />
+      <Slider
+        playback={5}
+        label="Точка x"
+        min={-2}
+        max={2}
+        step={0.1}
+        value={point}
+        onChange={setPoint}
+      />
       {primitive && (
         <Slider label="Стала C" min={-2} max={2} step={0.5} value={offset} onChange={setOffset} />
       )}

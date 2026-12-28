@@ -27,6 +27,7 @@ function Selector<T extends string>({ title, options, value, choose, locked }: S
           <button
             type="button"
             key={key}
+            data-swatch={options === ACCENTS ? key : undefined}
             aria-pressed={value === key}
             onClick={() => choose(key)}
             disabled={locked?.(key)}

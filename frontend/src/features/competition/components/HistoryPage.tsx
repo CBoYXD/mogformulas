@@ -30,9 +30,9 @@ type UnifiedMatch = {
 };
 
 const OUTCOME_META = {
-  win: { label: 'Перемога', cls: 'text-good border-good/40 bg-good/10' },
-  loss: { label: 'Поразка', cls: 'text-bad border-bad/40 bg-bad/10' },
-  draw: { label: 'Нічия', cls: 'text-ink-2 border-hair bg-well' },
+  win: { label: 'Перемога', cls: 'bg-good/12 text-good' },
+  loss: { label: 'Поразка', cls: 'bg-bad/12 text-bad' },
+  draw: { label: 'Нічия', cls: 'bg-well text-ink-2' },
 } as const;
 
 function fmtTime(ms: number | null | undefined): string {
@@ -180,15 +180,15 @@ export function HistoryPage({
     )];
     const roundBadge = (r: (typeof rounds)[number]) => {
       if (r.myCorrect && typeof r.myElapsedMs === 'number' && r.myElapsedMs > 0 && r.myElapsedMs <= 2500) {
-        return { label: 'Блискуче', cls: 'border-mark/50 bg-mark/15 text-mark', brilliant: true };
+        return { label: 'Блискуче', cls: 'bg-brand/24 text-mark', brilliant: true };
       }
       if (r.myCorrect) {
-        return { label: 'Правильно', cls: 'border-good/40 bg-good/10 text-good', brilliant: false };
+        return { label: 'Правильно', cls: 'bg-good/12 text-good', brilliant: false };
       }
       if (!r.myChoice) {
-        return { label: 'Час вийшов', cls: 'border-warn/40 bg-warn/10 text-warn', brilliant: false };
+        return { label: 'Час вийшов', cls: 'bg-warn/12 text-warn', brilliant: false };
       }
-      return { label: 'Помилка', cls: 'border-bad/40 bg-bad/10 text-bad', brilliant: false };
+      return { label: 'Помилка', cls: 'bg-bad/12 text-bad', brilliant: false };
     };
 
     return (
@@ -231,19 +231,19 @@ export function HistoryPage({
               </span>
               <span>{fmtDate(selected.playedAt)}</span>
             </div>
-            <h2 className="ui-title mt-2 text-2xl">
+            <h2 className="ui-title mt-2 text-[1.375rem]">
               Ви проти {selected.opponentName}
             </h2>
           </div>
-          <div className="text-right">
-            <span className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold ${outcome.cls}`}>
+          <div className="flex items-center gap-3 sm:block sm:text-right">
+            <span className={`inline-block rounded-[var(--ui-radius-sm)] px-2.5 py-1 text-xs font-semibold ${outcome.cls}`}>
               {outcome.label}
             </span>
-            <p className="mt-1 font-mono text-2xl font-bold tabular-nums">
+            <p className="text-[1.375rem] sm:mt-1 font-semibold tabular-nums">
               {selected.myScore} : {selected.theirScore}
             </p>
             {selected.delta !== null && (
-              <p className="font-mono text-xs text-mark tabular-nums">
+              <p className="text-xs text-ink-2 tabular-nums">
                 Elo {selected.delta > 0 ? `+${selected.delta}` : selected.delta}
               </p>
             )}
@@ -286,17 +286,17 @@ export function HistoryPage({
           <dl className="grid grid-cols-3 gap-2.5">
             <div className="ui-panel p-3 text-center">
               <dt className="ui-label">Точність матчу</dt>
-              <dd className="mt-0.5 text-xl font-bold text-mark tabular-nums">
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums">
                 {accuracyPct === null ? '—' : `${accuracyPct}%`}
               </dd>
             </div>
             <div className="ui-panel p-3 text-center">
               <dt className="ui-label">Сер. час</dt>
-              <dd className="mt-0.5 text-xl font-bold tabular-nums">{fmtTime(avgMs)}</dd>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums">{fmtTime(avgMs)}</dd>
             </div>
             <div className="ui-panel p-3 text-center">
               <dt className="ui-label">Помилок</dt>
-              <dd className="mt-0.5 text-xl font-bold text-bad tabular-nums">
+              <dd className="mt-0.5 text-lg font-semibold text-bad tabular-nums">
                 {rounds.length - correctCount}
               </dd>
             </div>
@@ -315,7 +315,7 @@ export function HistoryPage({
               <li key={r.index} className="ui-panel space-y-3 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <span className="font-mono text-xs text-ink-3">Питання {r.index + 1}</span>
+                    <span className="text-xs text-ink-2">Питання {r.index + 1}</span>
                     <div className="mt-0.5 text-base font-semibold">
                       <BattleMath text={r.stem} />
                     </div>
@@ -325,7 +325,7 @@ export function HistoryPage({
                     return (
                       <span
                         className={
-                          'inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ' +
+                          'inline-flex shrink-0 items-center gap-1 rounded-[var(--ui-radius-sm)] px-2.5 py-1 text-xs font-semibold ' +
                           badge.cls
                         }
                       >
@@ -345,16 +345,16 @@ export function HistoryPage({
                 <div className="grid gap-2.5 sm:grid-cols-3">
                   <div
                     className={
-                      'rounded-lg border p-3 text-sm ' +
+                      'rounded-[var(--ui-radius)] p-3 text-sm ' +
                       (r.myCorrect
-                        ? 'border-good/35 bg-good/5'
-                        : 'border-bad/35 bg-bad/5')
+                        ? 'bg-good/10'
+                        : 'bg-bad/10')
                     }
                   >
                     <div className="mb-1 flex items-center justify-between gap-1 text-xs text-ink-2">
                       <span>Ваша відповідь</span>
-                      <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                        <Clock3 size={11} />
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Clock3 size={13} />
                         {fmtTime(r.myElapsedMs)}
                       </span>
                     </div>
@@ -365,18 +365,18 @@ export function HistoryPage({
 
                   <div
                     className={
-                      'rounded-lg border p-3 text-sm ' +
+                      'rounded-[var(--ui-radius)] p-3 text-sm ' +
                       (r.theirCorrect === null
-                        ? 'border-hair bg-well'
+                        ? 'bg-well'
                         : r.theirCorrect
-                          ? 'border-good/25 bg-well'
-                          : 'border-bad/25 bg-well')
+                          ? 'bg-good/6'
+                          : 'bg-bad/6')
                     }
                   >
                     <div className="mb-1 flex items-center justify-between gap-1 text-xs text-ink-2">
                       <span className="truncate">{selected.opponentName}</span>
-                      <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                        <Clock3 size={11} />
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Clock3 size={13} />
                         {fmtTime(r.theirElapsedMs)}
                       </span>
                     </div>
@@ -384,14 +384,14 @@ export function HistoryPage({
                       {r.theirChoice ? (
                         <BattleMath text={r.theirChoice} />
                       ) : r.theirCorrect === null ? (
-                        <span className="text-ink-3">Не встиг</span>
+                        <span className="text-ink-2">Не встиг</span>
                       ) : (
-                        <span className="text-ink-3">Час вичерпано</span>
+                        <span className="text-ink-2">Час вичерпано</span>
                       )}
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-good/30 bg-sheet-2 p-3 text-sm">
+                  <div className="rounded-[var(--ui-radius)] bg-well p-3 text-sm">
                     <div className="mb-1 text-xs text-good">Правильна відповідь</div>
                     <div className="font-medium [overflow-wrap:anywhere]">
                       <BattleMath text={r.expected} />
@@ -435,7 +435,7 @@ export function HistoryPage({
           Поки що тут порожньо. Зіграйте дуель із ботом або онлайн — тут з’явиться повний розбір ваших помилок і відповідей суперника.
         </div>
       ) : (
-        <ul className="divide-y divide-hair overflow-hidden rounded-2xl border border-hair bg-sheet">
+        <ul className="divide-y divide-hair overflow-hidden rounded-[var(--ui-radius-lg)] bg-sheet">
           {filtered.map((m) => {
             const outcome = OUTCOME_META[m.outcome];
             return (
@@ -452,7 +452,7 @@ export function HistoryPage({
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hair bg-well text-ink-2"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--ui-radius)] bg-well text-ink-2"
                       aria-hidden="true"
                     >
                       {m.source === 'bot' ? <Bot size={18} /> : <Swords size={18} />}
@@ -463,11 +463,11 @@ export function HistoryPage({
                           {m.opponentName}
                         </span>
                         {m.opponentRating && (
-                          <span className="font-mono text-xs text-mark tabular-nums">
+                          <span className="text-xs text-ink-2 tabular-nums">
                             {m.opponentRating}
                           </span>
                         )}
-                        <span className="text-xs text-ink-3">
+                        <span className="text-xs text-ink-2">
                           {labelFormat(m.format)} · {labelTopic(m.topic)}
                         </span>
                       </div>
@@ -476,15 +476,15 @@ export function HistoryPage({
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${outcome.cls}`}>
+                  <div className="flex items-center gap-3 pl-12 sm:pl-0">
+                    <span className={`rounded-[var(--ui-radius-sm)] px-2.5 py-1 text-xs font-semibold ${outcome.cls}`}>
                       {outcome.label}
                     </span>
-                    <span className="font-mono text-base font-bold tabular-nums">
+                    <span className="text-base font-semibold tabular-nums sm:min-w-[4.5rem] sm:text-right">
                       {m.myScore}:{m.theirScore}
                     </span>
                     {m.delta !== null && (
-                      <span className="min-w-[3.2rem] text-right font-mono text-xs text-mark tabular-nums">
+                      <span className="order-first text-xs text-ink-2 tabular-nums">
                         {m.delta > 0 ? `+${m.delta}` : m.delta}
                       </span>
                     )}

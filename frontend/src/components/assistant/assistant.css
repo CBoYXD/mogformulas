@@ -11,6 +11,22 @@
 .tutor-dialog textarea {
   resize: vertical;
 }
+.tutor-dialog .ui-intro {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* On the sheet of the dialog a plain choice needs a fill of its own. */
+.tutor-dialog :not(.ui-segment-track) > .ui-choice:not([aria-pressed='true']) {
+  background: var(--ui-sheet-2);
+}
+.tutor-dialog :not(.ui-segment-track) > .ui-choice:not([aria-pressed='true']):hover {
+  background: color-mix(in srgb, var(--ui-ink) 7%, var(--ui-sheet-2));
+}
+.tutor-stack .ui-segment-track > .ui-choice {
+  flex: 1;
+  min-width: 0;
+}
 .tutor-dialog .ui-input:disabled {
   opacity: 0.65;
 }
@@ -26,14 +42,14 @@
 }
 .tutor-top {
   flex: none;
-  padding: 0.875rem var(--tutor-space) 1rem;
+  padding: 0.75rem var(--tutor-space) 0.875rem;
   border-bottom: 1px solid var(--ui-hair);
 }
 .tutor-top header {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.875rem;
+  margin-bottom: 0.75rem;
 }
 .tutor-tabs .ui-choice {
   flex: 1 0 auto;
@@ -51,12 +67,12 @@
 .tutor-chat {
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 1rem;
   min-width: 0;
 }
 .tutor-list {
   border: 1px solid var(--ui-hair);
-  border-radius: 10px;
+  border-radius: var(--ui-radius);
   overflow: hidden;
 }
 .tutor-list button {
@@ -88,13 +104,16 @@
 .tutor-panel,
 .tutor-option,
 .tutor-question {
-  padding: 0.9rem;
+  padding: 0.875rem 1rem;
+  background: var(--ui-well);
+  border-radius: var(--ui-radius);
+  border: 1px solid var(--ui-edge);
+}
+.tutor-question {
   background: var(--ui-sheet-2);
-  border-radius: 10px;
-  border: 1px solid var(--ui-hair);
 }
 .tutor-option {
-  background: var(--ui-well);
+  border-color: var(--ui-hair);
   cursor: pointer;
 }
 .tutor-option:disabled {
@@ -152,7 +171,7 @@
 .tutor-command {
   display: block;
   padding: 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: var(--ui-radius-sm);
   background: var(--ui-well);
   color: var(--ui-ink);
   overflow-wrap: anywhere;
@@ -208,7 +227,7 @@
   height: 4rem;
   max-width: 7rem;
   object-fit: contain;
-  border-radius: 0.375rem;
+  border-radius: var(--ui-radius-sm);
 }
 @media (max-width: 500px) {
   .tutor-tabs .ui-choice {
@@ -226,9 +245,6 @@
   }
 }
 @media (max-width: 350px) {
-  .tutor-tabs .ui-choice {
-    font-size: 0.75rem;
-  }
   .tutor-tabs {
     gap: 0;
   }
@@ -259,7 +275,7 @@
   background-color: #fffefa;
   background-image: radial-gradient(#bbc7de 0.9px, transparent 1px);
   background-size: 1.25rem 1.25rem;
-  border-radius: 10px;
+  border-radius: var(--ui-radius);
   cursor: crosshair;
   touch-action: none;
   user-select: none;

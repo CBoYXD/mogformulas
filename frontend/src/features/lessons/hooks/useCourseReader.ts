@@ -62,10 +62,13 @@ export function useCourseReader({
     });
   }
 
-  function show(next?: Position) {
+  function show(next?: Position, keepPosition = false) {
+    // Restore a saved card position in the catalog layout effect, if available.
+    if (!next) window.scrollTo(0, 0);
     onPosition?.(next);
     setPlace(next);
     if (next) save((before) => ({ ...before, last: next }));
+    if (!next || keepPosition) return;
     requestAnimationFrame(() => {
       view.current?.focus({ preventScroll: true });
       view.current?.scrollIntoView({ block: 'start' });

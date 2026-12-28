@@ -74,3 +74,20 @@ test('a saved example stays selected and the started filter includes an unfinish
     undefined,
   );
 });
+
+test('the class filter covers both endpoints and the middle of multi-grade courses', () => {
+  const ids = (grade: number) =>
+    matchingCourses(empty, 'physics', '', grade).map((item) => item.course.id);
+  assert.ok([7, 8, 9, 10].every((grade) => ids(grade).includes('phy-kin')));
+  assert.ok(!ids(11).includes('phy-kin'));
+  assert.ok(!ids(9).includes('phy-mkt'));
+  assert.ok(ids(10).includes('phy-mkt'));
+  assert.ok(!ids(11).includes('phy-mkt'));
+  assert.ok(!ids(10).includes('alg-trig-adv'));
+  assert.deepEqual(matchingCourses(empty, 'started', '', 10), []);
+  assert.deepEqual(matchingCourses(empty, 'math', 'cos 2α', 9), []);
+  assert.deepEqual(
+    matchingCourses(empty, 'math', 'cos 2α', 10),
+    matchingCourses(empty, 'math', 'cos 2\\alpha'),
+  );
+});

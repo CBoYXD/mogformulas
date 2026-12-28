@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Download, Settings2 } from 'lucide-react';
 import type { PlayerProfile } from '../../../types/curriculum';
-import { TITLES, type Appearance } from '../engine/appearance';
+import { MONOGRAM, TITLES, type Appearance } from '../engine/appearance';
 import { Avatar } from './Avatar';
 import type { Prize } from '../../collection/engine/album';
 import { downloadCard } from '../services/shareCard';
@@ -12,6 +12,33 @@ interface Props {
   counts: number[];
   pins: Prize[];
   onAccount: () => void;
+}
+
+function Emblem({ avatar }: { avatar: Appearance['avatar'] }) {
+  return (
+    <svg className="mf-emblem" aria-hidden="true" viewBox="-110 -110 220 220" fill="none">
+      <circle r="104" stroke="currentColor" strokeDasharray="1 5" opacity=".6" />
+      <g className="mf-orbits">
+        {Array.from({ length: 7 }, (_, i) => (
+          <g key={i} transform={`rotate(${((i + 1) * 180) / 7})`}>
+            <ellipse rx="91" ry="42" stroke="currentColor" opacity={i % 2 ? 0.48 : 0.75} />
+            <circle cx="91" r={i % 2 ? 2.1 : 3.45} fill="currentColor" />
+          </g>
+        ))}
+      </g>
+      <circle r="32" fill="var(--ui-well)" stroke="currentColor" strokeOpacity=".35" />
+      <text
+        textAnchor="middle"
+        fontSize="42"
+        fontFamily="Georgia,serif"
+        fill="currentColor"
+        y="14"
+        key={avatar}
+      >
+        {MONOGRAM[avatar]}
+      </text>
+    </svg>
+  );
 }
 
 export function Identity({ profile, style, counts, pins, onAccount }: Props) {
@@ -38,6 +65,7 @@ export function Identity({ profile, style, counts, pins, onAccount }: Props) {
   };
   return (
     <section className="mf-identity" aria-label="Картка гравця">
+      <Emblem avatar={style.avatar} />
       <div className="mf-person">
         <Avatar avatar={style.avatar} frame={style.frame} />
         <div>
@@ -66,7 +94,7 @@ export function Identity({ profile, style, counts, pins, onAccount }: Props) {
       <div className="mf-buttons">
         <button
           type="button"
-          className="ui-btn ui-btn-primary"
+          className="ui-btn ui-btn-gold"
           onClick={save}
           disabled={status === 'exporting'}
         >

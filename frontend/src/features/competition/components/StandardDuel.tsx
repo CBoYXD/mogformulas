@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LogIn } from 'lucide-react';
-import type { BattleFormat, DuelTopic } from '../../../types/battle';
+import type { FormatSelection } from './FormatPicker';
+import type { DuelTopic } from '../../../types/battle';
 import type { ModeDifficulty } from '../../../types/curriculum';
 import type { QueueNotice } from '../engine/lobby';
 import { DUEL_TOPIC_META, FORMAT_LABELS, effectiveEloPct } from '../engine/formats';
@@ -15,18 +16,10 @@ const QUEUE_NOTICE_TEXT: Record<QueueNotice, string> = {
   interrupted: 'Пошук перервано: зв’язок із сервером втрачено. Почніть пошук знову.',
 };
 
-export function StandardDuel(props: RankedProps) {
-  const {
-    profile,
-    connection,
-    queue,
-    queueNotice,
-    syncedAt,
-    error,
-    actions,
-    onSignIn,
-  } = props;
-  const [format, setFormat] = useState<BattleFormat>(queue?.format ?? 'duel');
+export function StandardDuel(props: RankedProps & FormatSelection) {
+  const { profile, connection, queue, queueNotice, syncedAt, error, actions, onSignIn } = props;
+  const { setFormat } = props;
+  const format = queue?.format ?? props.format;
   const [topic, setTopic] = useState<DuelTopic>(queue?.topic ?? 'all');
   const [difficulty, setDifficulty] = useState<ModeDifficulty>(queue?.difficulty ?? 'medium');
   const live = connection === 'open';
@@ -73,7 +66,7 @@ export function StandardDuel(props: RankedProps) {
               </button>
             </div>
           ) : searching ? (
-            <div className="space-y-3 rounded-lg border border-hair bg-well p-4">
+            <div className="space-y-3 rounded-[var(--ui-radius)] bg-well p-4">
               <QueueStatus queue={queue} syncedAt={syncedAt} />
               <button
                 type="button"
@@ -111,14 +104,14 @@ export function StandardDuel(props: RankedProps) {
           )}
 
           {profile.isAuthenticated && connection !== 'open' && (
-            <p role="status" className="mt-3 text-xs text-ink-3">
+            <p role="status" className="mt-3 text-sm text-ink-2">
               {connection === 'closed'
                 ? 'Немає зв’язку з сервером. Оновіть сторінку, щоб знову підключитися.'
                 : 'Підключаємося до сервера…'}
             </p>
           )}
           {error && (
-            <p role="alert" className="ui-alert mt-3 p-3 text-xs font-medium">
+            <p role="alert" className="ui-alert mt-3 p-3 text-sm font-medium">
               {error}
             </p>
           )}

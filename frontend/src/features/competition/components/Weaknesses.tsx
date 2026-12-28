@@ -87,8 +87,8 @@ export function Weaknesses(props: Props) {
   return (
     <section className="cp-block cp-stack">
       <div className="cp-row">
-        <h3 className="ui-heading flex items-center gap-2">
-          <ListChecks size={18} className="text-mark" />
+        <h3 className="ui-heading flex items-center gap-2 text-base">
+          <ListChecks size={18} className="text-ink-2" />
           Мої слабкі місця · {props.published.length}
         </h3>
         <button

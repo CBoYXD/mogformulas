@@ -39,18 +39,18 @@ function Contest({
     onRecord,
   );
   return (
-    <main className="ui-sheet !max-w-4xl space-y-6">
-      <header className="flex flex-wrap gap-3 items-center justify-between">
+    <main className="ui-sheet space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-hair pb-5">
         <div>
-          <button type="button" className="ui-link mb-2 text-sm" onClick={onClose}>
-            <ArrowLeft size={15} />
+          <button type="button" className="ui-link mb-3 text-sm font-medium" onClick={onClose}>
+            <ArrowLeft size={16} />
             Рейтинг дуелей
           </button>
-          <h1 className="ui-title text-3xl">Рейтингова хвилина</h1>
+          <h1 className="ui-title ui-page-title">Рейтингова хвилина</h1>
         </div>
         {state?.prompt && (
-          <strong className="text-xl text-mark flex items-center gap-2 tabular-nums" role="timer">
-            <Clock3 size={18} />
+          <strong className="flex items-center gap-2 text-[1.375rem] font-semibold text-ink tabular-nums" role="timer">
+            <Clock3 size={18} className="text-ink-2" />
             {Math.ceil(left / 1000)} с
           </strong>
         )}
@@ -68,8 +68,8 @@ function Contest({
       ) : state ? (
         <Mistakes state={state} onReview={onReview} onCourse={onCourse} onAsk={onAsk} />
       ) : (
-        <section className="ui-panel space-y-4 p-5 sm:p-7">
-          <p className="leading-relaxed">
+        <section className="ui-panel space-y-4 p-5">
+          <p className="max-w-[70ch] leading-relaxed text-pretty">
             60 секунд на задачі з математики та фізики. У всіх однакові запитання. Кожна правильна
             відповідь дає один бал. За рівного рахунку вище місце посідає той, хто зробив менше
             помилок.

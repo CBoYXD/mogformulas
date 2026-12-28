@@ -32,8 +32,8 @@ export function FormulaDetails({
       <div
         className={
           flashcard
-            ? 'ui-formula ui-formula-wrap my-4 w-full px-3 py-3 text-xl sm:text-2xl'
-            : 'ui-formula ui-formula-wrap my-3 px-3 py-3 text-center text-lg'
+            ? 'ui-formula ui-formula-wrap my-4 w-full border-transparent px-3 py-3 text-xl sm:text-2xl'
+            : 'ui-formula ui-formula-wrap my-3 border-transparent bg-well px-3 py-3 text-center text-lg'
         }
       >
         <FitFormula
@@ -131,10 +131,7 @@ export function FormulaGrid({ formulas, srs, actions, variant }: GridProps) {
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {formulas.map((f) => (
-        <div
-          key={f.id}
-          className={variant === 'search' ? 'ui-card min-w-0 p-4' : 'ui-card min-w-0 p-3.5'}
-        >
+        <div key={f.id} className="ui-card min-w-0 p-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="ui-label">
@@ -142,9 +139,11 @@ export function FormulaGrid({ formulas, srs, actions, variant }: GridProps) {
                   ? f.topicTitle + ' · ' + f.grade + ' кл.'
                   : f.grade + ' клас · складність ×' + f.difficulty.toFixed(1)}
               </span>
-              <h3 className="ui-heading text-base">{f.title}</h3>
+              <h3 className="ui-heading mt-0.5 text-base">{f.title}</h3>
             </div>
-            <span className="text-xs font-semibold tabular-nums">{srs[f.id]?.mastery ?? 0}%</span>
+            <span className="text-xs font-semibold text-ink-2 tabular-nums">
+              {srs[f.id]?.mastery ?? 0}%
+            </span>
           </div>
           <FormulaDetails formula={f} variant={variant} />
           <FormulaLinks formula={f} actions={actions} />

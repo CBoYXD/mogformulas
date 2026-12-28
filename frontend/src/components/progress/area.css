@@ -1,13 +1,16 @@
 /* Unified editorial underline tab bar matching .learn-subnav and .cr-tabs. */
 .progress-nav {
   width: 100%;
-  max-width: 76rem;
+  max-width: var(--ui-width);
   margin-inline: auto;
   padding: 0.75rem 1rem 0;
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  border-bottom: 1px solid var(--ui-hair);
+  /* The rule is as wide as the page content below it, not as wide as the bar. */
+  --gutter: 1rem;
+  background: linear-gradient(var(--ui-hair), var(--ui-hair)) center bottom /
+    calc(100% - 2 * var(--gutter)) 1px no-repeat;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -25,7 +28,7 @@
   color: var(--ui-ink-2);
   padding: 0.45rem 0.9rem 0.65rem;
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 560;
   white-space: nowrap;
   cursor: pointer;
   transition: color 140ms ease;
@@ -35,30 +38,26 @@
 }
 .progress-nav button[aria-current] {
   color: var(--ui-ink);
-  font-weight: 600;
 }
 .progress-nav button[aria-current] svg {
   color: var(--ui-mark);
 }
-.progress-nav button[aria-current]::after {
-  content: '';
-  position: absolute;
+.progress-nav .nav-marker {
   inset-inline: 0.25rem;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
-  border-radius: 999px;
-  background: var(--ui-mark);
 }
 @media (width >= 56rem) {
   .progress-nav {
-    padding: 1.25rem 2rem 0;
+    --gutter: var(--ui-gutter);
+    padding: 1.25rem var(--gutter) 0;
   }
 }
 @media (max-width: 36rem) {
   .progress-nav {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 0.5rem 0.75rem 0;
+    padding: 0.5rem 1rem 0;
     gap: 0.1rem;
   }
   .progress-nav button {

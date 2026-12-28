@@ -53,7 +53,15 @@ export function Wave() {
         unit=" Гц"
         onChange={setFrequency}
       />
-      <Slider label="Частка циклу" value={phase} min={0} max={1} step={0.01} onChange={setPhase} />
+      <Slider
+        playback={3}
+        label="Частка циклу"
+        value={phase}
+        min={0}
+        max={1}
+        step={0.01}
+        onChange={setPhase}
+      />
       <Readout
         items={[
           ['Довжина', fmt(wavelength) + ' м', gold],

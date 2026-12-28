@@ -1,4 +1,5 @@
-import type { Appearance } from '../engine/appearance';
+import { APP_NAME } from '../../../brand';
+import { MONOGRAM, type Appearance } from '../engine/appearance';
 
 type ShareDetails = {
   callsign: string;
@@ -10,16 +11,7 @@ type ShareDetails = {
   rating?: number;
 };
 
-const accents = { amber: '#ffd17c', mint: '#70eed0', ocean: '#7dc6ff', iris: '#d4a8ff' };
-const monogram = {
-  user: '∑',
-  orbit: '◎',
-  compass: '∠',
-  atom: '⚛',
-  prism: '△',
-  wave: '∿',
-  fox: 'φ',
-};
+const accents = { amber: '#ffc354', mint: '#55dbb3', ocean: '#79bdff', iris: '#b8a0ff' };
 
 function text(ctx: CanvasRenderingContext2D, str: string, x: number, y: number, limit: number) {
   let value = str;
@@ -60,6 +52,7 @@ export async function shareImage({
   for (let x = 700; x < 1200; x += 32) for (let y = 0; y < 440; y += 32) ctx.fillRect(x, y, 2, 2);
   ctx.save();
   ctx.translate(945, 226);
+  ctx.save();
   ctx.lineWidth = 2;
   for (let n = 0; n < 7; n++) {
     ctx.rotate(Math.PI / 7);
@@ -72,6 +65,8 @@ export async function shareImage({
     ctx.fillStyle = tint;
     ctx.fill();
   }
+  // Keep the monogram upright after rotating the elliptical orbits.
+  ctx.restore();
   ctx.textAlign = 'center';
   ctx.font = 'bold 104px Georgia, serif';
   ctx.beginPath();
@@ -79,18 +74,20 @@ export async function shareImage({
   ctx.fillStyle = '#0c1726';
   ctx.fill();
   ctx.fillStyle = tint;
-  ctx.fillText(monogram[avatar], 0, 32);
+  const symbol = MONOGRAM[avatar];
+  const { actualBoundingBoxAscent, actualBoundingBoxDescent } = ctx.measureText(symbol);
+  ctx.fillText(symbol, 0, (actualBoundingBoxAscent - actualBoundingBoxDescent) / 2);
   ctx.restore();
 
   const all = counts.reduce((sum, count) => sum + count, 0);
   ctx.fillStyle = tint;
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('mogformulas', 65, 83);
-  ctx.font = 'bold 68px sans-serif';
+  ctx.font = 'bold 28px "Onest Variable", sans-serif';
+  ctx.fillText(APP_NAME, 65, 83);
+  ctx.font = 'bold 68px "Onest Variable", sans-serif';
   ctx.fillStyle = '#fcfcff';
   text(ctx, callsign, 65, 194, 660);
   ctx.fillStyle = '#cbd5e5';
-  ctx.font = '32px sans-serif';
+  ctx.font = '32px "Onest Variable", sans-serif';
   text(ctx, title, 65, 252, 645);
   const metrics = [
     ['Відкрито', String(all - counts[0]) + ' / ' + all],
@@ -100,14 +97,14 @@ export async function shareImage({
   metrics.forEach(([label, value], index) => {
     const x = 65 + [0, 300, 515][index];
     ctx.fillStyle = '#b8c7da';
-    ctx.font = '25px sans-serif';
+    ctx.font = '25px "Onest Variable", sans-serif';
     ctx.fillText(label, x, 342);
     ctx.fillStyle = index === 1 ? tint : '#fff';
-    ctx.font = 'bold 45px sans-serif';
+    ctx.font = 'bold 45px "Onest Variable", sans-serif';
     ctx.fillText(value, x, 402);
   });
 
-  ctx.font = '22px sans-serif';
+  ctx.font = '22px "Onest Variable", sans-serif';
   const labels = ['Незнайома', 'Початківець', 'Знавець', 'Експерт', 'Майстер', 'Легенда'];
   const colors = ['#404959', '#d2926d', '#3acc91', '#69affb', '#b492ff', '#efb73d'];
   counts.forEach((amount, index) => {
@@ -117,14 +114,14 @@ export async function shareImage({
     ctx.fillStyle = '#d8deea';
     ctx.fillText(labels[index], x, 517);
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 30px sans-serif';
+    ctx.font = 'bold 30px "Onest Variable", sans-serif';
     ctx.fillText(String(amount), x, 565);
-    ctx.font = '22px sans-serif';
+    ctx.font = '22px "Onest Variable", sans-serif';
   });
   ctx.fillStyle = '#ffffff2a';
   ctx.fillRect(65, 605, 1060, 1);
   ctx.fillStyle = tint;
-  ctx.font = '26px sans-serif';
+  ctx.font = '26px "Onest Variable", sans-serif';
   if (favorites.length) {
     const step = 1060 / favorites.length;
     favorites.forEach((favorite, i) => text(ctx, '✦  ' + favorite, 65 + i * step, 669, step - 16));

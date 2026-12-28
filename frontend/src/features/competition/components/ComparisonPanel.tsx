@@ -27,7 +27,7 @@ function AccuracyBar({ sample }: { sample: Accuracy }) {
 function TopicAccuracy({ topics, friend }: { topics: TopicComparison[]; friend: string }) {
   return (
     <section className="cp-stack">
-      <h3 className="ui-heading">Точність за темами</h3>
+      <h3 className="ui-heading text-base">Точність за темами</h3>
       <p className="cp-note">
         Показано частку правильних відповідей і кількість спроб у завершених дуелях.
       </p>
@@ -52,7 +52,7 @@ function TopicAccuracy({ topics, friend }: { topics: TopicComparison[]; friend: 
 function History({ matches }: { matches: Encounter[] }) {
   return (
     <section className="cp-stack">
-      <h3 className="ui-heading">Історія протистояння</h3>
+      <h3 className="ui-heading text-base">Історія протистояння</h3>
       {!matches.length ? (
         <p className="cp-note">Зіграйте удвох, щоб побачити рахунок ваших зустрічей.</p>
       ) : (
@@ -105,10 +105,10 @@ export function ComparisonPanel({
   return (
     <section className="cp-stack cp-block">
       <div className="cp-row">
-        <h2 className="ui-heading text-xl">Ви та {friend.callsign}</h2>
+        <h2 className="ui-heading text-lg">Ви та {friend.callsign}</h2>
         <div className="flex flex-wrap items-center gap-2">
           {onChallenge && (
-            <button type="button" className="ui-btn ui-btn-gold text-xs !min-h-8 !px-3" onClick={onChallenge}>
+            <button type="button" className="ui-btn ui-btn-gold !min-h-9 !px-3 text-sm" onClick={onChallenge}>
               <Swords size={14} aria-hidden="true" />
               Викликати на дуель
             </button>

@@ -61,7 +61,15 @@ export function Magnetic({ force }: { force: boolean }) {
           </text>
         </g>
       </Plot>
-      <Slider label="Кут α" min={0} max={180} value={angle} unit="°" onChange={setAngle} />
+      <Slider
+        playback={5}
+        label="Кут α"
+        min={0}
+        max={180}
+        value={angle}
+        unit="°"
+        onChange={setAngle}
+      />
       <Readout
         items={[
           [force ? 'sin α' : 'cos α', fmt(fraction), blue],

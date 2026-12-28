@@ -9,7 +9,8 @@ import {
   MessageCircleQuestion,
   PenLine,
   RotateCcw,
-  Target,
+  Crosshair,
+  GraduationCap,
   Trophy,
 } from 'lucide-react';
 import { TOPICS } from '../../data/topics';
@@ -25,6 +26,7 @@ import { STUDY_CARDS } from '../../data/curatedCatalog';
 import { activity, dailyPlan, type Plan } from '../../engine/progress/plan';
 import { loadPlan, savePlan } from '../../services/learningPlan';
 import { skillReport } from '../../engine/progress/skills';
+import { GoalRing, WeekChart } from './ProgressCharts';
 import { EloSparkline } from './EloSparkline';
 import './progress.css';
 
@@ -156,7 +158,16 @@ function MistakeRow({
   );
 }
 
-export function ProgressView({ srs, playerId, uid, onlineRating, onCourse, onAsk, onReview, onPractice }: Props) {
+export function ProgressView({
+  srs,
+  playerId,
+  uid,
+  onlineRating,
+  onCourse,
+  onAsk,
+  onReview,
+  onPractice,
+}: Props) {
   const [plan, setPlan] = useState(() => loadPlan(playerId));
   const [all, setAll] = useState(false);
   const [showMap, setShowMap] = useState(false);
@@ -188,7 +199,6 @@ export function ProgressView({ srs, playerId, uid, onlineRating, onCourse, onAsk
   const answers = seen.reduce((n, f) => n + srs[f.id].correctCount + srs[f.id].wrongCount, 0);
   const correct = seen.reduce((n, f) => n + srs[f.id].correctCount, 0);
   const week = activity(srs, now);
-  const highest = Math.max(...week.map((d) => d.total), 1);
   const games = loadGameProgress(playerId);
   const courses = loadProgress(playerId);
   const lessons = Object.keys(courses.reviews).length;
@@ -240,21 +250,17 @@ export function ProgressView({ srs, playerId, uid, onlineRating, onCourse, onAsk
       </header>
       <div className="progress-grid">
         <section className="ui-panel progress-plan">
-          <div className="flex items-center justify-between gap-3">
-            <h2>
-              <Target size={19} />
-              План на сьогодні
-            </h2>
-            <strong className="text-mark tabular-nums">
-              {Math.min(done, goal)} / {goal}
-            </strong>
+          <div className="plan-overview">
+            <GoalRing done={done} goal={goal} />
+            <div>
+              <h2>План на сьогодні</h2>
+              <p className="text-sm text-ink-2">
+                {pending.length
+                  ? 'Спочатку повторюємо прострочені та складні формули, далі вивчаємо нові.'
+                  : 'Ціль виконано. Завтра добірка оновиться.'}
+              </p>
+            </div>
           </div>
-          <progress aria-label="Виконано за день" value={Math.min(done, goal)} max={goal} />
-          <p className="text-sm text-ink-2">
-            {pending.length
-              ? 'Спочатку повторюємо прострочені та складні формули, далі вивчаємо нові.'
-              : 'Ціль виконано. Завтра добірка оновиться.'}
-          </p>
           <div className="flex gap-2">
             <select
               className="ui-input min-w-0 flex-1"
@@ -305,35 +311,33 @@ export function ProgressView({ srs, playerId, uid, onlineRating, onCourse, onAsk
             )}
           </div>
         </section>
-        <section className="ui-panel progress-week">
-          <h2>Відповіді за тиждень</h2>
-          <div className="review-bars">
-            {week.map((d) => (
-              <div key={d.at} title={d.correct + ' правильних з ' + d.total}>
-                <span>{d.total}</span>
-                <div style={{ height: Math.max(2, (72 * d.total) / highest) }}>
-                  <i style={{ height: d.total ? (100 * d.correct) / d.total + '%' : 0 }} />
-                </div>
-                <span>{new Date(d.at).toLocaleDateString('uk-UA', { weekday: 'short' })}</span>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-x-4 text-xs text-ink-2">
-            <span className="text-good">● Правильно</span>
-            <span>● Помилки</span>
-          </div>
-        </section>
+        <WeekChart week={week} />
       </div>
       <dl className="progress-numbers">
-        {[
-          [stats.studiedCount + ' / ' + STUDY_CARDS.length, 'Переглянуто формул'],
-          [stats.masteredCount, 'Опановано'],
-          [answers ? Math.round((correct / answers) * 100) + '%' : '—', 'Точність'],
-          [lessons, 'Завершено уроків'],
-        ].map(([value, label]) => (
+        {(
+          [
+            [
+              stats.studiedCount + ' / ' + STUDY_CARDS.length,
+              'Переглянуто формул',
+              BookOpen,
+              'var(--ui-sky)',
+            ],
+            [stats.masteredCount, 'Опановано', BadgeCheck, 'var(--ui-good)'],
+            [
+              answers ? Math.round((correct / answers) * 100) + '%' : '—',
+              'Точність',
+              Crosshair,
+              'var(--ui-iris)',
+            ],
+            [lessons, 'Завершено уроків', GraduationCap, 'var(--ui-mark)'],
+          ] as const
+        ).map(([value, label, Icon, color]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd>
+              <Icon size={22} color={color} aria-hidden="true" />
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -343,7 +347,7 @@ export function ProgressView({ srs, playerId, uid, onlineRating, onCourse, onAsk
       <section>
         <div className="flex flex-wrap justify-between items-center gap-3">
           <h2>
-            Робота над помилками <span className="text-mark">{active.length}</span>
+            Робота над помилками <span className="text-ink-2 tabular-nums">{active.length}</span>
           </h2>
           {queue.length > 0 && (
             <button

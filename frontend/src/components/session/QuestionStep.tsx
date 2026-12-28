@@ -80,8 +80,8 @@ export const QuestionStep: React.FC<QuestionStepProps> = ({
       )}
 
       {task.conditionLatex && (
-        <div className={`mt-3 text-center text-sm sm:text-base ${theme.textMuted}`}>
-          <span className="mr-2 font-bold">Умови:</span>
+        <div className={`mt-3 text-[15px] sm:text-base ${theme.textMuted}`}>
+          <span className="mr-2 font-medium">Умови:</span>
           <MathConditions latex={task.conditionLatex} />
         </div>
       )}
@@ -162,14 +162,14 @@ export const QuestionStep: React.FC<QuestionStepProps> = ({
         <div
           ref={correctResult}
           role="status"
-          className="ui-notice mt-4 border-good/60 p-3.5 sm:p-5"
+          className="ui-notice mt-4 border-transparent bg-good/10 p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 font-extrabold text-good">
+            <div className="flex items-center gap-2 text-[17px] font-semibold text-good">
               <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span>{isPractice ? 'Правильно! Розв’язання задачі' : 'Правильно!'}</span>
             </div>
-            <button type="button" onClick={onNext} className="ui-btn ui-btn-primary">
+            <button type="button" onClick={onNext} className="ui-btn ui-btn-gold max-sm:w-full">
               {isPractice ? 'Наступна задача' : 'Наступна формула'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -182,7 +182,7 @@ export const QuestionStep: React.FC<QuestionStepProps> = ({
           )}
 
           {task.explanation && (
-            <p className="mt-2.5 text-[13px] leading-relaxed text-ink-2 sm:text-sm">
+            <p className="mt-3 text-[15px] leading-relaxed text-ink-2 sm:text-base">
               {task.explanation}
             </p>
           )}

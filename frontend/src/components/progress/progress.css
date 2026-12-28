@@ -1,32 +1,41 @@
 .progress-view {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
   min-width: 0;
 }
 .progress-view h2 {
-  font-weight: 650;
-  font-size: 1.25rem;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
   display: flex;
-  gap: 0.6rem;
+  gap: 0.5rem;
   align-items: center;
+}
+.progress-view h2 svg {
+  color: var(--ui-ink-2);
+}
+/* The empty list sits on the page like any other panel. */
+.progress-view .ui-notice {
+  border-color: var(--ui-edge);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-sheet);
+  padding: 16px 20px;
+  font-size: 0.875rem;
+  color: var(--ui-ink-2);
 }
 .progress-grid {
   display: grid;
   grid-template-columns: 1.24fr 1fr;
-  gap: 18px;
+  gap: 16px;
 }
 .progress-grid > section {
-  padding: clamp(16px, 2vw, 26px);
+  padding: clamp(16px, 2vw, 24px);
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-.progress-plan {
-  background: var(--ui-sheet);
-  border-top: 2px solid var(--ui-mark);
 }
 .progress-view progress {
   width: 100%;
@@ -34,7 +43,7 @@
   height: 6px;
   appearance: none;
   border: 0;
-  background: var(--ui-line);
+  background: var(--ui-hair);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -42,66 +51,207 @@
   background: transparent;
 }
 .progress-view progress::-webkit-progress-value {
-  background: var(--ui-mark);
+  background: var(--ui-brand);
   border-radius: 6px;
 }
 .progress-view progress::-moz-progress-bar {
-  background: var(--ui-mark);
+  background: var(--ui-brand);
   border-radius: 6px;
 }
 .progress-view select {
   cursor: pointer;
 }
-.review-bars,
-.review-bars > div {
-  display: flex;
-  gap: 8px;
-  flex: 1;
-  justify-content: space-evenly;
-  align-items: end;
+.progress-grid .progress-plan {
+  background:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--ui-brand) 7%, transparent),
+      transparent 64%
+    ),
+    var(--ui-sheet);
 }
-.review-bars > div {
+.plan-overview {
+  display: flex;
   align-items: center;
-  flex-direction: column;
-  font-size: 13px;
-  color: var(--ui-ink-2);
+  gap: clamp(0.75rem, 1.45vw, 1.25rem);
+}
+.plan-overview h2 {
+  margin-bottom: 0.4rem;
+}
+.goal-ring {
+  width: clamp(4.5rem, 7.5vw, 6.35rem);
+  flex: none;
+  position: relative;
   font-variant-numeric: tabular-nums;
 }
-.review-bars > div > div {
-  width: 65%;
-  background: var(--ui-line);
-  border-radius: 5px 5px 0 0;
-  overflow: hidden;
-  display: flex;
-  align-items: end;
-}
-.review-bars i {
+.goal-ring svg {
+  display: block;
   width: 100%;
+}
+.goal-ring div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  align-content: center;
+  flex-wrap: wrap;
+  color: var(--ui-ink-2);
+  font-size: 0.8rem;
+  gap: 0.15rem;
+}
+.goal-ring strong {
+  font-size: 1.28rem;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--ui-ink);
+}
+.goal-ring circle {
+  transition: stroke 0.35s ease;
+}
+.progress-week header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.progress-week header > span {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  color: var(--ui-sky);
+}
+.review-bars {
+  min-height: 8.5rem;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  position: relative;
+  isolation: isolate;
+}
+.review-bars::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 1.65rem 0 2rem;
+  background: linear-gradient(to bottom, var(--ui-hair) 1px, transparent 1px) 0 0 / 100% 33.333%;
+  border-bottom: 1px solid var(--ui-hair);
+}
+.review-bars button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-ink-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.review-bars button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ui-sky) 11%, transparent);
+  color: var(--ui-sky);
+}
+.review-bar + span {
+  line-height: 2rem;
+}
+.review-count {
+  line-height: 1.65rem;
+  font-weight: 600;
+}
+.review-bar {
+  display: flex;
+  align-items: flex-end;
+  width: min(55%, 2.25rem);
+  min-height: 4px;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--ui-bad);
+  overflow: hidden;
+  transform-origin: bottom;
+  animation: ui-rise 0.56s var(--ui-ease);
+  transition: height 0.4s var(--ui-ease);
+}
+.review-bar[data-empty='true'] {
+  background: currentColor;
+  opacity: 0.5;
+  min-height: 3px;
+}
+.review-bar i {
   background: var(--ui-good);
+  width: 100%;
+}
+.review-bars p {
+  position: absolute;
+  text-align: center;
+  font-size: 0.825rem;
+  top: 18%;
+  left: 0;
+  right: 0;
+  color: var(--ui-ink-2);
+  pointer-events: none;
+}
+.review-legend,
+.review-legend span {
+  display: flex;
+  align-items: center;
+}
+.review-legend {
+  flex-wrap: wrap;
+  gap: 0.35rem 1.15rem;
+  font-size: 0.8125rem;
+  color: var(--ui-ink-2);
+}
+.review-legend span {
+  gap: 0.38rem;
+}
+.review-legend span::before {
+  content: '';
+  border-radius: 50%;
+  background: var(--ui-good);
+  height: 0.5rem;
+  width: 0.5rem;
+}
+.review-legend span + span::before {
+  background: var(--ui-bad);
+}
+.review-legend strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-ink);
 }
 .progress-numbers {
   border-block: 1px solid var(--ui-hair);
-  padding-block: 20px;
+  padding-block: 18px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  gap: 16px;
 }
 .progress-numbers div {
   display: flex;
   flex-direction: column-reverse;
+  /* The number leads: a label on two lines must not push it down. */
+  justify-content: flex-end;
   gap: 2px;
 }
 .progress-numbers dt,
 .progress-badges small,
 .review-row small {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--ui-ink-2);
   display: block;
 }
 .progress-numbers dd {
-  font-size: clamp(20px, 2.4vw, 30px);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 600;
-  letter-spacing: -0.035em;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 .review-row {
@@ -112,8 +262,8 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-block: 16px;
+  gap: 12px;
+  padding-block: 14px;
   list-style: none;
 }
 .review-row summary::-webkit-details-marker {
@@ -135,7 +285,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--ui-mark);
+  background: var(--ui-brand);
 }
 .review-dot.ok {
   background: var(--ui-good);
@@ -144,7 +294,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
-  padding: 0 0 20px 21px;
+  padding: 0 0 20px 19px;
 }
 .review-values {
   display: grid;
@@ -153,42 +303,61 @@
 }
 .review-values > div,
 .review-reference {
-  background: var(--ui-well);
-  border: 1px solid var(--ui-hair);
-  padding: 0.9rem 1rem;
+  background: var(--ui-sheet);
+  padding: 14px 16px;
   border-radius: var(--ui-radius);
   min-width: 0;
   display: grid;
-  gap: 0.45rem;
+  gap: 8px;
   grid-template-columns: minmax(0, 1fr);
 }
 .review-values p,
 .review-reference p {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 .progress-topics,
 .progress-badges {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 12px;
+}
+.progress-topics .ui-card {
+  gap: 4px;
+  padding: 16px 16px 8px;
 }
 .progress-topics button {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  text-align: left;
-  padding: 16px;
-  gap: 14px;
-  font-size: 0.93rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
   cursor: pointer;
-  align-content: space-between;
 }
-.progress-topics button:hover {
-  border-color: var(--ui-mark);
+.progress-topics button:first-child {
+  justify-content: space-between;
+  gap: 12px;
+}
+.progress-topics button:first-child > div {
+  align-items: baseline;
+  gap: 12px;
+}
+.progress-topics button:first-child:last-child {
+  padding-bottom: 8px;
+}
+.progress-topics button:first-child:hover span {
+  color: var(--ui-mark);
+}
+.progress-topics strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .progress-topics progress {
-  grid-column: 1/-1;
   height: 4px;
+}
+.progress-topics .ui-link {
+  gap: 0.3rem;
+  color: var(--ui-ink-2);
+}
+.progress-topics .ui-link:hover {
+  color: var(--ui-mark);
 }
 .progress-badges {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -197,14 +366,21 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
-@media (max-width: 820px) {
+.progress-badges svg {
+  margin-bottom: 6px;
+}
+.progress-badges strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+@media (max-width: 850px), (min-width: 896px) and (max-width: 1050px) {
   .progress-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .progress-view {
-    gap: 22px;
+    gap: 24px;
   }
   .progress-numbers,
   .progress-badges,
@@ -219,6 +395,18 @@
   }
 }
 @media (max-width: 560px) {
+  .progress-numbers dd {
+    gap: 0.35rem;
+  }
+  .progress-numbers dd svg {
+    width: 1.05rem;
+  }
+  .progress-week header h2 {
+    font-size: 1rem;
+  }
+  .progress-numbers dt {
+    font-size: 0.8rem;
+  }
   .progress-topics,
   .review-values {
     grid-template-columns: minmax(0, 1fr);
@@ -226,12 +414,10 @@
   .review-row summary {
     gap: 8px;
   }
-  .progress-view h2 {
-    font-size: 1.1rem;
-  }
   .progress-plan select {
     font-size: 14px;
-    padding-inline: 8px;
+    padding-inline: 10px 30px;
+    background-position: right 8px center;
   }
 }
 
@@ -239,14 +425,15 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .skill-rows .ui-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   padding: 16px;
-  font-size: 0.94rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 .skill-rows .ui-card > div {
   display: flex;
@@ -257,19 +444,25 @@
   margin-top: auto;
 }
 .skill-rows strong {
-  font-size: 1.25rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.skill-rows progress {
+  height: 4px;
 }
 .skill-rows small {
+  font-size: 0.8125rem;
   color: var(--ui-ink-2);
 }
-@media (max-width: 820px) {
+@media (max-width: 850px), (min-width: 896px) and (max-width: 1050px) {
   .skill-rows {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 420px) {
   .skill-rows .ui-card {
-    font-size: 0.85rem;
     padding: 12px;
   }
 }

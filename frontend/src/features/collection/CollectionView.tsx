@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { CourseSketch } from '../../components/courses/CourseSketch';
+import { ArrowUpRight, Sparkle } from 'lucide-react';
 import { usePlayer } from '../../context/PlayerContext';
 import { useCollection } from './hooks/useCollection';
 import { Showcase } from './components/Showcase';
@@ -12,6 +13,25 @@ interface Props {
   open: (id: string) => void;
   profile: () => void;
   play: () => void;
+}
+function CollectionArt() {
+  return (
+    <div className="al-fan" aria-hidden="true">
+      {(
+        [
+          ['alg-trig-adv', 'α'],
+          ['geo-stereo-poly', 'V'],
+          ['phy-rel-q', 'λ'],
+        ] as const
+      ).map(([topic, symbol]) => (
+        <span key={topic}>
+          <b>{symbol}</b>
+          <CourseSketch topic={topic} />
+          <Sparkle size={14} fill="currentColor" />
+        </span>
+      ))}
+    </div>
+  );
 }
 export default function CollectionView({ open, profile, play }: Props) {
   const { appearanceSaved, earnedLaurel } = usePlayer();
@@ -29,6 +49,9 @@ export default function CollectionView({ open, profile, play }: Props) {
               {items.opened.length} з {items.cards.length}
             </b>
           </p>
+          <div className="al-unlocked" aria-hidden="true">
+            <span style={{ width: (items.opened.length * 100) / items.cards.length + '%' }} />
+          </div>
           <p>
             Дайте правильну відповідь без підказок, щоб отримати картку. Вищий рівень майстерності
             змінює її оформлення.
@@ -42,6 +65,7 @@ export default function CollectionView({ open, profile, play }: Props) {
             </button>
           </div>
         </div>
+        <CollectionArt />
       </header>
       {!appearanceSaved && <p role="alert">Браузер не зберігає зміни вітрини.</p>}
       <section className="al-group">

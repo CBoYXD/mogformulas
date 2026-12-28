@@ -1,40 +1,12 @@
-[data-practice='missing'] {
-  --pp-tone: #9f7be8;
-  --pp-night: #362254;
-}
-[data-practice='builder'] {
-  --pp-tone: #36b9b0;
-  --pp-night: #113b42;
-}
-[data-practice='truth'] {
-  --pp-tone: #2bb673;
-  --pp-night: #163e37;
-}
-[data-practice='pairs'] {
-  --pp-tone: #5d9cec;
-  --pp-night: #152f5c;
-}
-[data-practice='twins'] {
-  --pp-tone: #e56b9d;
-  --pp-night: #472341;
-}
-[data-practice='reverse'] {
-  --pp-tone: #e2a43b;
-  --pp-night: #53321f;
-}
-[data-practice='marathon'] {
-  --pp-tone: #6bc45b;
-  --pp-night: #193d31;
-}
+/* The pictures draw with the shared `--art-*` palette from games.css. */
 .pp-mark {
   display: grid;
   place-items: center;
   width: var(--mark-size, 3.5rem);
   height: var(--mark-size, 3.5rem);
   flex-shrink: 0;
-  border: 1px solid color-mix(in srgb, var(--pp-tone) 26%, var(--ui-hair));
   border-radius: var(--ui-radius);
-  background: color-mix(in srgb, var(--pp-tone) 12%, var(--ui-well));
+  background: var(--ui-sheet-2);
 }
 .pp-mark svg {
   width: 84%;

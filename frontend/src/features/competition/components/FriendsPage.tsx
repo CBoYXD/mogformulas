@@ -30,8 +30,8 @@ function SharedRoom({ data, create, live, onCourse, onReview }: PairProps & { da
   const state = useCompetitionData(competition.catalog, ids.length > 0);
   return (
     <section className="cp-stack cp-subsection">
-      <h3 className="ui-heading flex items-center gap-2">
-        <Swords size={18} className="text-mark" />
+      <h3 className="ui-heading flex items-center gap-2 text-base">
+        <Swords size={18} className="text-ink-2" />
         Дуель на слабких місцях
       </h3>
       <p className="cp-note">
@@ -109,7 +109,7 @@ export function FriendsPage({ uid, select, srs, ...props }: Props) {
   return (
     <section className="cp-stack">
       <div className="cp-row">
-        <h2 className="ui-heading text-xl">Друзі та порівняння</h2>
+        <h2 className="ui-heading text-lg">Друзі та порівняння</h2>
         <button
           type="button"
           className="ui-link text-sm"
@@ -133,7 +133,7 @@ export function FriendsPage({ uid, select, srs, ...props }: Props) {
                 />
               ) : (
                 <div className="cp-empty cp-block">
-                  <h3 className="ui-heading text-lg">Порівняйте сильні сторони</h3>
+                  <h3 className="ui-heading text-base">Порівняйте сильні сторони</h3>
                   <p className="cp-note">
                     Додайте друга за логіном, щоб порівняти точність за темами й серії перемог. Для
                     дуелі на слабких місцях збережіть свій список формул.

@@ -1,9 +1,11 @@
+import { useSearchShortcut } from '../../../hooks/usePageShortcut';
 import type { MapControls } from '../hooks/useKnowledgeMap';
 import { LayoutGrid, List, Search } from 'lucide-react';
 import { TOPIC_MAP } from '../../../data/topics';
 import type { SrsMap } from '../../../types/curriculum';
-import { STAGES, stageOf, type Stage } from '../engine/mastery';
+import { STAGES, type Stage } from '../engine/mastery';
 import { filterMap, studyTopics, type MemoryReport } from '../engine/report';
+import { MemoryCells } from './MemoryCells';
 import { StageStrip } from './StageStrip';
 
 interface Props {
@@ -18,6 +20,7 @@ export function KnowledgeGrid({ report, srs, onOpen, controls }: Props) {
     controls;
   const groups = filterMap(report.groups, srs, topic, stage, query);
   const total = groups.reduce((sum, g) => sum + g.cards.length, 0);
+  const searchInput = useSearchShortcut();
   return (
     <section className="mem-atlas" aria-label="Формули за темами">
       <StageStrip counts={report.counts} selected={stage} onSelect={chooseStage} />
@@ -27,6 +30,8 @@ export function KnowledgeGrid({ report, srs, onOpen, controls }: Props) {
           <input
             className="ui-input"
             type="search"
+            ref={searchInput}
+            aria-keyshortcuts="/"
             aria-label="Знайти формулу"
             value={query}
             placeholder="Назва або формула…"
@@ -83,7 +88,7 @@ export function KnowledgeGrid({ report, srs, onOpen, controls }: Props) {
           </button>
         )}
       </div>
-      <div className="mem-map" data-labelled={labelled}>
+      <div className="mem-map" data-labelled={labelled} ref={controls.list.restore}>
         {groups.map(({ id, cards }) => (
           <section key={id} className="mem-row">
             <div className="mem-topic">
@@ -96,28 +101,16 @@ export function KnowledgeGrid({ report, srs, onOpen, controls }: Props) {
               </button>
               <span>{cards.length}</span>
             </div>
-            <div className="mem-cells">
-              {cards.map((card) => {
-                const level = stageOf(srs[card.id]);
-                const name = card.title + ' · ' + STAGES[level];
-                return (
-                  <button
-                    type="button"
-                    key={card.id}
-                    data-card-id={card.id}
-                    data-stage={level}
-                    aria-label={name}
-                    title={name}
-                    onClick={() => onOpen(card.id)}
-                  >
-                    <span className="mem-square" aria-hidden="true">
-                      {level || '·'}
-                    </span>
-                    {labelled && <span>{card.title}</span>}
-                  </button>
-                );
-              })}
-            </div>
+            <MemoryCells
+              topic={TOPIC_MAP[id].title}
+              cards={cards}
+              srs={srs}
+              labelled={labelled}
+              onOpen={(button, cardId) => {
+                controls.list.remember(button);
+                onOpen(cardId);
+              }}
+            />
           </section>
         ))}
       </div>

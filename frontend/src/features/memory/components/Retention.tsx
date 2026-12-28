@@ -64,7 +64,7 @@ export function Retention({
             <button
               type="button"
               disabled={due > now}
-              className="ui-btn ui-btn-primary"
+              className="ui-btn ui-btn-secondary"
               onClick={() => onPractice('builder', card.id)}
             >
               {due <= now ? 'Перевірити себе' : 'Заплановано'}
