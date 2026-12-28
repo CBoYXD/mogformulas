@@ -3,7 +3,6 @@
 import asyncio
 import base64
 import json
-from collections import OrderedDict
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
@@ -62,7 +61,6 @@ def tutor(app, monkeypatch):
     ):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv('ENVIRONMENT', 'local')
-    monkeypatch.setattr(sessions, '_reply_cache', OrderedDict())
     monkeypatch.setattr(sessions, '_daily_usage', {})
     get_settings.cache_clear()
     return app
@@ -396,3 +394,16 @@ async def test_personal_byok_session_not_blocked_by_daily_limit(tutor, monkeypat
 
         assert len(calls) == 3
         assert sessions._daily_usage == {}
+
+
+async def test_initial_reply_cache_is_private_to_one_connection(tutor, monkeypatch):
+    calls = stub_openai(monkeypatch)
+    prompt = {'model': MODEL, 'question': 'Як обчислити косинус подвійного кута?'}
+    async with client(tutor) as tab:
+        for _ in range(2):
+            connected = await tab.post('connect', json={'provider': 'openai', 'key': KEY})
+            tab.headers['x-tutor-session'] = connected.json()['ticket']
+            for _ in range(2):
+                assert (await tab.post('ask', json=prompt)).json() == {'reply': REPLY}
+            assert (await tab.delete('session')).status_code == 204
+    assert calls == [prompt['question'], prompt['question']]

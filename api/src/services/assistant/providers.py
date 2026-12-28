@@ -87,20 +87,26 @@ def items(value: object) -> list[Payload]:
     return [row for row in value if isinstance(row, dict)] if isinstance(value, list) else []
 
 
+def model_id(provider: Provider, name: object) -> str | None:
+    """Accept the same identifier in the server settings and the provider's model list."""
+    if not isinstance(name, str):
+        return None
+    if provider is Provider.GEMINI:
+        name = name.removeprefix('models/')
+    return name if re.fullmatch(r'[a-zA-Z0-9][-a-zA-Z0-9.:_]{0,159}', name) else None
+
+
 async def models(provider: Provider, key: SecretStr | None) -> list[str]:
     payload = await send(provider, key, '/models')
     names: list[str] = []
     for row in items(payload.get('data' if provider in (Provider.OPENAI, Provider.CLAUDE) else 'models')):
-        name = row.get('name') if provider is Provider.GEMINI else row.get('id')
-        if not isinstance(name, str):
+        name = model_id(provider, row.get('name' if provider is Provider.GEMINI else 'id'))
+        if not name:
             continue
         if provider is Provider.GEMINI:
             methods = row.get('supportedGenerationMethods')
             if not isinstance(methods, list) or 'generateContent' not in methods:
                 continue
-            name = name.removeprefix('models/')
-        if not re.fullmatch(r'[a-zA-Z0-9][-a-zA-Z0-9.:_]{0,159}', name):
-            continue
         if provider is Provider.OPENAI and not re.match(r'^(gpt-|o\d|chatgpt-|ft:)', name):
             continue
         if provider in (Provider.OPENAI, Provider.GEMINI) and any(

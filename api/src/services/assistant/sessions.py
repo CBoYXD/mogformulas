@@ -1,11 +1,11 @@
-"""One temporary capability per browser tab. Shared by site and loopback tutor processes."""
+"""A temporary tutor connection and a bounded reply cache per browser tab."""
 
 import asyncio
 import hashlib
 import secrets
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from pydantic import SecretStr
@@ -17,16 +17,14 @@ from src.services.assistant import providers
 
 LIFETIME_SECONDS = 30 * 60
 MAX_SESSIONS = 64
-CACHE_SIZE = 256
-_reply_cache: OrderedDict[str, str] = OrderedDict()
+CACHE_SIZE = 8
 _daily_usage: dict[tuple[str, str], int] = {}
 
 
-def _cache_key(provider: Provider, data: Ask) -> str | None:
+def _cache_key(data: Ask) -> str | None:
     if data.history or data.photo:
         return None
-    raw = f'{provider}|{data.model}|{data.mode}|{data.style}|{data.context}|{data.question}'
-    return hashlib.sha256(raw.encode('utf-8')).hexdigest()
+    return hashlib.sha256(data.model_dump_json().encode('utf-8')).hexdigest()
 
 
 def _quota_key(session: Session) -> tuple[str, str]:
@@ -81,6 +79,7 @@ class Session:
     timer: asyncio.TimerHandle
     is_server: bool = False
     busy: bool = False
+    replies: OrderedDict[str, str] = field(default_factory=OrderedDict, repr=False)
 
 
 @dataclass(frozen=True)
@@ -143,10 +142,10 @@ async def generate(context: SessionContext, session: Session, data: Ask) -> dict
     ticket = context.ticket
     if vault.get(ticket) is not session:
         raise Expired
-    cache_key = _cache_key(session.provider, data)
-    if cache_key and cache_key in _reply_cache:
-        _reply_cache.move_to_end(cache_key)
-        return {'reply': _reply_cache[cache_key]}
+    cache_key = _cache_key(data)
+    if cache_key and cache_key in session.replies:
+        session.replies.move_to_end(cache_key)
+        return {'reply': session.replies[cache_key]}
     _check_quota(session)
     session.busy = True
     pending = asyncio.create_task(providers.answer(session.provider, session.key, data))
@@ -159,10 +158,10 @@ async def generate(context: SessionContext, session: Session, data: Ask) -> dict
         reply = pending.result()
         _bump_quota(session)
         if cache_key:
-            _reply_cache[cache_key] = reply
-            _reply_cache.move_to_end(cache_key)
-            while len(_reply_cache) > CACHE_SIZE:
-                _reply_cache.popitem(last=False)
+            session.replies[cache_key] = reply
+            session.replies.move_to_end(cache_key)
+            while len(session.replies) > CACHE_SIZE:
+                session.replies.popitem(last=False)
         return {'reply': reply}
     finally:
         if not pending.done():

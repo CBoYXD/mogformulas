@@ -1,7 +1,6 @@
 """A real tutor session crosses the boundary between study and competitive play."""
 
 import json
-from collections import OrderedDict
 
 import httpx
 import pytest
@@ -27,7 +26,6 @@ def test_duel_blocks_tutor_connect_and_generation(
     monkeypatch.setenv('MOG_TUTOR_API_KEY', KEY)
     monkeypatch.setenv('MOG_TUTOR_MODEL', MODEL)
     monkeypatch.delenv('MOG_TUTOR_DAILY_LIMIT', raising=False)
-    monkeypatch.setattr(sessions, '_reply_cache', OrderedDict())
     monkeypatch.setattr(sessions, '_daily_usage', {})
     get_settings.cache_clear()
 
