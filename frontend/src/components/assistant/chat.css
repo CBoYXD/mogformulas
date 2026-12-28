@@ -1,9 +1,11 @@
-/* Only the transcript scrolls. The question and controls stay reachable as replies grow. */
+/* Keep the composer pinned unless the controls themselves exceed the dialog height. */
 .tutor-chat:not([hidden]) {
   display: flex;
   flex-direction: column;
   min-height: 0;
   height: min(38.5rem, calc(100dvh - 6rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .tutor-chat-tools,
 .tutor-chat .tutor-context summary,
@@ -57,12 +59,16 @@
   cursor: pointer;
 }
 .tutor-log {
-  min-height: 0;
+  container: tutor-log / size;
+  min-height: 7rem;
   flex: 1;
   overflow: hidden auto;
   padding: 0 var(--tutor-space);
   overscroll-behavior: contain;
   overflow-anchor: none;
+}
+.tutor-chat-tools + .tutor-log:has(.tutor-welcome) {
+  min-height: 0;
 }
 .tutor-welcome {
   min-height: 100%;
@@ -341,17 +347,37 @@
     font-size: 0.6875rem;
   }
 }
-@media (height < 36rem) {
-  .tutor-chat:not([hidden]) {
-    overflow-y: auto;
-    overscroll-behavior: contain;
+/* Lesson context, a photo or an error can shrink the transcript even on a tall screen. */
+@container tutor-log (height < 23rem) {
+  .tutor-welcome {
+    padding-block: 0.75rem;
   }
-  .tutor-log {
-    min-height: 8rem;
+  .tutor-welcome > svg {
+    width: min(6rem, 25cqh);
   }
+  .tutor-starters {
+    margin-top: 0.75rem;
+  }
+  .tutor-starters button {
+    padding-block: 0.5rem;
+  }
+}
+@container tutor-log (height < 18rem) {
   .tutor-welcome > svg {
     display: none;
   }
+}
+@container tutor-log (height < 9rem) {
+  .tutor-welcome p {
+    display: none;
+  }
+}
+@container tutor-log (height < 3.5rem) {
+  .tutor-welcome {
+    display: none;
+  }
+}
+@media (height < 36rem) {
   .tutor-top {
     padding-block: 0.5rem;
   }

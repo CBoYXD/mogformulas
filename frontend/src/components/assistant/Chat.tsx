@@ -95,6 +95,7 @@ export function Chat({
   const [error, setError] = useState<{ text: string; retry?: boolean }>();
   const [stopped, setStopped] = useState(false);
   const pending = useRef<AbortController | null>(null);
+  const lesson = useRef<HTMLDetailsElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -172,6 +173,8 @@ export function Chat({
 
   async function submit() {
     if (pending.current || busy || (!text.trim() && !photo)) return;
+    // Make room for the response without changing the learner's context preference.
+    if (lesson.current) lesson.current.open = false;
     const prompt = text.trim() || prompts.check;
     const controller = new AbortController();
     pending.current = controller;
@@ -209,7 +212,7 @@ export function Chat({
     <section className="tutor-chat" hidden={hidden}>
       {context && (
         <div className="tutor-chat-tools">
-          <details className="tutor-context">
+          <details className="tutor-context" ref={lesson}>
             <summary>
               <BookOpen size={15} />
               <span className="truncate">

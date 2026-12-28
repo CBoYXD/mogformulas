@@ -99,6 +99,44 @@ test('sign-in returns to the tutor and reconnect keeps a draft without re-enabli
   await expect(replies.first().locator('.katex-display')).toBeVisible();
 });
 
+test('a short screen keeps retry and send reachable with lesson data, a long draft and a photo', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.goto('/#progress/memory/m-trig-a8');
+  const { dialog, button, input, replies } = tutor(page);
+  await page.getByRole('button', { name: 'Запитати ШІ' }).click();
+  await button('Використати власний API-ключ').click();
+  await dialog.getByLabel('API-ключ Gemini').fill('fixture-personal-key');
+  await button('Підключити').click();
+  await dialog.locator('summary').click();
+  await dialog.getByLabel('Додавати до наступних запитань').uncheck();
+  await dialog.locator('input[type=file]').setInputFiles('public/apple-touch-icon.png');
+  await expect(dialog.getByAltText('Зображення для перевірки')).toBeVisible();
+  const draft = 'Завдання для перевірки.\n'.repeat(30);
+  await input.fill(draft);
+  await page.route(
+    '**/api/assistant/ask',
+    (route) =>
+      route.fulfill({
+        status: 502,
+        json: { error: 'Сервіс ШІ не відповів. Спробуйте ще раз або змініть модель.' },
+      }),
+    { times: 1 },
+  );
+  await button('Надіслати').click();
+  await expect(button('Повторити')).toBeInViewport({ ratio: 1 });
+  await expect(button('Надіслати')).toBeInViewport({ ratio: 1 });
+  await expect(input).toHaveValue(draft);
+  await expect(dialog.locator('details')).not.toHaveAttribute('open');
+  await page.setViewportSize({ width: 640, height: 320 });
+  const retry = page.waitForRequest((r) => r.url().endsWith('/api/assistant/ask'));
+  await button('Повторити').click();
+  expect((await retry).postDataJSON().context).toBe('');
+  await expect(replies.first().locator('.katex-display')).toBeVisible();
+  await assertFits(page);
+});
+
 test('the hosted tutor carries only the chosen formula into a conversation and resets on sign-out', async ({
   page,
 }) => {
