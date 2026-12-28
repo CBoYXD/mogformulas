@@ -1,27 +1,53 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { ImagePlus, LoaderCircle, Send, Settings2, Square, Trash2, X } from 'lucide-react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  BookOpenCheck,
+  Brain,
+  ChevronDown,
+  ImagePlus,
+  Lightbulb,
+  LoaderCircle,
+  RefreshCw,
+  Send,
+  SlidersHorizontal,
+  Sparkles,
+  Square,
+  X,
+} from 'lucide-react';
 import {
   actions,
   askTutor,
+  getConversation,
   preparePhoto,
   providers,
+  rememberConversation,
   type Connection,
   type Exchange,
   type Mode,
+  type TutorDraft,
 } from '../../services/tutor';
+import { Question, Reply } from './Reply';
 import { TutorText } from './TutorText';
+import { TutorOrbit } from './TutorOrbit';
+import './chat.css';
 
 interface Props {
+  formId: string;
   connection: Connection;
-  mode: Mode;
-  setMode: (value: Mode) => void;
-  text: string;
-  setText: Dispatch<SetStateAction<string>>;
-  photo: string;
-  setPhoto: Dispatch<SetStateAction<string>>;
-  context: string;
-  title?: string;
-  settings: () => void;
+  hidden: boolean;
+  draft: TutorDraft;
+  setDraft: Dispatch<SetStateAction<TutorDraft>>;
+  resume: boolean;
+  waiting: boolean;
+  setWaiting: (pending: boolean) => void;
 }
 
 export const prompts: Record<Mode, string> = {
@@ -44,51 +70,120 @@ const hints: Record<Mode, string> = {
   socratic: 'На якому кроці ви зупинилися?',
 };
 
+const starters = [
+  ['explain', 'Поясни на прикладі, як знайти похідну добутку.', BookOpenCheck],
+  ['memory', 'Як запам’ятати формулу косинуса подвійного кута?', Brain],
+  ['socratic', 'Дай підказку до рівняння 2x² − 7x + 3 = 0.', Lightbulb],
+] as const;
+
 export function Chat({
+  formId,
   connection,
-  mode,
-  setMode,
-  context,
-  text,
-  setText,
-  photo,
-  setPhoto,
-  title,
-  settings,
+  hidden,
+  draft,
+  setDraft,
+  resume,
+  waiting,
+  setWaiting,
 }: Props) {
-  const [history, setHistory] = useState<Exchange[]>([]);
-  const [include, setInclude] = useState(true);
-  const [waiting, setWaiting] = useState(false);
+  const { mode, text, context, title, includeContext = true } = draft;
+  const [history, setHistory] = useState<Exchange[]>(() =>
+    resume ? (getConversation()?.history ?? []) : [],
+  );
+  const [photo, setPhoto] = useState('');
   const [reading, setReading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<{ text: string; retry?: boolean }>();
+  const [stopped, setStopped] = useState(false);
   const pending = useRef<AbortController | null>(null);
-  const file = useRef<HTMLInputElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
+  const latest = history.at(-1);
+  const busy = reading || waiting;
+  const empty = !history.length && !waiting;
+
   useEffect(() => () => pending.current?.abort(), []);
   useEffect(() => {
-    const panel = log.current;
-    if (!panel || !panel.getClientRects().length || (!history.length && !waiting)) return;
-    const latest = panel.lastElementChild;
-    if (waiting || !latest) panel.scrollTop = panel.scrollHeight;
+    rememberConversation(connection, { draft, history });
+  }, [connection, draft, history]);
+
+  useLayoutEffect(() => {
+    const field = input.current;
+    if (hidden || !field) return;
+    field.style.height = '';
+    if (!text || waiting) return;
+    // A native dialog opens after its children's layout effects. Measure only once it is visible.
+    const resize = () => {
+      if (field.scrollHeight) field.style.height = field.scrollHeight + 'px';
+    };
+    if (field.clientWidth) resize();
     else {
-      panel.scrollTop += latest.getBoundingClientRect().top - panel.getBoundingClientRect().top;
-      panel.scrollIntoView({ block: 'nearest' });
+      const frame = requestAnimationFrame(resize);
+      return () => cancelAnimationFrame(frame);
     }
-  }, [history, waiting]);
+  }, [text, hidden, waiting]);
+
+  useEffect(() => {
+    if (!hidden && !busy && window.matchMedia('(pointer: fine)').matches)
+      input.current?.focus({ preventScroll: true });
+  }, [hidden, busy]);
+
+  useEffect(() => {
+    const panel = log.current;
+    if (hidden || !panel || !panel.lastElementChild) return;
+    const last = panel.lastElementChild;
+    if (waiting) panel.scrollTop = panel.scrollHeight;
+    else if (!latest) panel.scrollTop = 0;
+    else {
+      // With a long question keep the start of the answer on screen.
+      const reply = last.querySelector('.tutor-reply');
+      const anchor = reply && last.clientHeight > panel.clientHeight ? reply : last;
+      panel.scrollTop +=
+        anchor.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
+    }
+  }, [latest, waiting, hidden]);
+
+  function update(next: Partial<TutorDraft>) {
+    setDraft((current) => ({ ...current, ...next }));
+    setError(undefined);
+    setStopped(false);
+  }
+
+  function startNew() {
+    setHistory([]);
+    setPhoto('');
+    update({ context: '', text: '', mode: 'explain', title: undefined, includeContext: true });
+    input.current?.focus();
+  }
+
+  async function attach(item: File) {
+    if (busy) return;
+    setReading(true);
+    setError(undefined);
+    try {
+      setPhoto(await preparePhoto(item));
+      if (!text.trim() || text === prompts[mode]) update({ mode: 'check', text: prompts.check });
+    } catch (e) {
+      setError({ text: (e as Error).message });
+    } finally {
+      setReading(false);
+    }
+  }
 
   async function submit() {
-    if (waiting || reading || (!text.trim() && !photo)) return;
+    if (pending.current || busy || (!text.trim() && !photo)) return;
     const prompt = text.trim() || prompts.check;
     const controller = new AbortController();
     pending.current = controller;
     setWaiting(true);
-    setError('');
+    setStopped(false);
+    setError(undefined);
     try {
       const reply = await askTutor(
         {
           question: prompt,
           mode,
-          context: include ? context : '',
+          context: includeContext ? context : '',
           history,
           photo: photo || undefined,
         },
@@ -99,54 +194,42 @@ export function Chat({
         ...list.slice(-19),
         { question: prompt, reply, withPhoto: Boolean(photo) },
       ]);
-      setText((current) => (current === text ? '' : current));
-      setPhoto((current) => (current === photo ? '' : current));
+      update({ text: '' });
+      setPhoto('');
     } catch (e) {
-      setError((e as Error).message);
+      if (controller.signal.aborted) setStopped(true);
+      else setError({ text: (e as Error).message, retry: true });
     } finally {
+      pending.current = null;
       setWaiting(false);
     }
   }
 
   return (
-    <section className="tutor-chat">
-      <div className="flex gap-2 items-center justify-between flex-wrap">
-        <button className="ui-link min-w-0" onClick={settings} disabled={waiting}>
-          <Settings2 size={16} className="shrink-0" />
-          <span className="truncate">
-            {providers[connection.provider]} · {connection.model}
-          </span>
-        </button>
-        {history.length > 0 && (
-          <button
-            className="ui-link"
-            onClick={() => {
-              setHistory([]);
-              setError('');
-            }}
-            disabled={waiting}
-          >
-            <Trash2 size={15} />
-            Очистити
-          </button>
-        )}
-      </div>
+    <section className="tutor-chat" hidden={hidden}>
       {context && (
-        <details className="tutor-context">
-          <summary>
-            До запиту {include ? 'додано' : 'не додано'} · {title || 'Навчальні дані'}
-          </summary>
-          <div className="tutor-message">{context}</div>
-          <label className="flex gap-2 items-center">
-            <input
-              type="checkbox"
-              checked={include}
-              disabled={waiting}
-              onChange={(e) => setInclude(e.target.checked)}
-            />
-            Додавати до наступних запитань
-          </label>
-        </details>
+        <div className="tutor-chat-tools">
+          <details className="tutor-context">
+            <summary>
+              <BookOpen size={15} />
+              <span className="truncate">
+                {title || 'Навчальні дані'}
+                {!includeContext && ' · вимкнено'}
+              </span>
+              <ChevronDown size={14} />
+            </summary>
+            <TutorText text={context} />
+            <label>
+              <input
+                type="checkbox"
+                checked={includeContext}
+                disabled={busy}
+                onChange={(e) => update({ includeContext: e.target.checked })}
+              />
+              Додавати до наступних запитань
+            </label>
+          </details>
+        </div>
       )}
       <div
         ref={log}
@@ -155,159 +238,215 @@ export function Chat({
         aria-label="Діалог з репетитором"
         aria-live="polite"
       >
-        {history.length === 0 && !waiting && (
-          <div className="tutor-panel">
-            <h3 className="ui-heading mb-1">Запитайте про складний крок</h3>
-            <p className="text-ink-2">
-              Виберіть «Лише підказки», щоб розібратися самостійно. Для перевірки зошита додайте
-              фото без імен і персональних даних.
-            </p>
+        {empty && (
+          <div className="tutor-welcome">
+            <TutorOrbit />
+            <h3>{context ? 'Розберемо разом?' : 'З чим допомогти?'}</h3>
+            {context ? (
+              <p>
+                Питання вже в полі нижче. Перед надсиланням можна змінити текст або вимкнути
+                навчальні дані.
+              </p>
+            ) : (
+              <div className="tutor-starters">
+                {starters.map(([id, question, Icon]) => (
+                  <button
+                    type="button"
+                    key={id}
+                    disabled={reading}
+                    onClick={() => {
+                      update({ mode: id, text: question });
+                      input.current?.focus();
+                    }}
+                  >
+                    <Icon size={17} />
+                    <span>{question}</span>
+                    <ArrowUpRight size={15} />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
-        {history.map((turn, i) => (
-          <article key={i}>
-            <div className="tutor-question">
-              {turn.withPhoto && <span className="ui-label block">Зображення розв’язання</span>}
-              {turn.question}
-            </div>
-            <TutorText text={turn.reply} />
-          </article>
+        {history.map((turn, index) => (
+          <Reply key={index} turn={turn} />
         ))}
         {waiting && (
-          <>
-            <div className="tutor-question">{text || prompts.check}</div>
-            <p className="flex items-center gap-2 text-ink-2">
-              <LoaderCircle className="animate-spin" size={16} />
-              Формуємо відповідь…
+          <article>
+            <Question text={text.trim() || prompts.check} photo={!!photo} />
+            <p role="status" className="tutor-writing">
+              <Sparkles size={17} />
+              Формуємо відповідь
+              <span aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
             </p>
-          </>
+          </article>
         )}
       </div>
       <form
+        id={formId}
         className="tutor-compose"
+        onReset={(e) => {
+          e.preventDefault();
+          if (!busy) startNew();
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
-        <label className="tutor-label">
-          Спосіб допомоги
-          <select
-            className="ui-input"
-            value={mode}
-            disabled={waiting}
-            onChange={(e) => {
-              const value = e.target.value as Mode;
-              if (!text || text === prompts[mode]) setText(context ? prompts[value] : '');
-              setMode(value);
-            }}
-          >
-            {Object.entries(actions).map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {photo && (
-          <div className="flex items-center gap-2">
-            <img
-              className="tutor-photo"
-              alt="Зображення для перевірки"
-              src={'data:image/jpeg;base64,' + photo}
-            />
-            <span className="ui-label grow">Копія лише для цього запиту</span>
-            <button
-              className="ui-icon-btn"
-              disabled={waiting}
-              type="button"
-              aria-label="Вилучити вкладення"
-              onClick={() => setPhoto('')}
-            >
-              <X size={16} />
-            </button>
+        {error && (
+          <div role="alert" className="tutor-error ui-alert">
+            <span>{error.text}</span>
+            {error.retry && (
+              <button type="submit" className="ui-link" disabled={busy}>
+                <RefreshCw size={15} />
+                Повторити
+              </button>
+            )}
           </div>
         )}
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          disabled={waiting}
-          className="ui-input"
-          rows={3}
-          placeholder={history.length ? 'Уточніть запитання…' : hints[mode]}
-          aria-label="Запитання репетитору"
-          maxLength={2000}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-              e.preventDefault();
-              void submit();
-            }
-          }}
-        />
-        {error && (
-          <p role="alert" className="ui-alert p-2">
-            {error}
+        {stopped && (
+          <p role="status" className="ui-label">
+            Запит зупинено. Можна змінити запитання й надіслати ще раз.
           </p>
         )}
-        <div className="flex justify-between items-center gap-2 flex-wrap">
-          <input
-            hidden
-            ref={file}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={async (e) => {
-              const item = e.target.files?.[0];
-              e.target.value = '';
-              if (!item) return;
-              setReading(true);
-              setError('');
-              try {
-                const jpeg = await preparePhoto(item);
-                setPhoto(jpeg);
-                if (!text.trim() || text === prompts[mode]) {
-                  setMode('check');
-                  setText(prompts.check);
-                }
-              } catch (failure) {
-                setError((failure as Error).message);
-              } finally {
-                setReading(false);
+        <div className="tutor-composer">
+          {photo && !waiting && (
+            <div className="tutor-attachment">
+              <img
+                className="tutor-photo"
+                alt="Зображення для перевірки"
+                src={'data:image/jpeg;base64,' + photo}
+              />
+              <span className="ui-label">Фото лише для цього запиту</span>
+              <button
+                type="button"
+                className="ui-icon-btn ui-icon-btn-sm"
+                aria-label="Вилучити вкладення"
+                onClick={() => {
+                  setPhoto('');
+                  if (text === prompts.check) update({ text: '' });
+                }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          )}
+          <textarea
+            ref={input}
+            value={waiting ? '' : text}
+            onChange={(e) => update({ text: e.target.value })}
+            readOnly={busy}
+            rows={2}
+            placeholder={
+              waiting
+                ? 'Чекаємо на відповідь…'
+                : history.length
+                  ? 'Уточніть запитання…'
+                  : hints[mode]
+            }
+            aria-label="Запитання репетитору"
+            maxLength={2000}
+            onPaste={(e) => {
+              const image = Array.from(e.clipboardData.files).find((file) =>
+                file.type.startsWith('image/'),
+              );
+              if (image) {
+                e.preventDefault();
+                void attach(image);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.shiftKey) return;
+              if (e.metaKey || e.ctrlKey || window.matchMedia('(pointer: fine)').matches) {
+                e.preventDefault();
+                void submit();
               }
             }}
           />
-          <button
-            type="button"
-            className="ui-link"
-            disabled={waiting || reading}
-            onClick={() => file.current?.click()}
-          >
-            <ImagePlus size={17} />
-            {reading ? 'Обробка…' : photo ? 'Змінити фото' : 'Додати фото'}
-          </button>
-          {waiting ? (
+          <div className="tutor-controls">
+            <input
+              hidden
+              ref={picker}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => {
+                const item = e.target.files?.[0];
+                e.target.value = '';
+                if (item) void attach(item);
+              }}
+            />
             <button
               type="button"
-              className="ui-btn ui-btn-secondary"
-              onClick={() => pending.current?.abort()}
+              className="ui-icon-btn"
+              disabled={busy}
+              aria-label={photo ? 'Змінити фото' : 'Додати фото'}
+              title="Фото розв’язання без особистих даних · JPEG, PNG або WebP до 10 МБ"
+              onClick={() => picker.current?.click()}
             >
-              <Square size={13} />
-              Зупинити
+              {reading ? (
+                <LoaderCircle size={17} className="animate-spin" />
+              ) : (
+                <ImagePlus size={18} />
+              )}
             </button>
-          ) : (
-            <button
-              type="submit"
-              className="ui-btn ui-btn-gold"
-              disabled={reading || (!text.trim() && !photo)}
-            >
-              <Send size={16} />
-              Надіслати
-            </button>
-          )}
+            <label className="tutor-mode">
+              <SlidersHorizontal size={14} />
+              <span>{actions[mode]}</span>
+              <ChevronDown size={14} />
+              <select
+                aria-label="Спосіб допомоги"
+                value={mode}
+                disabled={busy}
+                onChange={(e) => {
+                  const value = e.target.value as Mode;
+                  const template = !text || text === prompts[mode];
+                  update({ mode: value, text: template && context ? prompts[value] : text });
+                }}
+              >
+                {Object.entries(actions).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!waiting && text.length >= 1800 && (
+              <span className="ui-label tutor-counter">{text.length}/2000</span>
+            )}
+            {waiting ? (
+              <button
+                key="stop"
+                className="ui-btn ui-btn-secondary tutor-send"
+                type="button"
+                aria-label="Зупинити"
+                onClick={() => pending.current?.abort()}
+              >
+                <Square size={14} />
+                <span>Зупинити</span>
+              </button>
+            ) : (
+              <button
+                key="send"
+                type="submit"
+                className="ui-btn ui-btn-gold tutor-send"
+                aria-label="Надіслати"
+                title="Надіслати · Ctrl / ⌘ + Enter"
+                disabled={reading || (!text.trim() && !photo)}
+              >
+                <Send size={16} />
+                <span>Надіслати</span>
+              </button>
+            )}
+          </div>
         </div>
-        <p className="ui-label">
-          До {providers[connection.provider]}
-          {connection.transport === 'server' ? ' через сервер сайту' : ''} надсилаються запитання,
-          додані дані й до 4 останніх пар реплік. Перевіряйте відповіді ШІ.
+        <p className="tutor-disclaimer">
+          {providers[connection.provider]} отримає запит, вкладення та до 4 останніх пар реплік.
+          Перевіряйте відповіді ШІ.
         </p>
       </form>
     </section>

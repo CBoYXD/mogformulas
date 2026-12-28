@@ -75,9 +75,9 @@ export function tutorContext(f: FormulaItem | undefined, extra: string) {
   const conditions = f && resolveRelation(f).conditions;
   const lesson = f && relatedLesson(f);
   return [
-    extra,
+    f && extra === f.title + ' · ' + f.latex ? undefined : extra,
     f && f.title + ' · ' + f.grade + ' клас',
-    f?.latex,
+    f?.latex && '$' + f.latex + '$',
     conditions && 'Умови: ' + conditions,
     f?.intuition,
     lesson && 'Пов’язаний урок «' + lesson.title + '». ' + lesson.memory,

@@ -3,14 +3,8 @@ import type { ExpressionDrill } from '../../data/courses/expressionDrills';
 import { FitFormula } from '../FitFormula';
 import './assistant.css';
 import { CheckCircle2, Info, Lightbulb, MessageCircleQuestion } from 'lucide-react';
-import { checkExpressions, type CheckKind, type Sample } from '../../engine/assistant/mathCheck';
+import { checkExpressions, type Sample } from '../../engine/assistant/mathCheck';
 
-const examples = [
-  { kind: 'identity', title: 'Подвійний кут', f: 'cos(2x)', g: '1-2*cos(x)^2' },
-  { kind: 'derivative', title: 'Добуток', f: 'x*sin(3x)', g: 'sin(3x)+3x*cos(3x)' },
-  { kind: 'integral', title: 'Частинами', f: 'x*e^x', g: '(x-1)*e^x+C' },
-  { kind: 'integral', title: 'Підстановка', f: '2x*cos(x^2)', g: 'sin(x^2)+C' },
-] as const;
 const labels = {
   identity: ['Рівність', 'Ліва частина', 'Права частина', 'Ліворуч', 'Праворуч'],
   derivative: ['Похідна', 'Функція f(x)', 'Ваша похідна', 'f′(x)', 'Ваш вираз'],
@@ -25,52 +19,27 @@ export function StepChecker({
   exercise,
 }: {
   discuss: (question: string) => void;
-  exercise?: ExpressionDrill;
+  exercise: ExpressionDrill;
 }) {
-  const [kind, setKind] = useState<CheckKind>(exercise?.kind ?? 'identity');
-  const [left, setLeft] = useState<string>(exercise?.source ?? examples[0].f);
-  const [right, setRight] = useState<string>(exercise ? '' : examples[0].g);
+  const { kind, source: left } = exercise;
+  const [right, setRight] = useState('');
   const [result, setResult] = useState<ReturnType<typeof checkExpressions>>();
   const [error, setError] = useState('');
   const clear = () => {
     setResult(undefined);
     setError('');
   };
-  function load(item: (typeof examples)[number]) {
-    clear();
-    setKind(item.kind);
-    setLeft(item.f);
-    setRight(item.g);
-  }
-  const [name, f, g, a, b] = labels[kind];
+  const [, f, g, a, b] = labels[kind];
   const mismatch = result?.mismatch;
   const sampleRows: Sample[] = mismatch ? [mismatch] : (result?.samples.slice(0, 3) ?? []);
   return (
     <section className="tutor-stack">
-      {exercise ? (
-        <div className="cr-flow">
-          <p>{exercise.question}</p>
-          <div className="cr-rule">
-            <FitFormula displayMode latex={exercise.formula} />
-          </div>
+      <div className="cr-flow">
+        <p>{exercise.question}</p>
+        <div className="cr-rule">
+          <FitFormula displayMode latex={exercise.formula} />
         </div>
-      ) : (
-        <>
-          <div>
-            <h3 className="ui-heading text-lg">Перевірте свій крок</h3>
-            <p className="ui-intro mt-1">
-              Обидва вирази обчислюються тут, на пристрої. Змініть приклад або введіть власний.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {examples.map((item) => (
-              <button key={item.title} className="ui-choice" onClick={() => load(item)}>
-                {item.title}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      </div>
       <form
         className="tutor-stack"
         onSubmit={(event) => {
@@ -88,60 +57,23 @@ export function StepChecker({
           }
         }}
       >
-        {!exercise && (
-          <label className="tutor-label">
-            Що перевіряємо
-            <select
-              value={kind}
-              className="ui-input"
-              onChange={(e) => {
-                clear();
-                setKind(e.target.value as CheckKind);
-              }}
-            >
-              {Object.entries(labels).map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label[0]}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <div className={exercise ? '' : 'tutor-fields'}>
-          {!exercise && (
-            <label className="tutor-label">
-              {f}
-              <input
-                required
-                className="ui-input font-mono"
-                spellCheck={false}
-                maxLength={160}
-                value={left}
-                onChange={(e) => {
-                  clear();
-                  setLeft(e.target.value);
-                }}
-              />
-            </label>
-          )}
-          <label className="tutor-label">
-            {exercise && kind === 'identity' ? 'Ваш вираз' : g}
-            <input
-              required
-              className="ui-input font-mono"
-              spellCheck={false}
-              maxLength={160}
-              autoCapitalize="off"
-              autoComplete="off"
-              autoCorrect="off"
-              value={right}
-              onChange={(e) => {
-                clear();
-                setRight(e.target.value);
-              }}
-            />
-          </label>
-        </div>
+        <label className="tutor-label">
+          {kind === 'identity' ? 'Ваш вираз' : g}
+          <input
+            required
+            className="ui-input font-mono"
+            spellCheck={false}
+            maxLength={160}
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            value={right}
+            onChange={(e) => {
+              clear();
+              setRight(e.target.value);
+            }}
+          />
+        </label>
         <p className="ui-label">
           Вводьте x, π, e, +, −, *, /, ^, sin(x), cos(x), tan(x), ln(x), exp(x), sqrt(x) або abs(x).
           Кути в радіанах.{kind === 'integral' ? ' Довільну сталу +C можна опустити.' : ''}
@@ -150,20 +82,18 @@ export function StepChecker({
           Перевірити {kind === 'integral' ? 'похідною' : 'у точках'}
         </button>
       </form>
-      {exercise && (
-        <div className="space-y-3">
-          <details>
-            <summary className="cursor-pointer text-sm font-medium">Підказка</summary>
-            <p className="mt-2 text-ink-2">{exercise.hint}</p>
-          </details>
-          <details>
-            <summary className="cursor-pointer text-sm font-medium">
-              Звірити з прикладом відповіді
-            </summary>
-            <code className="mt-2 block break-all">{exercise.example}</code>
-          </details>
-        </div>
-      )}
+      <div className="space-y-3">
+        <details>
+          <summary className="cursor-pointer text-sm font-medium">Підказка</summary>
+          <p className="mt-2 text-ink-2">{exercise.hint}</p>
+        </details>
+        <details>
+          <summary className="cursor-pointer text-sm font-medium">
+            Звірити з прикладом відповіді
+          </summary>
+          <code className="mt-2 block break-all">{exercise.example}</code>
+        </details>
+      </div>
       {error && (
         <p role="alert" className="ui-alert p-3">
           {error}
@@ -207,7 +137,7 @@ export function StepChecker({
               </tbody>
             </table>
           </div>
-          {exercise && !mismatch && (
+          {!mismatch && (
             <p className="text-ink-2 text-sm">
               {kind === 'identity'
                 ? 'Порівняйте свій запис із завданням. Перевірка оцінює значення виразу, а форму запису звірте самостійно.'
@@ -232,7 +162,7 @@ export function StepChecker({
             onClick={() =>
               discuss(
                 [
-                  exercise?.question ?? name + '.',
+                  exercise.question,
                   f + ': ' + left + '.',
                   g + ': ' + right + '.',
                   mismatch

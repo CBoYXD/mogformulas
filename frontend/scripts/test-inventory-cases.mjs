@@ -84,7 +84,7 @@ export const cases = {
     behavior: ['condition clauses', 'displayed statements', 'every catalog condition'],
   },
   'components/assistant/assistant': {
-    ssr: ['tutor has', 'provider text'],
+    ssr: ['tutor has', 'the assistant opens directly', 'provider text'],
     ssrAndBehavior: ['the formula guide'], // Search, intent and recommendations.
     behavior: [
       'a key goes',

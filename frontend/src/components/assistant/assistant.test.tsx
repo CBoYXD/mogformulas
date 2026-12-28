@@ -23,12 +23,13 @@ import {
   tutorContext,
 } from '../../engine/assistant/studySupport';
 
-test('tutor has interactive tools without a connection', () => {
+test('the assistant opens directly on AI setup and preserves an unsent question', () => {
   const markup = renderToStaticMarkup(
     <AssistantContent onClose={() => {}} formulaId="m-trig-a9" question="Як запам’ятати?" />,
   );
-  for (const text of ['Перевірка', 'ШІ-репетитор'])
-    assert.ok(markup.includes(text), text);
+  assert.match(markup, /ШІ-репетитор/);
+  assert.match(markup, /Як запам’ятати/);
+  assert.doesNotMatch(markup, /Інструменти помічника|Перевірка|Перевірити у точках|Що перевіряємо/);
   assert.ok(!markup.includes('Чернетка'));
   assert.ok(!markup.includes('Аркуш для розв’язання'));
   assert.ok(!markup.includes('type="password"'));

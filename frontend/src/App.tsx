@@ -1,5 +1,14 @@
 import './features/profile/appearance.css';
-import { Activity, lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import {
+  Activity,
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { AppScreen } from './components/AppScreen';
 import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -22,7 +31,7 @@ const AssistantContent = lazy(() =>
   import('./components/assistant/AssistantContent').then((m) => ({ default: m.AssistantContent })),
 );
 
-function AppContent() {
+function AppContent({ returnToTutorRef }: { returnToTutorRef: RefObject<boolean> }) {
   const {
     profile,
     appearance,
@@ -65,6 +74,12 @@ function AppContent() {
     resumeStudy,
     resetProgress,
   } = workspace;
+  // Account changes remount this workspace. Only the destination survives sign-in.
+  useEffect(() => {
+    if (!returnToTutorRef.current || !profile.isAuthenticated) return;
+    returnToTutorRef.current = false;
+    if (showTutor) showDialog({});
+  }, [profile.isAuthenticated, returnToTutorRef, showDialog, showTutor]);
   const [clock, setClock] = useState(() => ({
     nowMs: Date.now(),
     dailyDate: loadGameProgress(playerId).daily?.date,
@@ -185,12 +200,24 @@ function AppContent() {
               </div>
             }
           >
-            <AssistantContent playerId={playerId} {...assistant} onClose={closeDialog} />
+            <AssistantContent
+              {...assistant}
+              onClose={closeDialog}
+              onSignIn={profile.isAuthenticated ? undefined : () => showDialog('tutor-login')}
+            />
           </Suspense>
         </Modal>
       )}
 
-      {dialog === 'auth' && <AuthModal onClose={closeDialog} onAuthenticated={signIn} />}
+      {(dialog === 'auth' || dialog === 'tutor-login') && (
+        <AuthModal
+          onClose={closeDialog}
+          onAuthenticated={(account, mode) => {
+            returnToTutorRef.current = dialog === 'tutor-login';
+            signIn(account, mode);
+          }}
+        />
+      )}
 
       {dialog === 'profile' && (
         <ProfileModal
@@ -217,11 +244,12 @@ function AppContent() {
 
 export default function App() {
   const changed = useTabSession();
+  const returnToTutorRef = useRef(false);
   if (changed) return <SessionChanged />;
   return (
     <ErrorBoundary>
       <PlayerProvider>
-        <AppContent />
+        <AppContent returnToTutorRef={returnToTutorRef} />
       </PlayerProvider>
     </ErrorBoundary>
   );

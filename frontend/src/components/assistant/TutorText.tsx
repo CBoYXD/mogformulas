@@ -26,6 +26,10 @@ function Formula({ value, display }: { value: string; display: boolean }) {
   );
 }
 
+function blockFormula(part?: string) {
+  return part?.startsWith('$$') || part?.startsWith('\\[');
+}
+
 export const TutorText = memo(function TutorText({ text }: { text: string }) {
   const chunks = text.split(
     /(\$\$[^$]+\$\$|\$[^$\n]+\$|\\\[[\s\S]{1,800}?\\\]|\\\([^\n]{1,800}?\\\)|\*\*[^*\n]+\*\*)/,
@@ -33,9 +37,13 @@ export const TutorText = memo(function TutorText({ text }: { text: string }) {
   return (
     <div className="tutor-message">
       {chunks.map((part, index) => {
-        if (index % 2 === 0) return part;
+        if (index % 2 === 0) {
+          // Block math supplies its own vertical spacing.
+          const value = blockFormula(chunks[index - 1]) ? part.trimStart() : part;
+          return blockFormula(chunks[index + 1]) ? value.trimEnd() : value;
+        }
         if (part.startsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
-        const display = part.startsWith('$$') || part.startsWith('\\[');
+        const display = Boolean(blockFormula(part));
         const trim = display || part.startsWith('\\') ? 2 : 1;
         return <Formula key={index} value={part.slice(trim, -trim)} display={display} />;
       })}

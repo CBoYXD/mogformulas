@@ -16,7 +16,7 @@ function getRoute() {
   return parseRoute(location.hash, location.search);
 }
 
-type Dialog = 'auth' | 'profile' | AssistantRequest | null;
+type Dialog = 'auth' | 'tutor-login' | 'profile' | AssistantRequest | null;
 
 export function useWorkspace() {
   const { resetLearning } = usePlayer();
