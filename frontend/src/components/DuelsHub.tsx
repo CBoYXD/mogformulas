@@ -14,14 +14,19 @@ import type { ModeDifficulty } from '../types/curriculum';
 import type { DuelHistoryItem } from '../types/competition';
 import { ratingTier } from './battle/battlePresenter';
 import type { RankedProps } from '../features/competition/components/RankedProps';
+import { DuelArt } from '../features/competition/components/DuelArt';
 import { StandardDuel } from '../features/competition/components/StandardDuel';
 import { UnrankedPage } from '../features/competition/components/UnrankedPage';
 import { QueueStatus } from '../features/competition/components/QueueStatus';
 import { CustomRoom } from '../features/competition/components/CustomRoom';
 import { JoinRoom } from '../features/competition/components/JoinRoom';
+import { DuelRules } from '../features/competition/components/DuelRules';
 import { RankedOptions } from '../features/competition/components/RankedOptions';
 import { HistoryPage } from '../features/competition/components/HistoryPage';
-import { FormatPicker } from '../features/competition/components/FormatPicker';
+import {
+  FormatPicker,
+  type FormatSelection,
+} from '../features/competition/components/FormatPicker';
 import {
   DUEL_TOPIC_META,
   FORMAT_LABELS,
@@ -40,9 +45,9 @@ interface DuelsHubProps extends RankedProps {
 }
 
 const OUTCOME_BADGE = {
-  win: { label: 'П', cls: 'border-good/40 bg-good/15 text-good' },
-  loss: { label: 'Пр', cls: 'border-bad/40 bg-bad/15 text-bad' },
-  draw: { label: 'Н', cls: 'border-hair bg-well text-ink-2' },
+  win: { label: 'П', cls: 'bg-good/15 text-good' },
+  loss: { label: 'Пр', cls: 'bg-bad/15 text-bad' },
+  draw: { label: 'Н', cls: 'bg-well text-ink-2' },
 } as const;
 
 type RecentMatch = {
@@ -119,11 +124,7 @@ function RecentMatches({
         <h2 id="recent-matches-heading" className="ui-heading text-base">
           Останні ігри
         </h2>
-        <button
-          type="button"
-          className="ui-link text-xs font-semibold text-mark"
-          onClick={onOpenHistory}
-        >
+        <button type="button" className="ui-link -my-2 text-sm font-medium" onClick={onOpenHistory}>
           Уся історія
           <ChevronRight size={14} aria-hidden="true" />
         </button>
@@ -145,7 +146,7 @@ function RecentMatches({
                   className="flex w-full items-center gap-3 py-2.5 text-left transition hover:opacity-85"
                 >
                   <span
-                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${badge.cls}`}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--ui-radius-sm)] text-xs font-semibold ${badge.cls}`}
                   >
                     {badge.label}
                   </span>
@@ -170,7 +171,7 @@ function RecentMatches({
                       )}
                     </div>
                   </div>
-                  <span className="shrink-0 text-sm font-bold tabular-nums text-ink">
+                  <span className="shrink-0 text-base font-semibold tabular-nums text-ink">
                     {m.myScore}:{m.theirScore}
                   </span>
                 </button>
@@ -184,13 +185,15 @@ function RecentMatches({
 }
 
 function PlayWithFriend({
+  format,
+  setFormat,
   live,
   authenticated,
   onSignIn,
   create,
   createStandard,
   join,
-}: {
+}: FormatSelection & {
   live: boolean;
   authenticated: boolean;
   onSignIn: () => void;
@@ -199,7 +202,6 @@ function PlayWithFriend({
   join: (code: string) => void;
 }) {
   const [mode, setMode] = useState<'quick' | 'custom'>('quick');
-  const [format, setFormat] = useState<BattleFormat>('duel');
   const [topic, setTopic] = useState<DuelTopic>('all');
   const [difficulty, setDifficulty] = useState<ModeDifficulty>('medium');
 
@@ -245,27 +247,22 @@ function PlayWithFriend({
       {mode === 'custom' ? (
         <CustomRoom live={live} create={create} join={join} />
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-12">
-          <section className="ui-panel space-y-5 p-4 sm:p-5 lg:col-span-7">
-            <div>
-              <h2 className="ui-heading mb-3 text-base">Формат кімнати</h2>
-              <FormatPicker compact value={format} onChange={setFormat} />
-              <p className="mt-3 text-sm text-ink-2">{formatRules(format)}</p>
-            </div>
-
-            <RankedOptions
-              topic={topic}
-              setTopic={setTopic}
-              difficulty={difficulty}
-              setDifficulty={setDifficulty}
-              searching={false}
-              eloPct={effectiveEloPct(topic, difficulty)}
-              isBlitz={format === 'blitz'}
-            />
-          </section>
-
-          <aside className="ui-panel space-y-4 p-4 sm:p-5 lg:col-span-5">
-            <h2 className="ui-heading text-base">Створити або приєднатися</h2>
+        <div className="cp-setup">
+          <DuelRules title="Формат кімнати" format={format} setFormat={setFormat} />
+          <RankedOptions
+            topic={topic}
+            setTopic={setTopic}
+            difficulty={difficulty}
+            setDifficulty={setDifficulty}
+            searching={false}
+            eloPct={effectiveEloPct(topic, difficulty)}
+            isBlitz={format === 'blitz'}
+          />
+          <aside className="cp-block cp-setup-start @container">
+            <h2 className="ui-heading flex items-center gap-2 text-base">
+              <Users size={17} aria-hidden="true" />
+              Створити або приєднатися
+            </h2>
             <p className="text-sm text-ink-2">
               Створіть код для друга на обрану тему ({DUEL_TOPIC_META[topic].shortLabel}) або
               введіть отриманий код нижче.
@@ -278,7 +275,7 @@ function PlayWithFriend({
             >
               Створити кімнату
             </button>
-            <div className="border-t border-hair pt-4">
+            <div>
               <JoinRoom live={live} join={join} />
             </div>
           </aside>
@@ -287,6 +284,13 @@ function PlayWithFriend({
     </div>
   );
 }
+
+const playModes = [
+  ['online', Swords, 'Рейтингова дуель проти іншого гравця'],
+  ['unranked', Bot, '6 суперників · від 800 до 2000 Elo'],
+  ['friend', Users, 'Кімната за кодом або власні формули'],
+  ['history', History, 'Помилки й порівняння відповідей'],
+] as const;
 
 const SUBPAGE_META: Record<Exclude<DuelPage, 'play'>, { title: string; subtitle: string }> = {
   online: {
@@ -310,7 +314,7 @@ const SUBPAGE_META: Record<Exclude<DuelPage, 'play'>, { title: string; subtitle:
 function Lobby(props: DuelsHubProps) {
   const { profile, queue, syncedAt, actions, onSignIn, connection, error, onPage } = props;
   const [fallback, setPage] = useState<DuelPage>('play');
-  const [previewFormat, setPreviewFormat] = useState<BattleFormat>(queue?.format ?? 'duel');
+  const [format, setFormat] = useState<BattleFormat>(queue?.format ?? 'duel');
   const page = props.page ?? fallback;
   const show = onPage ?? setPage;
   const live = connection === 'open' && !queue;
@@ -325,11 +329,11 @@ function Lobby(props: DuelsHubProps) {
     <main className="ui-sheet cp-lobby">
       {page === 'play' ? (
         <>
-          <header className="flex flex-col gap-3 border-b border-hair pb-5 md:flex-row md:items-end md:justify-between">
+          <header className="cp-entry-heading">
             <div>
               <h1 className="ui-title ui-page-title">Грати</h1>
               <p className="ui-intro mt-1.5">
-                Дуелі 1 на 1 на формулах — онлайн на рейтинг або проти ботів без входу.
+                Дуелі 1 на 1 · онлайн з гравцями або без входу з ботами.
               </p>
             </div>
             <div className="shrink-0">
@@ -337,7 +341,7 @@ function Lobby(props: DuelsHubProps) {
                 <div className="flex flex-col items-start md:items-end">
                   <span className="ui-label">Ваш Elo</span>
                   <div className="mt-0.5 flex items-baseline gap-2">
-                    <span className="font-mono text-2xl font-semibold text-mark tabular-nums">
+                    <span className="text-[1.375rem] leading-tight font-semibold text-ink tabular-nums">
                       {profile.onlineRatingPoints}
                     </span>
                     <span className="text-sm font-medium text-ink-2">{tier.name}</span>
@@ -371,121 +375,44 @@ function Lobby(props: DuelsHubProps) {
             </p>
           )}
 
-          <div className="grid items-start gap-6 lg:grid-cols-12">
-            {/* Primary play actions first on mobile so CTAs stay above the fold */}
-            <aside className="order-first space-y-2.5 lg:order-last lg:col-span-5" aria-label="Режими гри">
-              <button
-                type="button"
-                data-testid="duel-page-online"
-                onClick={() => show('online')}
-                className="group flex w-full cursor-pointer items-center gap-3.5 rounded-[var(--ui-radius-lg)] border border-mark/45 bg-[color-mix(in_srgb,var(--ui-mark)_12%,var(--ui-sheet))] p-4 text-left transition hover:border-mark hover:bg-[color-mix(in_srgb,var(--ui-mark)_18%,var(--ui-sheet))]"
-              >
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--ui-radius)] bg-mark text-on-mark">
-                  <Swords size={20} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-semibold text-ink">Грати онлайн</span>
-                  <span className="mt-0.5 block text-xs text-ink-2">
-                    Рейтингова дуель на Elo з живим суперником
-                  </span>
-                </span>
-                <ChevronRight
-                  size={18}
-                  className="shrink-0 text-mark transition group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </button>
-
-              <button
-                type="button"
-                data-testid="duel-page-unranked"
-                onClick={() => show('unranked')}
-                className="group flex w-full cursor-pointer items-center gap-3.5 rounded-[var(--ui-radius-lg)] border border-hair bg-sheet p-4 text-left transition hover:border-line hover:bg-sheet-2"
-              >
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--ui-radius)] border border-hair bg-well text-ink">
-                  <Bot size={20} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-semibold text-ink">Проти ботів</span>
-                  <span className="mt-0.5 block text-xs text-ink-2">
-                    6 суперників (800–2000) · тренування без Elo
-                  </span>
-                </span>
-                <ChevronRight
-                  size={18}
-                  className="shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-ink"
-                  aria-hidden="true"
-                />
-              </button>
-
-              <button
-                type="button"
-                data-testid="duel-page-friend"
-                onClick={() => show('friend')}
-                className="group flex w-full cursor-pointer items-center gap-3.5 rounded-[var(--ui-radius-lg)] border border-hair bg-sheet p-4 text-left transition hover:border-line hover:bg-sheet-2"
-              >
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--ui-radius)] border border-hair bg-well text-ink">
-                  <Users size={20} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-semibold text-ink">Грати з другом</span>
-                  <span className="mt-0.5 block text-xs text-ink-2">
-                    Створити кімнату, увійти за кодом або свої формули
-                  </span>
-                </span>
-                <ChevronRight
-                  size={18}
-                  className="shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-ink"
-                  aria-hidden="true"
-                />
-              </button>
-
-              <button
-                type="button"
-                data-testid="duel-page-history"
-                onClick={() => show('history')}
-                className="group flex w-full cursor-pointer items-center gap-3.5 rounded-[var(--ui-radius-lg)] border border-hair bg-sheet p-4 text-left transition hover:border-line hover:bg-sheet-2"
-              >
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--ui-radius)] border border-hair bg-well text-ink">
-                  <History size={20} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-semibold text-ink">Історія ігор</span>
-                  <span className="mt-0.5 block text-xs text-ink-2">
-                    Розбір помилок і порівняння відповідей
-                  </span>
-                </span>
-                <ChevronRight
-                  size={18}
-                  className="shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-ink"
-                  aria-hidden="true"
-                />
-              </button>
-            </aside>
-
-            {/* Left column on desktop: flat format picker (no outer card-in-card wrapper) + recent history */}
-            <div className="space-y-6 lg:col-span-7">
-              <section aria-label="Формати дуелей" className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="ui-heading text-base">Формати · {FORMAT_LABELS[previewFormat]}</h2>
-                  <span className="ui-label">1 на 1</span>
-                </div>
-                <FormatPicker compact value={previewFormat} onChange={setPreviewFormat} />
-                <p
-                  className="rounded-[var(--ui-radius)] border border-hair bg-well px-3.5 py-2.5 text-sm leading-relaxed text-ink-2"
-                  aria-live="polite"
+          <div className="cp-play">
+            <section aria-label="Формати дуелей" className="cp-preview">
+              <DuelArt key={format} format={format} />
+              <h2 className="ui-heading text-lg">
+                Формат дуелі<span className="sr-only"> · {FORMAT_LABELS[format]}</span>
+              </h2>
+              <FormatPicker compact value={format} onChange={setFormat} />
+              <p className="cp-note" aria-live="polite">
+                {formatRules(format)}
+              </p>
+            </section>
+            <nav aria-label="Режими гри" className="cp-modes">
+              {playModes.map(([key, Icon, description]) => (
+                <button
+                  key={key}
+                  type="button"
+                  data-testid={'duel-page-' + key}
+                  onClick={() => show(key)}
+                  className="cp-tile"
+                  data-mode={key}
                 >
-                  {formatRules(previewFormat)}
-                </p>
-              </section>
-
-              <RecentMatches
-                playerId={playerId}
-                authenticated={authenticated}
-                onOpenHistory={() => show('history')}
-              />
-            </div>
+                  <span className="cp-mode-icon">
+                    <Icon size={23} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong>{SUBPAGE_META[key].title}</strong>
+                    <span className="cp-tile-note">{description}</span>
+                  </span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              ))}
+            </nav>
           </div>
+          <RecentMatches
+            playerId={playerId}
+            authenticated={authenticated}
+            onOpenHistory={() => show('history')}
+          />
         </>
       ) : (
         <>
@@ -506,7 +433,7 @@ function Lobby(props: DuelsHubProps) {
               {authenticated && (
                 <div className="shrink-0 text-left md:text-right">
                   <span className="ui-label">Ваш Elo</span>
-                  <div className="font-mono text-xl font-semibold text-mark tabular-nums">
+                  <div className="text-[1.375rem] leading-tight font-semibold text-ink tabular-nums">
                     {profile.onlineRatingPoints}
                   </div>
                 </div>
@@ -540,21 +467,25 @@ function Lobby(props: DuelsHubProps) {
           )}
 
           {page === 'online' ? (
-            <StandardDuel {...props} />
+            <StandardDuel {...props} format={format} setFormat={setFormat} />
           ) : page === 'unranked' ? (
             <UnrankedPage
+              format={format}
+              setFormat={setFormat}
               playerId={playerId}
               onPlayBot={props.onPlayBot}
               onCustomRoom={() => show('friend')}
             />
           ) : page === 'friend' ? (
             <PlayWithFriend
+              format={format}
+              setFormat={setFormat}
               live={live}
               authenticated={authenticated}
               onSignIn={onSignIn}
               create={createCustom}
-              createStandard={(format, topic, difficulty) =>
-                actions.createRoom(format, 'classic', topic, difficulty)
+              createStandard={(selected, topic, difficulty) =>
+                actions.createRoom(selected, 'classic', topic, difficulty)
               }
               join={actions.joinRoom}
             />

@@ -1,3 +1,4 @@
+import { BotPortrait } from '../../features/competition/components/BotPortrait';
 import { useEffect, useRef, useState } from 'react';
 import { Check, History, Link2, RotateCcw } from 'lucide-react';
 import { BattleHeading } from './BattleHeading';
@@ -104,7 +105,8 @@ export function BattleView({
             key={seat.key}
             className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
           >
-            <div className="min-w-0">
+            {botProfile && !seat.isYou && <BotPortrait bot={botProfile} size={38} />}
+            <div className="min-w-0 flex-1">
               <p className="font-semibold text-ink [overflow-wrap:anywhere]">
                 {seat.name}
                 {seat.isHost && <span className="ui-label ml-2">господар</span>}

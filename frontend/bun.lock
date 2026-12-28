@@ -5,9 +5,7 @@
     "": {
       "name": "mogformulas-frontend",
       "dependencies": {
-        "@fontsource/ibm-plex-sans": "^5.3.1",
-        "@fontsource/jetbrains-mono": "^5.3.1",
-        "@fontsource/literata": "^5.3.1",
+        "@fontsource-variable/onest": "^6.0.1",
         "katex": "^0.19.1",
         "lucide-react": "^0.546.0",
         "react": "^19.0.1",
@@ -223,11 +221,7 @@
 
     "@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.12.0", "", {}, "sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow=="],
 
-    "@fontsource/ibm-plex-sans": ["@fontsource/ibm-plex-sans@5.3.1", "", {}, "sha512-hoPG0UApEs3Ih291ylTaf0nRsX8XJOC6xixDJrjyycEUtsNaEG7u4d2YSljBtxfeMtyBJYITGZXq2ssa1J4nQA=="],
-
-    "@fontsource/jetbrains-mono": ["@fontsource/jetbrains-mono@5.3.1", "", {}, "sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ=="],
-
-    "@fontsource/literata": ["@fontsource/literata@5.3.1", "", {}, "sha512-qcxAcxa/JMLbPHHGTV759HD3peVXKTB4pnfxnegSz1BbJwFs448zv8ek46nb5xHE349Ms1W0/L2ZmB8dz4OFag=="],
+    "@fontsource-variable/onest": ["@fontsource-variable/onest@6.0.1", "", {}, "sha512-ymKWxa6+mKh7KUeYizYFyLdnNVj0NiM/QdaYMpHNOS/ePFyw5lw8uFesgjWZ7LZiCzRWQQFX0wR0khcVhlzCUw=="],
 
     "@isaacs/cliui": ["@isaacs/cliui@9.0.0", "", {}, "sha512-AokJm4tuBHillT+FpMtxQ60n8ObyXBatq7jD2/JA9dxbDDokKQm8KMht5ibGzLVU9IJDIKK4TPKgMHEYMn3lMg=="],
 

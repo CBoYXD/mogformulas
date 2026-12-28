@@ -53,12 +53,12 @@ export function EloSparkline({
   return (
     <section className="ui-panel p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="ui-heading flex items-center gap-2 text-base">
-          <TrendingUp size={18} className="text-mark" aria-hidden="true" />
+        <h2 className="ui-heading flex items-center gap-2">
+          <TrendingUp size={18} className="text-ink-2" aria-hidden="true" />
           Динаміка ELO
         </h2>
         <div className="flex items-baseline gap-2 text-sm tabular-nums">
-          <span className="text-lg font-bold text-mark">{currentRating}</span>
+          <span className="text-lg font-semibold">{currentRating}</span>
           {chronological.length > 0 && (
             <span className={netDelta >= 0 ? 'text-xs font-semibold text-good' : 'text-xs font-semibold text-bad'}>
               {netDelta >= 0 ? `+${netDelta}` : netDelta} за {chronological.length} мат.

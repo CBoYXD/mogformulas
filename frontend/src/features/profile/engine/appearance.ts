@@ -8,6 +8,15 @@ export const AVATARS = {
   fox: 'Лис',
   prism: 'Призма',
 };
+export const MONOGRAM = {
+  user: '∑',
+  orbit: '◎',
+  compass: '∠',
+  atom: '⚛',
+  prism: '△',
+  wave: '∿',
+  fox: 'φ',
+};
 export const FRAMES = { plain: 'Проста', silver: 'Срібло', prism: 'Спектр', laurel: 'Лавр' };
 export const TITLES = {
   student: 'Дослідник формул',

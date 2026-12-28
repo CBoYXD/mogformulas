@@ -30,10 +30,10 @@ export function Flashcards({ playerId, formulas, onFlashcardReview, srs }: Props
         {!flipped ? (
           <>
             <span className="ui-label">Згадайте формулу</span>
-            <h3 className="ui-heading mt-3 text-2xl">{card.title}</h3>
+            <h3 className="ui-heading mt-3 text-[1.375rem]">{card.title}</h3>
             <p className="mt-3 text-sm text-ink-2">{card.detectiveClue}</p>
             <FormulaConditions formula={card} />
-            <span className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-bold text-accent">
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2">
               <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
               Натисніть, щоб перевернути картку
             </span>
@@ -49,11 +49,7 @@ export function Flashcards({ playerId, formulas, onFlashcardReview, srs }: Props
       </button>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => rate(false)}
-          className="ui-btn ui-btn-secondary !border-bad"
-        >
+        <button type="button" onClick={() => rate(false)} className="ui-btn ui-btn-secondary">
           <RotateCw className="h-4 w-4 shrink-0 text-bad" aria-hidden="true" />
           Повторити пізніше
         </button>

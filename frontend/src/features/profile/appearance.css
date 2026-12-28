@@ -1,51 +1,36 @@
-/* Accent and paper choices belong to this viewer. They never change puzzle content. */
+/* The accent belongs to the player. Keep chart and feedback colours distinct. */
 [data-accent='mint'] {
-  --ui-mark: #62dfbb;
-  --ui-focus: #79ead1;
-  --ui-page: #080f10;
-  --ui-well: #081110;
-  --ui-sheet: #101c1c;
-  --ui-sheet-2: #192927;
+  --ui-mark: #65e8c2;
+  --ui-brand: #55dbb3;
+  --ui-on-brand: #08291f;
+  --ui-on-mark: #08291f;
 }
 [data-accent='ocean'] {
-  --ui-mark: #72bcff;
-  --ui-focus: #77b4ff;
-  --ui-page: #080e17;
-  --ui-well: #0b1120;
-  --ui-sheet: #101b2b;
-  --ui-sheet-2: #1b2b40;
+  --ui-mark: #8ecbff;
+  --ui-brand: #79bdff;
+  --ui-on-brand: #081d36;
+  --ui-on-mark: #081d36;
 }
 [data-accent='iris'] {
-  --ui-mark: #c9a1ff;
-  --ui-focus: #d7baff;
-  --ui-page: #100c16;
-  --ui-well: #120f1b;
-  --ui-sheet: #1b1525;
-  --ui-sheet-2: #292134;
+  --ui-mark: #c5afff;
+  --ui-brand: #b8a0ff;
+  --ui-on-brand: #211638;
+  --ui-on-mark: #211638;
 }
 [data-theme='light'][data-accent='mint'] {
-  --ui-mark: #13725d;
-  --ui-focus: #127b67;
-  --ui-page: #eef7f3;
-  --ui-well: #e6f4ee;
-  --ui-sheet: #fafefd;
-  --ui-sheet-2: #d7ebe4;
+  --ui-mark: #066648;
+  --ui-brand: #59ddb1;
 }
 [data-theme='light'][data-accent='ocean'] {
-  --ui-mark: #175ca9;
-  --ui-focus: #1353ad;
-  --ui-page: #eff5fc;
-  --ui-well: #e4effb;
-  --ui-sheet: #fbfdff;
-  --ui-sheet-2: #dcebf7;
+  --ui-mark: #155eaa;
+  --ui-brand: #85c0ff;
 }
 [data-theme='light'][data-accent='iris'] {
-  --ui-mark: #7242a7;
-  --ui-focus: #7744b9;
-  --ui-page: #f6f0fc;
-  --ui-well: #ede3f8;
-  --ui-sheet: #fcf9ff;
-  --ui-sheet-2: #e8dff1;
+  --ui-mark: #6944bc;
+  --ui-brand: #c0a8ff;
+}
+[data-theme='light'][data-accent] {
+  --ui-on-mark: #fff;
 }
 html[data-formula='chalk'] {
   --math-fg: #f1fff5;

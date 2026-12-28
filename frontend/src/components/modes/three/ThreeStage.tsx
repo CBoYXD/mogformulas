@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { installStudioEnvironment } from './pbrUtils';
 import { RenderScale } from './renderScale';
+import { useSceneAnimation } from './useSceneAnimation';
 
 export interface ThreePointerInfo {
   ndc: THREE.Vector2;
@@ -26,6 +27,7 @@ export interface ThreeStageContext {
 
 interface ThreeStageProps {
   paused?: boolean;
+  speed?: number;
   heightClass?: string;
   inline?: boolean;
   environment?: boolean;
@@ -60,6 +62,7 @@ function disposeObjectResources(root: THREE.Object3D): void {
 
 export const ThreeStage: React.FC<ThreeStageProps> = ({
   paused = false,
+  speed = 1,
   inline = false,
   environment = true,
 
@@ -70,13 +73,9 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
   onReady,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const pausedRef = useRef(paused);
+  const { pausedRef, startAnimation } = useSceneAnimation(paused, speed, inline ? 45 : 65);
   const onReadyRef = useRef(onReady);
   const [webglFailed, setWebglFailed] = useState(false);
-
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
 
   useEffect(() => {
     onReadyRef.current = onReady;
@@ -92,12 +91,15 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({
+      const surface = document.createElement('canvas');
+      const options: WebGLContextAttributes = {
         antialias: true,
         alpha: inline,
-
         powerPreference: inline ? 'default' : 'high-performance',
-      });
+      };
+      const context = surface.getContext('webgl2', options);
+      if (!context) return fail();
+      renderer = new THREE.WebGLRenderer({ canvas: surface, context, ...options });
     } catch {
       fail();
       return;
@@ -156,10 +158,16 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
     canvas.addEventListener('click', handleClick);
     canvas.addEventListener('webglcontextlost', fail);
 
+    const { invalidate, stop } = startAnimation(container, (step, elapsed, frameMs, dirty) => {
+      if (!inline && !pausedRef.current && !dirty && elapsed > 1.2 && resolution.sample(frameMs))
+        triggerResize();
+      onFrame?.(step, elapsed);
+      renderer.render(scene, camera);
+    });
     const triggerResize = () => {
       const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
-      dirty = true;
+      invalidate();
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setDrawingBufferSize(w, h, scaleFor(w, h));
@@ -169,7 +177,6 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => triggerResize()) : null;
     ro?.observe(container);
 
-    let dirty = true;
     const disposers: Array<() => void> = [];
     const cleanupUser = onReadyRef.current({
       container,
@@ -192,48 +199,11 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
         canvas.style.cursor = cursor;
       },
       triggerResize,
-      invalidate: () => {
-        dirty = true;
-      },
+      invalidate,
     });
-
-    let visible = true;
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-    });
-    observer.observe(container);
-    let rafId = 0;
-    let lastTime = performance.now();
-    let elapsed = 0;
-
-    const loop = (now: number) => {
-      rafId = requestAnimationFrame(loop);
-      if (!visible || document.hidden || (pausedRef.current && !dirty)) {
-        lastTime = now;
-        return;
-      }
-      if (now - lastTime < 1000 / (inline ? 45 : 65) && !dirty) return;
-      const frameMs = now - lastTime;
-      if (!inline && !pausedRef.current && !dirty && elapsed > 1.2 && resolution.sample(frameMs))
-        triggerResize();
-      const dt = Math.max(0, Math.min(frameMs / 1000, 0.1));
-      lastTime = now;
-      const step = pausedRef.current ? 0 : dt;
-      elapsed += step;
-      onFrame?.(step, elapsed);
-      renderer.render(scene, camera);
-      dirty = false;
-    };
-    const resetTime = () => {
-      lastTime = performance.now();
-    };
-    document.addEventListener('visibilitychange', resetTime);
-    rafId = requestAnimationFrame(loop);
 
     return () => {
-      document.removeEventListener('visibilitychange', resetTime);
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
+      stop();
       ro?.disconnect();
       canvas.removeEventListener('pointermove', handlePointerMove);
       canvas.removeEventListener('click', handleClick);
@@ -248,7 +218,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       renderer.forceContextLoss();
       canvas.remove();
     };
-  }, [ariaLabel, onUnavailable, webglFailed, inline, environment]);
+  }, [ariaLabel, onUnavailable, webglFailed, inline, environment, startAnimation, pausedRef]);
 
   return (
     <div

@@ -11,11 +11,13 @@ interface Props {
 export function Mistakes({ state, onReview, onCourse, onAsk }: Props) {
   const { corrections, missed } = minuteMistakes(state);
   return (
-    <section className="ui-panel p-5 space-y-3">
-      <h2 className="ui-heading text-xl">
+    <section className="ui-panel space-y-3 p-5">
+      <h2 className="ui-heading text-lg">
         Правильних відповідей · {state.score} з {state.answered}
       </h2>
-      <p className="text-ink-2">Спробу завершено. Наступна відкриється опівночі за Києвом.</p>
+      <p className="text-sm text-ink-2">
+        Спробу завершено. Наступна відкриється опівночі за Києвом.
+      </p>
       {missed.length > 0 && (
         <button type="button" className="ui-btn ui-btn-primary" onClick={() => onReview(missed)}>
           Повторити формули · {missed.length}

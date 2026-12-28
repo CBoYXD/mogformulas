@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { ListChecks, RefreshCw } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import { useMotion } from '../../../hooks/useMotion';
+import { ChevronDown, ChevronUp, ListChecks, RefreshCw, X } from 'lucide-react';
 import { useCompetition } from '../hooks/useCompetition';
 import type { SrsMap } from '../../../types/curriculum';
 import type { RoomCatalog } from '../../../types/competition';
@@ -31,8 +32,8 @@ function EditSelection({ published, srs, refresh, catalog }: Props & { catalog: 
   return (
     <div className="cp-stack">
       <p className="cp-note">
-        Можна обрати формули самостійно або взяти картки з помилками й опануванням нижче 80%. Після
-        збереження сервер отримає тільки коди цих карток. Друзі побачать спільні труднощі.
+        Оберіть формули вручну або додайте картки з помилками й опануванням нижче 80%. Друзі
+        побачать лише спільні труднощі.
       </p>
       <div className="cp-row">
         <button
@@ -84,30 +85,71 @@ function WeaknessEditor(props: Props) {
 
 export function Weaknesses(props: Props) {
   const [open, setOpen] = useState(false);
+  const id = useId();
+  const motion = useMotion();
+  const toggle = useRef<HTMLButtonElement>(null);
+  const editor = useRef<HTMLElement>(null);
+  function expand(next: boolean) {
+    setOpen(next);
+    requestAnimationFrame(() => {
+      const target = next ? editor.current : toggle.current;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({
+        block: next ? 'start' : 'nearest',
+        behavior: motion ? 'smooth' : 'instant',
+      });
+    });
+  }
   return (
-    <section className="cp-block cp-stack">
-      <div className="cp-row">
-        <h3 className="ui-heading flex items-center gap-2">
-          <ListChecks size={18} className="text-mark" />
-          Мої слабкі місця · {props.published.length}
-        </h3>
+    <>
+      <section className="cp-block cp-weak">
+        <div>
+          <h2 className="cp-friend-title">
+            <ListChecks size={19} />
+            Мої слабкі місця{' '}
+            <span className="cp-total">
+              <span className="sr-only">· </span>
+              {props.published.length}
+            </span>
+          </h2>
+          <p className="cp-note">
+            Оберіть формули для повторення. У дуелі ви отримаєте завдання, складні для вас обох.
+          </p>
+        </div>
         <button
           type="button"
-          className="ui-link"
+          ref={toggle}
+          className="ui-btn ui-btn-secondary"
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          aria-controls={open ? id : undefined}
+          onClick={() => expand(!open)}
         >
           {open ? 'Згорнути список' : 'Обрати формули'}
+          {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
-      </div>
-      {open ? (
-        <WeaknessEditor {...props} />
-      ) : (
-        <p className="cp-note">
-          Увімкніть для дуелей формули, які хочете повторити. Сервер добере завдання, складні для
-          вас обох.
-        </p>
+      </section>
+      {open && (
+        <section
+          className="cp-block cp-stack cp-weak-editor"
+          id={id}
+          ref={editor}
+          tabIndex={-1}
+          aria-label="Формули для дуелей"
+        >
+          <div className="cp-row">
+            <h3 className="cp-friend-title">Формули для дуелей</h3>
+            <button
+              type="button"
+              className="ui-icon-btn"
+              aria-label="Закрити вибір формул"
+              onClick={() => expand(false)}
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <WeaknessEditor {...props} />
+        </section>
       )}
-    </section>
+    </>
   );
 }

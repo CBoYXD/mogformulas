@@ -28,7 +28,7 @@ export function CustomRoom({
       {(data) => (
         <div className="cp-columns cp-custom">
           <section className="cp-stack" tabIndex={-1} ref={formulas}>
-            <h2 className="ui-heading text-xl">Формули для дуелі</h2>
+            <h2 className="ui-heading text-lg">Формули для дуелі</h2>
             <FormulaPicker
               selected={selected}
               change={change}
@@ -50,8 +50,8 @@ export function CustomRoom({
             )}
           </section>
           <aside tabIndex={-1} ref={settings} className="cp-stack cp-block @container">
-            <h2 className="ui-heading flex items-center gap-2">
-              <Settings2 size={19} className="text-mark" />
+            <h2 className="ui-heading flex items-center gap-2 text-base">
+              <Settings2 size={18} className="text-ink-2" />
               Власні правила
             </h2>
             <button

@@ -20,6 +20,17 @@ export interface Exchange {
   reply: string;
   withPhoto?: boolean;
 }
+export interface TutorDraft {
+  mode: Mode;
+  text: string;
+  context: string;
+  title?: string;
+  includeContext?: boolean;
+}
+interface Conversation {
+  draft: TutorDraft;
+  history: Exchange[];
+}
 export interface Connection {
   transport: Transport;
   provider: Provider;
@@ -37,7 +48,7 @@ interface Turn {
   photo?: string;
 }
 
-let active: { connection: Connection; ticket: string } | null = null;
+let active: { connection: Connection; ticket: string; conversation?: Conversation } | null = null;
 let generation = 0;
 let expiryTimer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
@@ -82,7 +93,7 @@ async function request<T>(
     throw new Error(
       timeout.aborted
         ? 'Час очікування вичерпано.'
-        : 'Немає зв’язку з сервером. Перевірка виразів працює локально без мережі.',
+        : 'Немає зв’язку з помічником. Перевірте підключення до інтернету.',
     );
   }
   if (response.status === 204) return undefined as T;
@@ -116,6 +127,16 @@ if (typeof window !== 'undefined') window.addEventListener('pagehide', clearAssi
 
 export function getConnection(): Connection | null {
   return active?.connection ?? null;
+}
+
+// Keep one thread in this tab, only for the lifetime of the current connection.
+// Neither images nor the API key belong in this snapshot.
+export function getConversation() {
+  return active?.conversation;
+}
+
+export function rememberConversation(connection: Connection, conversation: Conversation) {
+  if (active?.connection === connection) active.conversation = conversation;
 }
 
 export function configure(model: string, style: Style) {

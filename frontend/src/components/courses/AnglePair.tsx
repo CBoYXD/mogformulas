@@ -63,6 +63,7 @@ function Refraction() {
         </g>
       </Plot>
       <Slider
+        playback={5}
         label="Кут падіння"
         min={0}
         max={85}
@@ -123,7 +124,15 @@ function Projectile() {
         value={speed}
         onChange={setSpeed}
       />
-      <Slider label="Час польоту" min={0} max={100} unit="%" value={time} onChange={setTime} />
+      <Slider
+        playback={4}
+        label="Час польоту"
+        min={0}
+        max={100}
+        unit="%"
+        value={time}
+        onChange={setTime}
+      />
       <Readout
         items={[
           ['Дальність', fmt(reach, 2) + ' м', blue],
@@ -200,7 +209,7 @@ function Angles({ lessonId }: { lessonId: string }) {
           </text>
         </g>
       </Plot>
-      <Slider label="Кут a" min={0} max={180} unit="°" value={a} onChange={setA} />
+      <Slider playback={6} label="Кут a" min={0} max={180} unit="°" value={a} onChange={setA} />
       <Slider label="Кут b" min={0} max={180} unit="°" value={b} onChange={setB} />
       {undef ? (
         <p>Один із тангенсів не визначений. Змініть кут.</p>

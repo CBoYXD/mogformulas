@@ -1,14 +1,9 @@
 .pp-practice {
-  --pp-accent: color-mix(in srgb, var(--pp-tone) 72%, var(--ui-ink));
-  --pp-panel: color-mix(in srgb, var(--pp-tone) 4%, var(--ui-sheet));
-  --pad: clamp(0.9rem, 2.8vw, 1.65rem);
-  max-width: 58rem;
+  --pad: clamp(1rem, 2.2vw, 1.5rem);
+  max-width: 60rem;
   margin: auto;
   min-width: 0;
   font-variant-numeric: tabular-nums;
-}
-[data-theme='light'] .pp-practice {
-  --pp-accent: color-mix(in srgb, var(--pp-tone) 39%, var(--pp-night));
 }
 .pp-practice :is(button, select) {
   touch-action: manipulation;
@@ -26,27 +21,28 @@
   gap: 0.75rem;
 }
 .pp-top {
-  --mark-size: 2.6rem;
-  margin-bottom: 1.15rem;
-  gap: 0.65rem;
+  --mark-size: 2.5rem;
+  min-height: 2.25rem;
+  margin-bottom: 1.25rem;
+  gap: 0.6rem;
 }
 .pp-top .ui-icon-btn {
   flex: none;
 }
 .pp-top .ui-title {
-  font-size: clamp(1.3rem, 3.4vw, 1.85rem);
-  letter-spacing: -0.035em;
+  font-size: 1.75rem;
 }
 .pp-count {
   margin-left: auto;
   font-family: var(--font-mono);
-  color: var(--pp-accent);
+  font-size: 0.875rem;
+  color: var(--ui-ink-2);
   white-space: nowrap;
 }
 .pp-setup {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
+  align-items: start;
   gap: 2rem;
   padding: var(--pad);
 }
@@ -66,56 +62,48 @@
   display: grid;
   position: relative;
   overflow: hidden;
-  border-radius: var(--ui-radius-lg);
-  border: 1px solid var(--ui-hair);
+  border-radius: var(--ui-radius);
   place-items: center;
-  height: clamp(9.5rem, 20vw, 13rem);
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--pp-tone) 10%, var(--ui-well)),
-    var(--ui-well)
-  );
+  height: clamp(9rem, 18vw, 13rem);
+  background: var(--ui-sheet-2);
 }
 .pp-splash .pp-mark {
   --mark-size: clamp(7.5rem, 15vw, 9.75rem);
-  border: 0;
   background: transparent;
-}
-.pp-guide .ui-title {
-  font-size: 1.42rem;
 }
 .pp-guide p,
 .pp-note,
 .pp-instruction,
 .pp-result > p {
   color: var(--ui-ink-2);
-  font-size: 0.96rem;
+  font-size: 1rem;
   line-height: 1.55;
 }
 .pp-options label,
 .pp-options legend {
   display: grid;
-  gap: 0.48rem;
-  font-weight: 600;
-  font-size: 0.9rem;
+  gap: 0.45rem;
+  color: var(--ui-ink-2);
+  font-weight: 500;
+  font-size: 0.875rem;
   min-width: 0;
 }
 .pp-options legend {
-  margin-bottom: 0.48rem;
+  margin-bottom: 0.45rem;
 }
 .pp-options fieldset {
   min-width: 0;
 }
 .pp-options select {
   max-width: 100%;
-  font-weight: 500;
+  font-weight: 400;
   text-overflow: ellipsis;
 }
 .pp-options .ui-segment-track .ui-choice {
   flex: 1 1 auto;
 }
 .pp-options .pp-note {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
 }
 .pp-options .ui-btn {
   min-height: 3rem;
@@ -125,10 +113,6 @@
   text-align: center;
   padding: var(--pad);
   align-items: center;
-}
-.pp-stage {
-  border-top: 2px solid color-mix(in srgb, var(--pp-tone) 55%, var(--ui-hair));
-  background: linear-gradient(175deg, var(--pp-panel), var(--ui-sheet) 10rem);
 }
 .pp-stage > .ui-btn,
 .pp-feedback > .ui-btn {
@@ -140,13 +124,12 @@
 }
 .pp-position {
   text-align: left;
-  font-size: 0.83rem;
+  font-size: 0.8125rem;
   color: var(--ui-ink-2);
 }
 .pp-position span:last-child {
   flex: none;
-  font-weight: 600;
-  color: var(--mg-good);
+  font-weight: 500;
 }
 .pp-route {
   display: flex;
@@ -162,7 +145,7 @@
   height: 6px;
 }
 .pp-route [data-status='now'] {
-  background: var(--ui-mark);
+  background: var(--ui-brand);
 }
 .pp-route [data-status='hit'] {
   background: var(--ui-good);
@@ -180,28 +163,28 @@
   color: var(--ui-ink-2);
 }
 .pp-practice h2.ui-title {
-  font-size: clamp(1.18rem, 2.5vw, 1.52rem);
+  font-size: 1.375rem;
   line-height: 1.3;
 }
 .pp-conditions {
   color: var(--ui-ink-2);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   min-width: 0;
 }
 .pp-instruction {
-  font-size: 0.91rem;
+  font-size: 0.875rem;
 }
-.pp-clock progress {
+.pp-practice .pp-clock progress {
   width: 100%;
-  height: 5px;
+  height: 6px;
   appearance: none;
-  background: var(--ui-line);
+  background: var(--ui-sheet-2);
   border: 0;
   border-radius: 8px;
-  color: var(--pp-accent);
+  color: var(--ui-brand);
 }
 .pp-clock progress::-webkit-progress-bar {
-  background: var(--ui-line);
+  background: var(--ui-sheet-2);
   border-radius: 8px;
 }
 .pp-clock progress::-webkit-progress-value {
@@ -213,10 +196,10 @@
   border-radius: 8px;
 }
 .pp-clock strong {
-  color: var(--pp-accent);
+  font-weight: 600;
   white-space: nowrap;
 }
-.pp-clock[data-urgent='true'] :is(progress, strong) {
+.pp-practice .pp-clock[data-urgent='true'] :is(progress, strong) {
   color: var(--mg-bad);
 }
 .pp-formula,
@@ -229,19 +212,16 @@
   padding: 1rem;
   min-width: 0;
   min-height: 7rem;
-  border: 1px solid var(--ui-line);
-  border-radius: 14px;
+  border-radius: var(--ui-radius);
   background: var(--ui-well);
-  font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+  font-size: clamp(1.125rem, 2.5vw, 1.375rem);
 }
 .pp-comma {
   align-self: center;
-  font-size: 1.5rem;
+  font-size: 1.375rem;
 }
 .pp-preview {
   min-height: 10.5rem;
-  border-color: color-mix(in srgb, var(--pp-tone) 44%, var(--ui-hair));
-  background: var(--ui-well);
 }
 .pp-assembly,
 .pp-tiles {
@@ -249,15 +229,14 @@
   align-items: stretch;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.48rem;
-  font-size: 1.05rem;
+  gap: 0.5rem;
+  font-size: 1rem;
 }
 .pp-assembly {
   align-items: center;
-  background: var(--pp-panel);
 }
 .pp-tiles {
-  padding: 0.55rem 0;
+  padding: 0.5rem 0;
 }
 .pp-fixed,
 .pp-tile,
@@ -274,9 +253,9 @@
 .pp-choices button,
 .pp-column button {
   position: relative;
-  background: var(--ui-sheet-2);
+  background: var(--ui-sheet);
   border: 1px solid var(--ui-line);
-  border-radius: 11px;
+  border-radius: var(--ui-radius);
   min-height: 3.4rem;
   transition:
     background-color 0.15s,
@@ -290,32 +269,29 @@
 }
 .pp-tile {
   min-width: min(3.6rem, 100%);
-  padding: 1rem 0.78rem 0.72rem;
-  box-shadow: 0 2px 0 var(--ui-line);
+  padding: 1.35rem 0.8rem 0.6rem;
 }
 .pp-tile > span[aria-hidden] {
   position: absolute;
-  top: 1px;
-  left: 5px;
+  top: 0.2rem;
+  left: 0.45rem;
   color: var(--ui-ink-3);
-  font: 0.66rem var(--font-mono);
+  font: 0.8125rem/1.3 var(--font-mono);
 }
 .pp-slot[data-filled='false'] {
   border: 1px dashed var(--ui-ink-3);
-  color: var(--ui-ink-3);
-  font: 700 0.83rem var(--font-mono);
-  background: var(--ui-well);
+  color: var(--ui-ink-2);
+  font: 500 0.875rem var(--font-mono);
+  background: transparent;
 }
 .pp-slot[data-active='true'],
 .pp-column button[aria-pressed='true'] {
-  color: var(--pp-accent);
-  border: 1px solid var(--pp-accent);
-  outline: 2px solid color-mix(in srgb, var(--pp-accent) 34%, transparent);
-  background: color-mix(in srgb, var(--pp-accent) 10%, var(--ui-well));
+  color: var(--ui-ink);
+  border: 1px solid color-mix(in srgb, var(--ui-mark) 45%, var(--ui-brand));
+  background: var(--mg-selected);
 }
 .pp-tile[data-used='true'] {
-  opacity: 0.26;
-  box-shadow: none;
+  opacity: 0.3;
 }
 .pp-controls {
   justify-content: center;
@@ -323,8 +299,8 @@
 }
 .pp-hint {
   justify-content: center;
-  color: var(--pp-accent);
-  font-size: 0.92rem;
+  color: var(--ui-mark);
+  font-size: 0.875rem;
 }
 .pp-hint > span:first-child {
   flex: none;
@@ -343,7 +319,7 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  padding: 1.1rem 0.9rem;
+  padding: 1rem;
   min-height: 5rem;
   gap: 0.65rem;
 }
@@ -353,7 +329,7 @@
   gap: 0.8rem;
   width: 100%;
   min-width: 0;
-  font-size: 1.08rem;
+  font-size: 1rem;
 }
 .pp-textual .pp-choice-body {
   font-size: 1rem;
@@ -363,24 +339,9 @@
 .pp-choices :is(kbd, svg) {
   flex: none;
 }
-.pp-choices:not(.pp-textual) button:not(.pp-verdict button) kbd {
-  background: var(--ui-sheet);
-}
 .pp-twins button {
   min-height: 9.6rem;
   padding: 2rem 1rem 1.25rem;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, #b362ac 14%, var(--ui-sheet)),
-    var(--ui-sheet-2)
-  );
-}
-.pp-twins button + button {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, #7263de 15%, var(--ui-sheet)),
-    var(--ui-sheet-2)
-  );
 }
 .pp-twins kbd {
   position: absolute;
@@ -388,25 +349,19 @@
   left: 0.65rem;
 }
 .pp-twins .pp-choice-body > span + span {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   color: var(--ui-ink-2);
 }
 .pp-verdict button {
-  font-weight: 650;
-  font-size: 1.12rem;
-  min-height: 4.1rem;
+  font-weight: 600;
+  font-size: 1.125rem;
+  min-height: 4rem;
 }
 .pp-verdict button:first-child svg {
   color: var(--mg-good);
 }
 .pp-verdict button:last-child svg {
   color: var(--mg-bad);
-}
-.pp-verdict button:first-child:hover {
-  border-color: var(--ui-good);
-}
-.pp-verdict button:last-child:hover {
-  border-color: var(--ui-bad);
 }
 .pp-pairs {
   display: grid;
@@ -423,25 +378,25 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   text-align: center;
-  padding: 1.2rem 0.82rem 0.9rem;
+  padding: 1.25rem 0.8rem 0.9rem;
   min-height: 4.75rem;
-  margin: 0.28rem 0;
-  font-size: 0.95rem;
+  margin: 0.25rem 0;
+  font-size: 0.875rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 .pp-pair-label,
 .pp-pair-number {
   position: absolute;
-  top: 0.18rem;
-  left: 0.35rem;
-  font: 700 0.7rem var(--font-mono);
+  top: 0.2rem;
+  left: 0.45rem;
+  font: 0.8125rem/1.3 var(--font-mono);
   color: var(--ui-ink-3);
 }
 .pp-pair-label {
   left: auto;
-  right: 0.35rem;
-  color: color-mix(in srgb, var(--line) 73%, var(--ui-ink));
+  right: 0.45rem;
+  color: var(--ui-ink-2);
 }
 .pp-pairs > svg {
   width: 100%;
@@ -449,19 +404,19 @@
   height: 100%;
   min-height: 0;
   fill: none;
-  stroke-width: 2.5;
+  stroke-width: 2;
 }
 .pp-pairs [data-link='0'] {
-  --line: #45bdb0;
+  --line: var(--art-blue);
 }
 .pp-pairs [data-link='1'] {
-  --line: #ae82ec;
+  --line: var(--art-sage);
 }
 .pp-pairs [data-link='2'] {
-  --line: #eea452;
+  --line: color-mix(in srgb, var(--art-lilac) 50%, var(--art-rose));
 }
 .pp-pairs [data-link='3'] {
-  --line: #5092f0;
+  --line: var(--ui-ink-3);
 }
 .pp-pairs path {
   stroke: var(--line);
@@ -475,22 +430,18 @@
 }
 .pp-pairs button:not([data-link='-1']) {
   border-color: var(--line);
-  background: color-mix(in srgb, var(--line) 10%, var(--ui-sheet));
+  background: color-mix(in srgb, var(--line) 14%, var(--ui-sheet));
 }
 .pp-pairs button:not([data-link='-1']) .pp-pair-number {
-  color: color-mix(in srgb, var(--line) 73%, var(--ui-ink));
+  color: var(--ui-ink-2);
 }
 .pp-pair-inspect {
   scroll-margin-block: 0.8rem;
-  background: var(--ui-sheet);
-  border-color: var(--pp-accent);
-  box-shadow: 0 5px 20px #0003;
   min-height: 4rem;
   font-size: 1rem;
 }
 .pp-practice :is(.pp-tile, .pp-slot, .pp-choices button, .pp-column button):not(:disabled):hover {
-  border-color: var(--pp-accent);
-  background: color-mix(in srgb, var(--ui-sheet-2) 90%, var(--pp-accent));
+  border-color: var(--ui-ink-3);
 }
 .pp-stage [data-result='hit'] {
   --outcome: var(--mg-good);
@@ -499,7 +450,7 @@
   --outcome: var(--mg-bad);
 }
 .pp-stage :is(button, .pp-feedback):is([data-result='hit'], [data-result='miss']) {
-  border-color: color-mix(in srgb, var(--outcome) 72%, var(--ui-hair));
+  border-color: color-mix(in srgb, var(--outcome) 60%, var(--ui-sheet));
   background: color-mix(in srgb, var(--outcome) 9%, var(--ui-sheet));
 }
 .pp-choices [data-result='other'] {
@@ -509,8 +460,7 @@
   color: var(--outcome);
 }
 .pp-feedback {
-  border-radius: 13px;
-  border: 1px solid var(--ui-hair);
+  border-radius: var(--ui-radius);
   padding: 1rem;
   gap: 0.75rem;
   animation: pp-answer 0.2s ease-out;
@@ -524,7 +474,7 @@
 }
 .pp-feedback p,
 .pp-misses p {
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ui-ink-2);
 }
@@ -536,10 +486,10 @@
   --mark-size: 5rem;
 }
 .pp-result .pp-total {
-  color: var(--pp-accent);
-  font-size: clamp(2.25rem, 7vw, 3.2rem);
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 .pp-misses {
   width: 100%;
@@ -551,11 +501,11 @@
   margin-bottom: 0.6rem;
 }
 .pp-misses details {
-  border-top: 1px solid var(--ui-line);
+  border-top: 1px solid var(--ui-hair);
 }
 .pp-misses summary {
-  font-size: 0.96rem;
-  padding: 0.82rem 0;
+  font-size: 1rem;
+  padding: 0.8rem 0;
   font-weight: 600;
 }
 .pp-mistake {
@@ -563,8 +513,8 @@
   padding-bottom: 0.85rem;
 }
 .pp-mistake span:not([class]):not(.katex *) {
-  font-size: 0.84rem;
-  color: var(--ui-ink-3);
+  font-size: 0.8125rem;
+  color: var(--ui-ink-2);
 }
 .pp-mistake footer {
   flex-wrap: wrap;
@@ -577,17 +527,26 @@
 }
 @media (max-width: 710px) {
   .pp-top {
-    margin-bottom: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .pp-top .ui-title {
+    font-size: 1.375rem;
+  }
+  .pp-practice h2.ui-title {
+    font-size: 1.125rem;
   }
   .pp-setup {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.2rem;
+    gap: 1.25rem;
+  }
+  .pp-guide p {
+    font-size: 0.875rem;
   }
   .pp-guide {
     gap: 0.65rem;
   }
   .pp-splash {
-    height: 7rem;
+    height: 7.5rem;
   }
   .pp-splash .pp-mark {
     --mark-size: 6.9rem;
@@ -600,11 +559,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .pp-choices {
-    gap: 0.58rem;
+    gap: 0.6rem;
   }
   .pp-choices button {
     min-height: 3.7rem;
-    padding: 0.82rem 0.64rem;
+    padding: 0.8rem 0.65rem;
   }
   .pp-twins button {
     min-height: 5.3rem;
@@ -612,17 +571,13 @@
   .pp-twins kbd {
     position: static;
   }
-  .pp-column button {
-    font-size: 0.86rem;
-  }
   .pp-assembly,
   .pp-tiles {
     gap: 0.35rem;
-    font-size: 0.96rem;
   }
   .pp-formula,
   .pp-assembly {
-    padding: 0.68rem;
+    padding: 0.7rem;
     min-height: 5.8rem;
   }
   .pp-fixed,
@@ -650,16 +605,9 @@
   .pp-top .pp-mark {
     display: none;
   }
-  .pp-top .ui-title {
-    font-size: 1.2rem;
-  }
-  .pp-position,
-  .pp-count {
-    font-size: 0.78rem;
-  }
   .pp-verdict button {
-    font-size: 0.95rem;
-    gap: 0.25rem;
+    font-size: 1rem;
+    gap: 0.35rem;
   }
   .pp-feedback {
     padding: 0.8rem;
@@ -669,37 +617,44 @@
     min-width: min(2.45rem, 100%);
   }
   .pp-tile {
-    padding: 0.98rem 0.5rem 0.6rem;
+    padding: 1.3rem 0.5rem 0.5rem;
     min-width: min(2.72rem, 100%);
   }
-  .pp-textual .pp-choice-body,
-  .pp-instruction {
-    font-size: 0.87rem;
+  .pp-textual .pp-choice-body {
+    font-size: 0.875rem;
   }
   .pp-practice[data-practice='pairs'] .pp-stage {
     padding-inline: 0.5rem;
   }
   .pp-column button {
-    padding: 1.3rem 0.25rem 0.6rem;
-    font-size: 0.79rem;
+    padding: 1.35rem 0.25rem 0.6rem;
+    font-size: 0.8125rem;
   }
   .pp-column:last-child button {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
   }
   .pp-choices button > kbd {
-    width: 1.2rem;
-    height: 1.2rem;
-    font-size: 0.72rem;
+    width: 1.375rem;
+    height: 1.375rem;
   }
   .pp-options .ui-choice {
-    font-size: 0.81rem;
+    font-size: 0.8125rem;
     padding-inline: 0.55rem;
   }
   .pp-feedback > .ui-btn {
     width: 100%;
   }
   .pp-controls .ui-btn {
-    font-size: 0.83rem;
+    font-size: 0.875rem;
     padding-inline: 0.6rem;
+  }
+}
+@media (max-width: 360px) {
+  .pp-verdict button {
+    padding-inline: 0.3rem;
+    font-size: 0.875rem;
+  }
+  .pp-verdict button > svg {
+    width: 1.125rem;
   }
 }

@@ -21,18 +21,19 @@ class Owner:
     account: str | None
 
 
-def server_config() -> tuple[Provider, SecretStr, str] | None:
+def server_config() -> tuple[Connect, str] | None:
     cfg = TutorSettings()
     raw_provider = cfg.provider.strip().lower()
     raw_key = cfg.api_key.strip()
-    raw_model = cfg.model.strip()
-    if not (raw_provider and raw_key and raw_model):
+    if not (raw_provider and raw_key and cfg.model):
         return None
     try:
         provider = Provider(raw_provider)
+        connection = Connect(provider=provider, key=SecretStr(raw_key))
     except ValueError:
         return None
-    return provider, SecretStr(raw_key), raw_model
+    model = providers.model_id(provider, cfg.model.strip())
+    return (connection, model) if model else None
 
 
 async def check_battle(uid: str, hub: Hub, sessionmaker: async_sessionmaker[AsyncSession]) -> None:
@@ -52,7 +53,5 @@ async def connect_server(context: sessions.SessionContext, owner: Owner) -> dict
     cfg = server_config()
     if cfg is None:
         raise Disabled('ШІ-репетитор не налаштований на сервері.')
-    provider, key, model = cfg
-    return sessions.create(
-        context, Connect(provider=provider, key=key), [model], owner.binding, owner.account, is_server=True
-    )
+    connection, model = cfg
+    return sessions.create(context, connection, [model], owner.binding, owner.account, is_server=True)

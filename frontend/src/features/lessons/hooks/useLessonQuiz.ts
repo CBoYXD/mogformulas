@@ -1,3 +1,4 @@
+import { usePageShortcut } from '../../../hooks/usePageShortcut';
 import { useRef, useState } from 'react';
 import { FORMULA_MAP } from '../../../data/formulas';
 import { createRng } from '../../../engine/prng';
@@ -66,6 +67,14 @@ export function useLessonQuiz({ lesson, onReview, onComplete, onAsk }: QuizInput
     setIndependent(outcome.independent);
     if (outcome.correct && last) onComplete(outcome.independent === count);
   }
+
+  usePageShortcut((key) => {
+    if (correct || !options || !/^[1-9]$/.test(key)) return false;
+    const value = options[Number(key) - 1];
+    if (value === undefined) return false;
+    answer(value);
+    return true;
+  });
 
   const ask = () => {
     setHint(true);

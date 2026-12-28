@@ -1,4 +1,4 @@
-"""Public HTTP endpoints and the match socket. The local companion is an independent process."""
+"""Public HTTP endpoints and the match socket."""
 
 from fastapi import APIRouter
 

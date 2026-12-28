@@ -78,7 +78,7 @@ export function PlayFrame({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                className="ui-btn ui-btn-primary"
+                className="ui-btn ui-btn-gold"
                 onClick={() => setConfirm(false)}
               >
                 Продовжити
@@ -101,7 +101,7 @@ export function GameActions({
 }: Pick<RunProps, 'onExit' | 'onReplay'> & { replayLabel?: string }) {
   return (
     <div className="mg-actions">
-      <button type="button" className="ui-btn ui-btn-primary" onClick={onReplay}>
+      <button type="button" className="ui-btn ui-btn-gold" onClick={onReplay}>
         <RotateCcw size={16} />
         {replayLabel}
       </button>

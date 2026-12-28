@@ -1,10 +1,13 @@
-import React from 'react';
 import {
+  BookOpen,
   ChartNoAxesCombined,
+  ChevronRight,
   Flame,
+  Gamepad2,
   GraduationCap,
-  MessageCircleQuestion,
+  LibraryBig,
   Moon,
+  Sparkles,
   Sun,
   Swords,
   Trophy,
@@ -12,13 +15,16 @@ import {
   Volume2,
   VolumeX,
   WifiOff,
+  type LucideIcon,
 } from 'lucide-react';
+import { useSlidingNav } from '../hooks/useSlidingNav';
 import { Avatar } from '../features/profile/components/Avatar';
 import type { Appearance } from '../features/profile/engine/appearance';
 import { APP_NAME } from '../brand';
 import type { PlayerProfile } from '../types/curriculum';
-import { primarySection, type ActiveTab, type PrimarySection } from '../navigation';
+import { primarySection, type ActiveTab } from '../navigation';
 import { ratingTier } from './battle/battlePresenter';
+import './navigation.css';
 
 interface TopNavProps {
   activeTab: ActiveTab;
@@ -36,29 +42,49 @@ interface TopNavProps {
   streak?: number;
 }
 
-const NAV_ITEMS: Array<{
-  section: PrimarySection;
-  target: ActiveTab;
-  label: string;
-  icon: React.ComponentType<{ className?: string; size?: number }>;
-}> = [
-  { section: 'play', target: 'duels', label: 'Грати', icon: Swords },
-  { section: 'learn', target: 'courses', label: 'Навчання', icon: GraduationCap },
-  { section: 'leaderboard', target: 'leaderboard', label: 'Рейтинг', icon: Trophy },
-  { section: 'friends', target: 'friends', label: 'Друзі', icon: Users },
-  { section: 'progress', target: 'progress', label: 'Прогрес', icon: ChartNoAxesCombined },
-];
+const tabs: Record<ActiveTab, [label: string, icon: LucideIcon]> = {
+  courses: ['Курси', GraduationCap],
+  curriculum: ['Довідник', BookOpen],
+  games: ['Тренування', Gamepad2],
+  progress: ['Прогрес', ChartNoAxesCombined],
+  duels: ['Грати', Swords],
+  leaderboard: ['Рейтинг', Trophy],
+  friends: ['Друзі', Users],
+};
+const learning = ['courses', 'curriculum', 'games'] as const;
+const compete = ['duels', 'leaderboard', 'friends'] as const;
+type NavigationProps = Pick<TopNavProps, 'activeTab' | 'onSelectTab'>;
 
-function pluralDays(n: number): string {
-  const mod100 = Math.abs(n) % 100;
-  const mod10 = mod100 % 10;
-  if (mod100 >= 11 && mod100 <= 14) return `${n} днів`;
-  if (mod10 === 1) return `${n} день`;
-  if (mod10 >= 2 && mod10 <= 4) return `${n} дні`;
-  return `${n} днів`;
+export function LearnNav({ activeTab, onSelectTab }: NavigationProps) {
+  const learnNav = useSlidingNav(activeTab);
+  return (
+    <nav ref={learnNav} aria-label="Розділи навчання" className="learn-subnav">
+      {learning.map((id) => {
+        const [label, Icon] = tabs[id];
+        return (
+          <button
+            key={id}
+            type="button"
+            data-testid={'learn-tab-' + id}
+            aria-current={activeTab === id ? 'page' : undefined}
+            onClick={() => onSelectTab(id)}
+          >
+            <span className="nav-marker" aria-hidden="true" />
+            <Icon size={16} aria-hidden="true" />
+            {label}
+          </button>
+        );
+      })}
+    </nav>
+  );
 }
 
-export const TopNav: React.FC<TopNavProps> = ({
+function pluralDays(n: number) {
+  const plural = new Intl.PluralRules('uk').select(n);
+  return n + (plural === 'one' ? ' день' : plural === 'few' ? ' дні' : ' днів');
+}
+
+export function TopNav({
   activeTab,
   onSelectTab,
   profile,
@@ -72,244 +98,169 @@ export const TopNav: React.FC<TopNavProps> = ({
   onSignIn,
   isOffline,
   streak = 0,
-}) => {
+}: TopNavProps) {
   const tier = ratingTier(profile.onlineRatingPoints);
   const section = primarySection(activeTab);
+  const railNav = useSlidingNav(activeTab);
+  const mobileNav = useSlidingNav(section);
+  const light = theme === 'light';
+  const themeAction = light ? 'Увімкнути темну тему' : 'Увімкнути світлу тему';
+  const soundAction = soundEnabled ? 'Вимкнути звук' : 'Увімкнути звук';
+  const navLink = (id: ActiveTab) => {
+    const [label, Icon] = tabs[id];
+    const key = primarySection(id);
+    return (
+      <button
+        key={id}
+        type="button"
+        className="rail-link"
+        data-testid={key === 'learn' && id !== 'courses' ? 'rail-' + id : 'nav-tab-' + key}
+        aria-current={activeTab === id ? 'page' : undefined}
+        onClick={() => onSelectTab(id)}
+      >
+        <span className="nav-marker" aria-hidden="true" />
+        <Icon size={20} aria-hidden="true" />
+        {label}
+        {id === 'progress' && streak > 0 && (
+          <span
+            className="rail-streak"
+            title={'Серія занять · ' + pluralDays(streak)}
+            aria-hidden="true"
+          >
+            <Flame size={16} />
+            {streak}
+          </span>
+        )}
+      </button>
+    );
+  };
 
   return (
     <>
-      {/* Desktop Chess.com-style left sidebar */}
-      <aside className="chess-sidebar" aria-label="Бічна панель">
-        <div className="chess-sidebar-top">
-          <button
-            type="button"
-            onClick={() => onSelectTab('duels')}
-            className="chess-brand"
-            aria-label={APP_NAME}
-          >
-            <img src="/icon.svg" width="32" height="32" className="ui-brand-mark" alt="" />
-            <span className="ui-brand-name">{APP_NAME}</span>
-          </button>
-
-          <nav aria-label="Головна навігація" className="chess-side-nav">
-            {NAV_ITEMS.map(({ section: key, target, label, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                data-testid={`nav-tab-${key}`}
-                onClick={() => onSelectTab(target)}
-                aria-current={section === key ? 'page' : undefined}
-                className="chess-side-link"
-              >
-                <Icon className="h-5 w-5 shrink-0" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </nav>
-        </div>
-
-        <div className="chess-sidebar-foot">
-          {streak > 0 && (
-            <button
-              type="button"
-              onClick={() => onSelectTab('progress')}
-              title={`Серія занять: ${pluralDays(streak)}`}
-              className="flex w-full items-center justify-between rounded-[var(--ui-radius)] border border-mark/30 bg-mark/10 px-3 py-1.5 text-xs font-semibold text-mark transition hover:bg-mark/15"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                Серія днів
-              </span>
-              <span className="font-mono text-sm tabular-nums">{streak}</span>
-            </button>
-          )}
-          {isOffline && (
-            <span
-              title="Офлайн-режим: навчання працює локально"
-              data-testid="offline-badge"
-              className="ui-tag mb-1 min-h-7 w-fit shrink-0 text-ink-2"
-            >
-              <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-              Офлайн
-            </span>
-          )}
-
-          <div className="chess-utility-row">
-            {onAssistant && (
-              <button
-                type="button"
-                aria-label="Помічник"
-                title="Помічник"
-                className="chess-util-btn"
-                onClick={onAssistant}
-              >
-                <MessageCircleQuestion className="h-[18px] w-[18px]" aria-hidden="true" />
-              </button>
-            )}
-            <button
-              type="button"
-              data-testid="theme-toggle-btn"
-              onClick={onToggleTheme}
-              aria-pressed={theme === 'light'}
-              aria-label={theme === 'light' ? 'Увімкнути темну тему' : 'Увімкнути світлу тему'}
-              title={theme === 'light' ? 'Темна тема' : 'Світла тема'}
-              className="chess-util-btn"
-            >
-              {theme === 'light' ? (
-                <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
-              ) : (
-                <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={onToggleSound}
-              aria-label={soundEnabled ? 'Вимкнути звук' : 'Увімкнути звук'}
-              title={soundEnabled ? 'Вимкнути звук' : 'Увімкнути звук'}
-              className="chess-util-btn"
-            >
-              {soundEnabled ? (
-                <Volume2 className="h-[18px] w-[18px]" aria-hidden="true" />
-              ) : (
-                <VolumeX className="h-[18px] w-[18px]" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-
-          {!profile.isAuthenticated && (
-            <button type="button" onClick={onSignIn} className="ui-btn ui-btn-gold w-full">
-              Увійти
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onOpenProfile}
-            aria-label="Відкрити профіль гравця"
-            className="chess-profile-card"
-          >
-            <Avatar avatar={appearance?.avatar} frame={appearance?.frame} small />
-            <span className="min-w-0 flex-1 text-left leading-tight">
-              <span className="block truncate text-[0.84rem] font-semibold text-ink">
-                {profile.isAuthenticated ? profile.callsign : 'Гість'}
-              </span>
-              <span className="mt-0.5 block truncate text-[0.74rem] text-ink-2 tabular-nums">
-                {profile.isAuthenticated ? (
-                  <>
-                    {tier.name} · <span className="text-mark">{profile.onlineRatingPoints}</span>
-                  </>
-                ) : (
-                  'Без рейтингу'
-                )}
-              </span>
-            </span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile minimal top bar */}
-      <header className="chess-mobile-top">
+      <header className="app-rail">
         <button
           type="button"
-          onClick={() => onSelectTab('duels')}
-          className="ui-brand"
+          onClick={() => onSelectTab('courses')}
+          className="rail-brand"
           aria-label={APP_NAME}
         >
-          <img src="/icon.svg" width="26" height="26" className="ui-brand-mark" alt="" />
-          <span className="ui-brand-name">{APP_NAME}</span>
+          <img src="/icon.svg" width="35" height="35" alt="" />
+          <span>{APP_NAME}</span>
         </button>
+        <nav ref={railNav} className="rail-nav" aria-label="Головна навігація">
+          <h2>Навчання</h2>
+          {learning.map(navLink)}
+          {navLink('progress')}
+          <h2>Змагання</h2>
+          {compete.map(navLink)}
+        </nav>
 
-        <div className="chess-mobile-actions">
-          {streak > 0 && (
-            <button
-              type="button"
-              onClick={() => onSelectTab('progress')}
-              aria-label={`Серія занять: ${pluralDays(streak)}`}
-              className="inline-flex items-center gap-1 rounded-[var(--ui-radius-sm)] border border-mark/30 bg-mark/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-mark tabular-nums"
-            >
-              <Flame className="h-3 w-3" aria-hidden="true" />
-              {streak}
-            </button>
-          )}
-          {isOffline && (
-            <span
-              title="Офлайн-режим: навчання працює локально"
-              className="ui-tag min-h-7 shrink-0 text-ink-2"
-            >
-              <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="sr-only">Офлайн</span>
-            </span>
-          )}
-          {onAssistant && (
-            <button
-              type="button"
-              aria-label="Помічник"
-              className="chess-util-btn"
-              onClick={onAssistant}
-            >
-              <MessageCircleQuestion className="h-[17px] w-[17px]" aria-hidden="true" />
-            </button>
-          )}
+        {isOffline && (
+          <span
+            title="Офлайн-режим · навчання працює локально"
+            data-testid="offline-badge"
+            className="rail-offline"
+          >
+            <WifiOff size={17} />
+            <span>Офлайн</span>
+          </span>
+        )}
+        {onAssistant && (
           <button
             type="button"
+            aria-label="Помічник"
+            title="Помічник"
+            className="rail-ask"
+            onClick={onAssistant}
+          >
+            <Sparkles size={19} aria-hidden="true" />
+            <span>Помічник</span>
+            <svg aria-hidden="true" viewBox="0 0 96 70" className="rail-orbit" fill="none">
+              <g transform="translate(53 36) rotate(-40)">
+                {Array.from({ length: 11 }, (_, i) => (
+                  <ellipse
+                    key={i}
+                    rx={35}
+                    ry={10}
+                    transform={'rotate(' + i * 13 + ')'}
+                    stroke="currentColor"
+                    strokeWidth=".8"
+                    opacity={1 - i * 0.075}
+                  />
+                ))}
+              </g>
+              <circle cx="79" cy="13" r="2.8" fill="currentColor" />
+            </svg>
+          </button>
+        )}
+        <div className="rail-tools">
+          <button
+            type="button"
+            data-testid="theme-toggle-btn"
+            title={themeAction}
             onClick={onToggleTheme}
-            aria-pressed={theme === 'light'}
-            aria-label={theme === 'light' ? 'Увімкнути темну тему' : 'Увімкнути світлу тему'}
-            className="chess-util-btn"
           >
-            {theme === 'light' ? (
-              <Moon className="h-[17px] w-[17px]" aria-hidden="true" />
-            ) : (
-              <Sun className="h-[17px] w-[17px]" aria-hidden="true" />
-            )}
+            {light ? <Moon size={19} /> : <Sun size={19} />}
+            <span>{light ? 'Темна' : 'Світла'}</span>
+            <span className="sr-only">{themeAction}</span>
           </button>
-          <button
-            type="button"
-            onClick={onToggleSound}
-            aria-label={soundEnabled ? 'Вимкнути звук' : 'Увімкнути звук'}
-            className="chess-util-btn"
-          >
-            {soundEnabled ? (
-              <Volume2 className="h-[17px] w-[17px]" aria-hidden="true" />
-            ) : (
-              <VolumeX className="h-[17px] w-[17px]" aria-hidden="true" />
-            )}
+          <button type="button" title={soundAction} onClick={onToggleSound}>
+            {soundEnabled ? <Volume2 size={19} /> : <VolumeX size={19} />}
+            <span>{soundEnabled ? 'Звук' : 'Тихо'}</span>
+            <span className="sr-only">{soundAction}</span>
           </button>
-          {!profile.isAuthenticated && (
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="ui-btn ui-btn-gold ui-btn-sm shrink-0"
-            >
-              Увійти
-            </button>
-          )}
+        </div>
+        {!profile.isAuthenticated && (
+          <button type="button" onClick={onSignIn} className="ui-btn ui-btn-gold rail-login">
+            Увійти
+          </button>
+        )}
+        <div className="rail-profile">
           <button
             type="button"
             onClick={onOpenProfile}
             aria-label="Відкрити профіль гравця"
-            className="ml-0.5 shrink-0 rounded-full p-0.5"
+            aria-describedby="rail-player-summary"
           >
             <Avatar avatar={appearance?.avatar} frame={appearance?.frame} small />
           </button>
+          <span className="rail-player" id="rail-player-summary">
+            <strong>{profile.isAuthenticated ? profile.callsign : 'Гість'}</strong>
+            <small>
+              {profile.isAuthenticated ? (
+                <>
+                  {tier.name} · <span className="text-mark">{profile.onlineRatingPoints}</span>
+                </>
+              ) : (
+                'Без рейтингу'
+              )}
+            </small>
+          </span>
+          <ChevronRight size={17} />
         </div>
       </header>
-
-      {/* Mobile fixed bottom navigation (5 Chess.com tabs) */}
-      <nav aria-label="Мобільна навігація" className="chess-mobile-bottom">
-        {NAV_ITEMS.map(({ section: key, target, label, icon: Icon }) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => onSelectTab(target)}
-            aria-current={section === key ? 'page' : undefined}
-            className="chess-bottom-link"
-          >
-            <Icon className="h-5 w-5 shrink-0" />
-            <span>{label}</span>
-          </button>
-        ))}
+      <nav ref={mobileNav} aria-label="Мобільна навігація" className="mobile-nav">
+        {(['courses', ...compete, 'progress'] as const).map((id) => {
+          const [label, Icon] = id === 'courses' ? (['Навчання', LibraryBig] as const) : tabs[id];
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelectTab(id)}
+              aria-current={section === primarySection(id) ? 'page' : undefined}
+            >
+              <span className="nav-marker" aria-hidden="true" />
+              <Icon size={21} aria-hidden="true" />
+              {label}
+              {id === 'progress' && streak > 0 && (
+                <span className="mobile-streak" aria-label={'Серія занять · ' + pluralDays(streak)}>
+                  {streak}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </nav>
     </>
   );
-};
+}

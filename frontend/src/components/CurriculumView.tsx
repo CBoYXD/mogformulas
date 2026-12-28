@@ -1,8 +1,7 @@
 import { BookOpen, Calculator } from 'lucide-react';
-import { StudyModel } from './StudyModel';
-import { CORE_FORMULAS } from '../data/curatedCatalog';
+import { lazy, Suspense } from 'react';
 import { useLibrary } from '../features/curriculum/hooks/useLibrary';
-import { pluralFormulas, selectedCount } from '../features/curriculum/engine/catalog';
+import { pluralFormulas, selectedCount, topicCards } from '../features/curriculum/engine/catalog';
 import { LibraryFilters } from '../features/curriculum/components/LibraryFilters';
 import { TopicIndex } from '../features/curriculum/components/TopicIndex';
 import { FormulaGrid } from '../features/curriculum/components/FormulaCard';
@@ -15,6 +14,9 @@ export {
   LensRayExample,
   MotionGraphExample,
 } from '../features/curriculum/components/PhysicsConcepts';
+
+// Keep the index and search usable while the 3D renderer downloads.
+const StudyModel = lazy(() => import('./StudyModel').then((m) => ({ default: m.StudyModel })));
 
 export function CurriculumView({
   playerId,
@@ -29,13 +31,20 @@ export function CurriculumView({
   const { search, setSearch, gradeFilter } = filters;
   const selectedSet = new Set(selectedTopicIds);
   const activeSelectionCount = selectedCount(selectedSet);
+  const visibleCount =
+    searchResults?.length ??
+    branches.reduce(
+      (total, group) =>
+        total + group.topics.reduce((sum, t) => sum + topicCards(t.id, gradeFilter).length, 0),
+      0,
+    );
   return (
     <main className="ui-sheet study">
       <header className="training-head">
         <div>
           <div className="ui-label">Математика та фізика · 7–11 класи</div>
           <h1 className="ui-title ui-page-title mt-1.5">Довідник формул</h1>
-          <div className="mt-5 flex flex-wrap gap-2.5">
+          <div className="lib-launch mt-5 flex flex-wrap gap-2.5">
             <button
               type="button"
               data-testid="start-practice-btn"
@@ -55,13 +64,26 @@ export function CurriculumView({
             </button>
           </div>
         </div>
-        <StudyModel />
+        <Suspense
+          fallback={
+            <div className="study-model" role="status">
+              <div className="model-view col-span-full grid place-items-center">
+                <span className="ui-loader">Завантаження моделі…</span>
+              </div>
+              <div className="model-caption" aria-hidden="true">
+                &nbsp;
+              </div>
+            </div>
+          }
+        >
+          <StudyModel />
+        </Suspense>
       </header>
       <div id="library">
         <div className="section-title">
           <h2>Пошук і теми</h2>
           <span className="text-sm text-ink-2">
-            {CORE_FORMULAS.length} {pluralFormulas(CORE_FORMULAS.length)}
+            {visibleCount} {pluralFormulas(visibleCount)}
           </span>
         </div>
 
@@ -73,7 +95,7 @@ export function CurriculumView({
         {searchResults !== null ? (
           <section className="mt-5">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4">
-              <h2 className="ui-heading text-xl" role="status">
+              <h2 className="ui-heading text-lg" aria-live="polite">
                 Знайдено формул: {searchResults.length}
               </h2>
               <button type="button" onClick={() => setSearch('')} className="ui-link">
@@ -91,6 +113,7 @@ export function CurriculumView({
         ) : (
           <TopicIndex
             branches={branches}
+            grade={gradeFilter}
             srs={srs}
             selectedSet={selectedSet}
             onChangeSelectedTopics={onChangeSelectedTopics}

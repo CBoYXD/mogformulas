@@ -80,21 +80,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       <div className="min-h-0 space-y-4 overflow-y-auto p-4 sm:p-6">
         {/* Online rating + mastery summary */}
         <dl className="ui-board">
-          <div className="basis-28">
+          <div className="basis-40">
             <dt>Онлайн-рейтинг</dt>
             <dd>{profile.isAuthenticated ? profile.onlineRatingPoints : '—'}</dd>
           </div>
-          <div className="basis-28">
+          <div className="basis-40">
             <dt>Ліга</dt>
             <dd>{profile.isAuthenticated ? tier.name : 'Гість'}</dd>
           </div>
-          <div className="basis-28">
+          <div className="basis-40">
             <dt>Вивчено (80%+)</dt>
             <dd>
               {masteredCount}/{ALL_FORMULAS.length}
             </dd>
           </div>
-          <div className="basis-28">
+          <div className="basis-40">
             <dt>Легенда</dt>
             <dd>
               {countsByStage(srs)[5]}/{ALL_FORMULAS.length}
@@ -108,13 +108,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         )}
 
         {/* Account card */}
-        <div className="ui-card p-3.5">
+        <div className="ui-card bg-well p-4">
           {profile.isAuthenticated ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1 basis-48">
                   <div className="text-sm font-semibold text-good">Ви увійшли в акаунт</div>
-                  <div className="mt-1 text-sm text-balance text-ink-2">
+                  <div className="mt-1 text-sm text-pretty text-ink-2">
                     На рейтинг впливають лише залікові дуелі. Тренувальні кімнати та матчі з ботами
                     не змінюють Elo.
                   </div>
@@ -164,7 +164,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     type="button"
                     disabled={progressSync.status === 'syncing'}
                     onClick={() => void progressSync.syncNow()}
-                    className="ui-link text-xs font-semibold text-mark"
+                    className="ui-link text-xs font-semibold"
                   >
                     <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     Оновити
@@ -176,12 +176,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="text-sm font-semibold">Вхід в акаунт</div>
-                <div className="mt-1 text-sm text-balance text-ink-2">
+                <div className="mt-1 text-sm text-pretty text-ink-2">
                   Вивчення формул працює локально. Увійдіть, щоб змагатися в дуелях та підніматися в
                   рейтингу.
                 </div>
               </div>
-              <button type="button" onClick={onSignIn} className="ui-btn ui-btn-primary shrink-0">
+              <button type="button" onClick={onSignIn} className="ui-btn ui-btn-gold shrink-0">
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 Увійти
               </button>
@@ -206,7 +206,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
         <form onSubmit={handleSave} className="space-y-3">
           <div>
-            <label htmlFor="profile-callsign" className="mb-1 block text-sm font-semibold">
+            <label htmlFor="profile-callsign" className="mb-1.5 block text-sm font-medium text-ink-2">
               Позивний (відображається в таблиці рейтингу та дуелях)
             </label>
             <input
@@ -220,7 +220,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             />
           </div>
 
-          <button type="submit" disabled={busy} className="ui-btn ui-btn-primary w-full">
+          <button type="submit" disabled={busy} className="ui-btn ui-btn-secondary w-full">
             {busy ? 'Збереження...' : 'Зберегти позивний'}
           </button>
         </form>
@@ -238,7 +238,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </button>
           ) : (
             <div className="ui-alert flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
-              <span className="font-bold">
+              <span className="font-semibold">
                 {profile.isAuthenticated
                   ? 'Скинути формули, помилки, план, курси та досягнення на цьому пристрої й в акаунті?'
                   : 'Скинути формули, помилки, план, курси та ігрові досягнення на цьому пристрої?'}

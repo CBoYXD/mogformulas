@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useListReturn } from '../../../hooks/useListReturn';
 import type { Stage } from '../engine/mastery';
 
 // Keep the reader's position in the catalogue across a passport or records visit.
 export function useKnowledgeMap() {
+  const list = useListReturn('data-card-id');
   const [stage, chooseStage] = useState<Stage>();
   const [topic, setTopic] = useState('');
   const [query, setQuery] = useState('');
@@ -25,7 +27,18 @@ export function useKnowledgeMap() {
     chooseStage(undefined);
   }
 
-  return { stage, topic, query, labelled, chooseStage, chooseTopic, search, showNames, reset };
+  return {
+    list,
+    stage,
+    topic,
+    query,
+    labelled,
+    chooseStage,
+    chooseTopic,
+    search,
+    showNames,
+    reset,
+  };
 }
 
 export type MapControls = ReturnType<typeof useKnowledgeMap>;

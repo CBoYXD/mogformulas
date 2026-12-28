@@ -407,7 +407,7 @@ export function Quiz({
                       : 'Помилка'}
                 </strong>
                 {!blitz && (
-                  <button type="button" className="ui-btn ui-btn-primary" onClick={proceed}>
+                  <button type="button" className="ui-btn ui-btn-gold" onClick={proceed}>
                     {label}
                     <ArrowRight size={16} />
                   </button>

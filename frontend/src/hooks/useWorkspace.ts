@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect, useRef } from 'react';
+import { useCallback, useState, useEffect, useRef, useOptimistic, useTransition } from 'react';
 import { usePlayer } from '../context/PlayerContext';
 import { parseRoute, lessonHash, type ActiveTab, type Route } from '../navigation';
 import type { Position } from '../engine/progress/lessons';
@@ -16,7 +16,7 @@ function getRoute() {
   return parseRoute(location.hash, location.search);
 }
 
-type Dialog = 'auth' | 'profile' | AssistantRequest | null;
+type Dialog = 'auth' | 'tutor-login' | 'profile' | AssistantRequest | null;
 
 export function useWorkspace() {
   const { resetLearning } = usePlayer();
@@ -24,6 +24,8 @@ export function useWorkspace() {
   useEffect(() => clearAssistantSession, []);
   const returnHash = useRef<string | null>(null);
   const [route, setRoute] = useState(getRoute);
+  const [switching, startTransition] = useTransition();
+  const [selection, select] = useOptimistic(route);
   const [navigationId, setNavigationId] = useState(0);
   const [revision, setRevision] = useState(0);
   const [dialog, showDialog] = useState<Dialog>(null);
@@ -51,6 +53,14 @@ export function useWorkspace() {
     if (location.hash !== hash) history.pushState(null, '', hash);
     readLocation();
     window.scrollTo(0, 0);
+  }
+
+  // Respond to a tap immediately. Keep the current page painted while the new bundle loads.
+  function selectTab(tab: ActiveTab, topicId?: string) {
+    startTransition(() => {
+      select({ tab, topicId });
+      navigate(tab, topicId);
+    });
   }
 
   useEffect(() => {
@@ -98,6 +108,9 @@ export function useWorkspace() {
     ...study,
     ...duel,
     route,
+    switching,
+    selection,
+    selectTab,
     activeTab,
     navigationId,
     revision,

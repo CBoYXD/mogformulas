@@ -61,6 +61,7 @@ export function Quiz(props: QuizProps) {
               key={value}
               type="button"
               className="cr-option"
+              aria-keyshortcuts={String(i + 1)}
               data-state={picked === value ? (correct ? 'right' : 'wrong') : undefined}
               disabled={correct}
               onClick={() => answer(value)}

@@ -70,6 +70,7 @@ export function Lens() {
         onChange={setFocal}
       />
       <Slider
+        playback={6}
         label="Відстань у фокусах"
         min={1.25}
         max={4}

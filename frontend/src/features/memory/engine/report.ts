@@ -1,3 +1,4 @@
+import { notationMatcher } from '../../../engine/notationSearch';
 import { STUDY_CARDS, studyCardsByTopic } from '../../../data/curatedCatalog';
 import { TOPICS } from '../../../data/topics';
 import type { FormulaItem, SrsMap, SrsRecord } from '../../../types/curriculum';
@@ -111,6 +112,7 @@ export function filterMap(
   query: string,
 ) {
   const search = query.toLocaleLowerCase('uk').trim().replaceAll(/\s/g, '');
+  const byNotation = notationMatcher(query);
   return groups
     .filter((group) => !topicId || group.id === topicId)
     .map(({ id, cards }) => ({
@@ -122,7 +124,8 @@ export function filterMap(
             (card.title + ' ' + card.latex)
               .toLocaleLowerCase('uk')
               .replaceAll(/\s/g, '')
-              .includes(search)),
+              .includes(search) ||
+            byNotation(card.latex)),
       ),
     }))
     .filter((group) => group.cards.length);

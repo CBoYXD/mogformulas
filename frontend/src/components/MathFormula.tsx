@@ -18,11 +18,18 @@ const UK_TRIG_MACROS: Record<string, string> = {
   '\\arccot': '\\operatorname{arcctg}',
 };
 
+/** Segments that open with a relation sign continue the previous one: `a` + `=b`. */
+const STARTS_WITH_RELATION =
+  /^\s*(?:[=<>]|\\(?:ne|neq|le|leq|ge|geq|approx|equiv|sim|to|in|iff|perp|parallel|(?:Long)?(?:left)?rightarrow|(?:Long)?(?:Left)?[Rr]ightarrow|Longleftrightarrow|Leftrightarrow)(?![a-zA-Z]))/;
+
 export const MathFormula: React.FC<MathFormulaProps> = React.memo(
   ({ latex, visualLatex, displayMode = false, className = '' }) => {
-    const htmlParts = useMemo(() => {
+    const parts = useMemo(() => {
       const shown = visualLatex ?? latex;
-      const parts = displayMode ? splitDisplayLatex(shown) : [shown];
+      return displayMode ? splitDisplayLatex(shown) : [shown];
+    }, [latex, visualLatex, displayMode]);
+
+    const htmlParts = useMemo(() => {
       return parts.map(part => {
         try {
           return katex.renderToString(part, {
@@ -36,7 +43,7 @@ export const MathFormula: React.FC<MathFormulaProps> = React.memo(
           return part;
         }
       });
-    }, [latex, visualLatex, displayMode]);
+    }, [parts, displayMode]);
 
     const fullMathml = useMemo(() => {
       if (htmlParts.length <= 1 && (!visualLatex || visualLatex === latex)) return '';
@@ -55,7 +62,7 @@ export const MathFormula: React.FC<MathFormulaProps> = React.memo(
 
     if (htmlParts.length > 1 || (visualLatex && visualLatex !== latex)) {
       return (
-        <span className={`inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 ${className}`}>
+        <span className={`inline-flex max-w-full flex-wrap items-center justify-center gap-y-1 ${className}`}>
           <span className="sr-only" dangerouslySetInnerHTML={{ __html: fullMathml }} />
           <span aria-hidden="true" className="contents">
             {htmlParts.map((html, index) => (
@@ -63,7 +70,14 @@ export const MathFormula: React.FC<MathFormulaProps> = React.memo(
                 key={index}
                 data-formula-segment
                 data-display-formula={displayMode ? 'true' : undefined}
-                className="max-w-full overflow-x-auto overflow-y-hidden px-[3px]"
+                // The side padding is 6px; the rest completes the space KaTeX puts after the sign.
+                className={`max-w-full overflow-x-auto overflow-y-hidden px-[3px] py-[0.2em] ${
+                  index === 0
+                    ? ''
+                    : STARTS_WITH_RELATION.test(parts[index])
+                      ? 'ml-[max(0px,calc(0.336em-6px))]'
+                      : 'ml-[0.75em]'
+                }`}
                 dangerouslySetInnerHTML={{ __html: html }}
               />
             ))}
@@ -76,7 +90,9 @@ export const MathFormula: React.FC<MathFormulaProps> = React.memo(
       <span
         data-formula-segment
         data-display-formula={displayMode ? 'true' : undefined}
-        className={`inline-block align-middle max-w-full overflow-x-auto overflow-y-hidden pr-[3px] ${className}`}
+        className={`inline-block align-middle max-w-full overflow-x-auto overflow-y-hidden pr-[3px] ${
+          displayMode ? 'py-[0.2em]' : ''
+        } ${className}`}
         dangerouslySetInnerHTML={{ __html: htmlParts[0] ?? '' }}
       />
     );

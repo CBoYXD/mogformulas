@@ -8,6 +8,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { Explain } from '../../features/lessons/components/Explanation';
+import { useSlidingNav } from '../../hooks/useSlidingNav';
 import { useLessonFocus } from '../../features/lessons/hooks/useLessonFocus';
 import { Quiz } from './Quiz';
 import { TrigTree } from '../progress/TrigTree';
@@ -38,7 +39,7 @@ interface ReaderProps {
   course: Course;
   lesson: Lesson;
   progress: CourseProgress;
-  show: (position?: Position) => void;
+  show: (position?: Position, keepPosition?: boolean) => void;
   onComplete: (withoutHelp: boolean) => void;
   onRecall?: (formulaId: string) => void;
   onReview?: ReviewHandler;
@@ -64,8 +65,10 @@ export function Reader({
 }: ReaderProps) {
   const index = course.lessons.indexOf(lesson);
   const selected = useLessonFocus(lesson.id);
+  const nav = useSlidingNav(place.section);
   const goTo = (id: string) => show({ topicId: course.id, lessonId: id, section: 'explain' });
-  const tab = (section: Section) => show({ topicId: course.id, lessonId: lesson.id, section });
+  const tab = (section: Section, keepPosition = false) =>
+    show({ topicId: course.id, lessonId: lesson.id, section }, keepPosition);
   const practice = (
     <div className="grid gap-2">
       <button
@@ -159,19 +162,20 @@ export function Reader({
             {review ? ' · Пройдено' : ''}
           </div>
           <h1 className="ui-title">{lesson.title}</h1>
-          <nav className="cr-tabs" aria-label="Розділи уроку">
+          <nav ref={nav} className="cr-tabs" aria-label="Розділи уроку">
             {sections.map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 aria-current={place.section === id ? 'page' : undefined}
-                onClick={() => tab(id)}
+                onClick={() => tab(id, true)}
               >
+                <span className="nav-marker" aria-hidden="true" />
                 {label}
               </button>
             ))}
           </nav>
-          <div key={lessonKey(course.id, lesson.id) + '/' + place.section}>
+          <div className="cr-content" key={lessonKey(course.id, lesson.id) + '/' + place.section}>
             {place.section === 'check' ? (
               <Quiz
                 lesson={lesson}

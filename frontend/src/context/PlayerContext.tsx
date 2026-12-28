@@ -1,4 +1,5 @@
 import { createContext, useContext, useCallback, type Context, type ReactNode } from 'react';
+import { MotionContext } from '../hooks/useMotion';
 import { useAppearance } from '../features/profile/hooks/useAppearance';
 import { useProgressSync } from '../features/profile/hooks/useProgressSync';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
@@ -24,7 +25,11 @@ function usePlayerState(session: PlayerSession, device: Device) {
   const style = useAppearance(playerId, srs);
   const flushQueueQuietly = useCallback(() => void flushOfflineQueue(), [flushOfflineQueue]);
   const isOnline = useOnlineStatus(flushQueueQuietly);
-  const progressSync = useProgressSync(profile.isAuthenticated ? profile.uid ?? null : null, isOnline, mergeRemote);
+  const progressSync = useProgressSync(
+    profile.isAuthenticated ? (profile.uid ?? null) : null,
+    isOnline,
+    mergeRemote,
+  );
 
   function resetLearning() {
     resetSrs();
@@ -89,7 +94,11 @@ function PlayerScope({
   children: ReactNode;
 }) {
   const player = usePlayerState(session, device);
-  return <PlayerContext.Provider value={player}>{children}</PlayerContext.Provider>;
+  return (
+    <PlayerContext.Provider value={player}>
+      <MotionContext value={player.appearance.animated}>{children}</MotionContext>
+    </PlayerContext.Provider>
+  );
 }
 
 export function usePlayer() {

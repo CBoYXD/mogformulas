@@ -1,3 +1,4 @@
+import { notationMatcher } from '../../../engine/notationSearch';
 import { COURSES, resolvePosition } from '../../../data/courses/curriculum';
 import type { Course } from '../../../data/courses/model';
 import {
@@ -9,7 +10,12 @@ import {
 
 type Match = { course: Course; position: Position; detail?: string };
 
-function findCourse(course: Course, query: string, progress: CourseProgress): Match | undefined {
+function findCourse(
+  course: Course,
+  query: string,
+  progress: CourseProgress,
+  byNotation: (latex: string) => boolean,
+): Match | undefined {
   const first =
     course.lessons.find((l) => !progress.reviews[lessonKey(course.id, l.id)]) ?? course.lessons[0];
   if (!first) return;
@@ -18,8 +24,8 @@ function findCourse(course: Course, query: string, progress: CourseProgress): Ma
   const lesson = course.lessons.find((l) => l.title.toLocaleLowerCase('uk').includes(query));
   if (lesson)
     return { course, position: { ...position, lessonId: lesson.id }, detail: lesson.title };
-  const card = course.formulas.find((f) =>
-    (f.title + ' ' + f.latex).toLocaleLowerCase('uk').includes(query),
+  const card = course.formulas.find(
+    (f) => (f.title + ' ' + f.latex).toLocaleLowerCase('uk').includes(query) || byNotation(f.latex),
   );
   if (card) {
     const related = course.lessons.find((l) => l.references?.includes(card.id));
@@ -37,16 +43,29 @@ function findCourse(course: Course, query: string, progress: CourseProgress): Ma
   if (course.description.toLocaleLowerCase('uk').includes(query)) return { course, position };
 }
 
-export function matchingCourses(progress: CourseProgress, filter: string, query: string) {
+// A course may span several grades even if not every grade introduces a new formula.
+export function coversGrade(course: Course, grade: number) {
+  const [from, to = from] = course.grades.match(/\d+/g)?.map(Number) ?? [];
+  return grade >= from && grade <= to;
+}
+
+export function matchingCourses(
+  progress: CourseProgress,
+  filter: string,
+  query: string,
+  grade?: number,
+) {
   const text = query.trim().toLocaleLowerCase('uk');
-  return COURSES.filter(
-    (course) =>
-      filter === 'all' ||
-      course.subject === filter ||
-      (filter === 'started' &&
-        (completion(course, progress) > 0 || progress.last?.topicId === course.id)),
-  )
-    .map((course) => findCourse(course, text, progress))
+  const byNotation = notationMatcher(text);
+  return COURSES.filter((course) => grade === undefined || coversGrade(course, grade))
+    .filter(
+      (course) =>
+        filter === 'all' ||
+        course.subject === filter ||
+        (filter === 'started' &&
+          (completion(course, progress) > 0 || progress.last?.topicId === course.id)),
+    )
+    .map((course) => findCourse(course, text, progress, byNotation))
     .filter((match): match is Match => !!match);
 }
 

@@ -44,7 +44,16 @@ export function Motion() {
       </Plot>
       <Slider label="Швидкість на старті" min={0} max={6} unit=" м/с" value={v} onChange={setV} />
       <Slider label="Прискорення" min={-2} max={3} unit=" м/с²" value={a} onChange={setA} />
-      <Slider label="Час" min={0.5} max={6} step={0.5} unit=" с" value={time} onChange={setTime} />
+      <Slider
+        playback={5.5}
+        label="Час"
+        min={0.5}
+        max={6}
+        step={0.5}
+        unit=" с"
+        value={time}
+        onChange={setTime}
+      />
       <Readout
         items={[
           ['Кінцева швидкість', fmt(speed) + ' м/с', gold],

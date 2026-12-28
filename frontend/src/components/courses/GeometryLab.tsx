@@ -190,6 +190,7 @@ function Sector({ lessonId }: { lessonId: string }) {
         </text>
       </Plot>
       <Slider
+        playback={8}
         label="Кут"
         min={5}
         max={adjacent ? 175 : chord ? 350 : 360}
@@ -459,7 +460,15 @@ function Solid({ pyramid }: { pyramid: boolean }) {
         />
         <path d="M170 47V155" stroke={muted} strokeDasharray="4 3" />
       </Plot>
-      <Slider label="Поворот" value={turn} min={0} max={180} unit="°" onChange={setTurn} />
+      <Slider
+        playback={6}
+        label="Поворот"
+        value={turn}
+        min={0}
+        max={180}
+        unit="°"
+        onChange={setTurn}
+      />
       <Slider
         label="Від верху"
         value={ratio * 100}

@@ -1,0 +1,389 @@
+/* Keep the composer pinned unless the controls themselves exceed the dialog height. */
+.tutor-chat:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: min(38.5rem, calc(100dvh - 6rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tutor-chat-tools,
+.tutor-chat .tutor-context summary,
+.tutor-context label,
+.tutor-writing,
+.tutor-attachment,
+.tutor-controls,
+.tutor-mode,
+.tutor-error {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.tutor-chat-tools {
+  font-size: 0.8125rem;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.625rem var(--tutor-space);
+  border-bottom: 1px solid var(--ui-hair);
+}
+.tutor-context {
+  min-width: 0;
+  flex: 1;
+}
+.tutor-chat .tutor-context summary {
+  font-weight: 550;
+  color: var(--ui-iris);
+  border-radius: var(--ui-radius-sm);
+  background: var(--tutor-tint);
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2rem;
+  padding-inline: 0.6rem;
+  cursor: pointer;
+  list-style: none;
+}
+.tutor-context summary::-webkit-details-marker {
+  display: none;
+}
+.tutor-context[open] summary svg:last-child {
+  rotate: 180deg;
+}
+.tutor-context .tutor-message {
+  margin-block: 0.6rem;
+  color: var(--ui-ink-2);
+  overflow-y: auto;
+  max-height: min(16dvh, 8.5rem);
+}
+.tutor-context label {
+  cursor: pointer;
+}
+.tutor-log {
+  container: tutor-log / size;
+  min-height: 7rem;
+  flex: 1;
+  overflow: hidden auto;
+  padding: 0 var(--tutor-space);
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+.tutor-chat-tools + .tutor-log:has(.tutor-welcome) {
+  min-height: 0;
+}
+.tutor-welcome {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 0;
+  max-width: 31rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.tutor-welcome > svg {
+  width: clamp(4rem, 19dvh, 9.25rem);
+  margin-bottom: 0.65rem;
+}
+.tutor-welcome p {
+  max-width: 27rem;
+  text-wrap: balance;
+}
+.tutor-starters {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  width: 100%;
+}
+.tutor-starters button {
+  display: flex;
+  align-items: center;
+  gap: 0.675rem;
+  background: var(--ui-sheet);
+  border-radius: var(--ui-radius);
+  border: 1px solid var(--ui-line);
+  color: var(--ui-ink-2);
+  font-size: 0.875rem;
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  line-height: 1.4;
+  transition:
+    background-color 170ms,
+    color 170ms,
+    border-color 170ms;
+}
+.tutor-starters button:hover {
+  color: var(--ui-ink);
+  border-color: var(--tutor-line);
+  background: var(--tutor-tint);
+}
+.tutor-starters button > :first-child {
+  color: var(--ui-sky);
+}
+.tutor-starters button:nth-child(2) > :first-child {
+  color: var(--ui-iris);
+}
+.tutor-starters button:nth-child(3) > :first-child {
+  color: var(--ui-mark);
+}
+.tutor-starters button > :last-child {
+  margin-left: auto;
+}
+.tutor-log article {
+  padding-block: 1rem;
+}
+.tutor-question {
+  width: fit-content;
+  max-width: 90%;
+  margin: 0 0 1rem auto;
+  padding: 0.65rem 0.9rem;
+  background: var(--tutor-tint);
+  border: 1px solid var(--tutor-line);
+  border-radius: 1rem 1rem 0.35rem 1rem;
+  white-space: pre-wrap;
+}
+.tutor-reply {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.tutor-reply > svg,
+.tutor-writing > svg {
+  color: var(--ui-iris);
+}
+.tutor-reply > svg {
+  margin-top: 0.22rem;
+}
+.tutor-copy.ui-link {
+  margin-top: 0.55rem;
+  font-size: 0.775rem;
+  color: var(--ui-ink-3);
+}
+.tutor-copy.ui-link:hover {
+  color: var(--ui-iris);
+}
+.tutor-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tutor-message code {
+  font-size: 0.875rem;
+}
+.tutor-display,
+.tutor-inline {
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+.tutor-inline {
+  display: inline-block;
+  padding-inline: 0.125rem;
+}
+.tutor-display {
+  display: block;
+}
+.tutor-display .katex-display {
+  margin-block: 0.5rem;
+}
+.tutor-writing {
+  color: var(--ui-ink-2);
+  font-size: 0.875rem;
+}
+.tutor-writing span {
+  display: flex;
+  gap: 0.2rem;
+}
+.tutor-writing i {
+  width: 0.25rem;
+  height: 0.25rem;
+  background: var(--ui-iris);
+  border-radius: 50%;
+  animation: tutor-think 1.15s ease-in-out infinite;
+}
+.tutor-writing i:nth-child(2) {
+  animation-delay: 120ms;
+}
+.tutor-writing i:nth-child(3) {
+  animation-delay: 240ms;
+}
+@keyframes tutor-think {
+  0%,
+  60%,
+  100% {
+    opacity: 0.5;
+    translate: 0 0;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -3px;
+  }
+}
+.tutor-compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  padding: 0.75rem var(--tutor-space) 1rem;
+}
+.tutor-error {
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  padding: 0.6rem 0.75rem;
+  flex-wrap: wrap;
+}
+.tutor-error .ui-link {
+  flex: none;
+  font-size: inherit;
+}
+.tutor-composer {
+  background: var(--ui-well);
+  border: 1px solid var(--ui-line);
+  border-radius: 1rem;
+  padding: 0.625rem;
+  transition:
+    border-color 180ms,
+    box-shadow 180ms;
+}
+.tutor-composer:focus-within {
+  border-color: color-mix(in srgb, var(--ui-iris) 66%, var(--ui-line));
+  box-shadow: 0 0 0 3px var(--tutor-tint);
+}
+.tutor-composer textarea {
+  display: block;
+  resize: none;
+  padding: 0.15rem 0.3rem;
+  width: 100%;
+  min-height: calc(2lh + 0.3rem);
+  max-height: min(17dvh, 8rem);
+  line-height: 1.45;
+  outline: none;
+  background: transparent;
+  border: none;
+  font-weight: 400;
+}
+.tutor-composer textarea::placeholder {
+  color: var(--ui-ink-3);
+}
+.tutor-controls {
+  margin-top: 0.4rem;
+  gap: 0.5rem;
+}
+.tutor-mode {
+  position: relative;
+  font-size: 0.8125rem;
+  color: var(--ui-ink-2);
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--ui-radius);
+  height: 2.25rem;
+  font-weight: 530;
+  gap: 0.4rem;
+}
+.tutor-mode span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tutor-mode:hover {
+  background: var(--ui-sheet-2);
+}
+.tutor-mode:focus-within {
+  outline: 2px solid var(--ui-focus);
+}
+.tutor-mode select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  font-size: 1rem;
+}
+.tutor-controls .tutor-send {
+  flex: none;
+  min-height: 2.25rem;
+  margin-left: auto;
+  padding: 0.4rem 0.875rem;
+  font-size: 0.875rem;
+}
+.tutor-counter {
+  font-variant-numeric: tabular-nums;
+}
+.tutor-attachment {
+  padding: 0 0 0.625rem;
+  border-bottom: 1px solid var(--ui-hair);
+  margin-bottom: 0.5rem;
+}
+.tutor-attachment button {
+  margin-left: auto;
+}
+.tutor-photo {
+  height: 3rem;
+  max-width: 5rem;
+  object-fit: contain;
+  border-radius: var(--ui-radius-sm);
+}
+.tutor-disclaimer {
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: var(--ui-ink-3);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (width < 34rem) {
+  .tutor-chat:not([hidden]) {
+    height: calc(100dvh - 5.5rem);
+  }
+  .tutor-controls .tutor-send {
+    width: 2.375rem;
+    height: 2.375rem;
+    padding: 0;
+  }
+  .tutor-send span,
+  .tutor-mode > svg:first-child {
+    display: none;
+  }
+  .tutor-mode {
+    padding-inline: 0.25rem;
+  }
+  .tutor-disclaimer {
+    font-size: 0.6875rem;
+  }
+}
+/* Lesson context, a photo or an error can shrink the transcript even on a tall screen. */
+@container tutor-log (height < 23rem) {
+  .tutor-welcome {
+    padding-block: 0.75rem;
+  }
+  .tutor-welcome > svg {
+    width: min(6rem, 25cqh);
+  }
+  .tutor-starters {
+    margin-top: 0.75rem;
+  }
+  .tutor-starters button {
+    padding-block: 0.5rem;
+  }
+}
+@container tutor-log (height < 18rem) {
+  .tutor-welcome > svg {
+    display: none;
+  }
+}
+@container tutor-log (height < 9rem) {
+  .tutor-welcome p {
+    display: none;
+  }
+}
+@container tutor-log (height < 3.5rem) {
+  .tutor-welcome {
+    display: none;
+  }
+}
+@media (height < 36rem) {
+  .tutor-top {
+    padding-block: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-animated='true'] :is(.tutor-welcome, .tutor-log article:last-child, .tutor-attachment) {
+    animation: ui-reveal 260ms var(--ui-ease);
+  }
+}

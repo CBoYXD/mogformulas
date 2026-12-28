@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from 'react';
+import { useMemo, useState, type PointerEvent } from 'react';
 import { FitFormula } from '../FitFormula';
 import {
   blue,
@@ -171,6 +171,67 @@ export function CirclePlot({
   );
 }
 
+const ordinate = (t: number) => 34 - 24 * Math.cos(rad(t));
+
+// Plot both functions against the same input, including two turns for α/2.
+function CompareCosines({ degrees, ratio }: { degrees: number; ratio: number }) {
+  const end = ratio === 0.5 ? 720 : 360;
+  const second = ratio === 0.5 ? 'α/2' : ratio + 'α';
+  const curves = useMemo(
+    () =>
+      [1, ratio].map((k) =>
+        segmentPath(
+          0,
+          end,
+          (t) => 14 + (t / end) * 272,
+          (t) => ordinate(k * t),
+          144,
+        ),
+      ),
+    [end, ratio],
+  );
+  const cursor = 14 + (degrees / end) * 272;
+  return (
+    <svg
+      role="img"
+      className="cr-plot cr-wave"
+      viewBox="0 0 300 80"
+      fill="none"
+      aria-label={'Графіки cos α і cos ' + second + ' для кута ' + degrees + '°'}
+    >
+      <path stroke={grid} d="M14 10H286 M14 34H286 M14 58H286 M14 5V61 M150 5V61 M286 5V61" />
+      <path d={curves[0]} stroke={gold} strokeWidth="1.8" strokeDasharray="5 3" />
+      <path d={curves[1]} stroke={blue} strokeWidth="2.4" />
+      <path stroke={muted} d={'M' + cursor + ' 4V62'} />
+      <circle cx={cursor} cy={ordinate(degrees)} r="4.5" fill={gold} />
+      <circle
+        cx={cursor}
+        cy={ordinate(degrees * ratio)}
+        r="3.5"
+        stroke="var(--ui-sheet)"
+        fill={blue}
+      />
+      <g textAnchor="middle" fill={muted} fontSize="11">
+        <text x="14" y="76">
+          0°
+        </text>
+        <text x="150" y="76">
+          {end / 2}°
+        </text>
+        <text x="285" y="76">
+          {end}°
+        </text>
+        <text x="72" y="76" fill={gold}>
+          cos α
+        </text>
+        <text x="222" y="76" fill={blue}>
+          cos {second}
+        </text>
+      </g>
+    </svg>
+  );
+}
+
 const tableAngles = [0, 30, 45, 60, 90];
 const exact = ['0', '\\tfrac12', '\\tfrac{\\sqrt2}2', '\\tfrac{\\sqrt3}2', '1'];
 const tan = ['0', '\\tfrac{\\sqrt3}3', '1', '\\sqrt3', '\\text{не існує}'];
@@ -209,6 +270,7 @@ export function AngleLab({
         shade={type === 'inequality'}
         change={table ? undefined : setDegrees}
       />
+      {ratio !== 1 && <CompareCosines degrees={degrees} ratio={ratio} />}
       {type === 'sine' && (
         <>
           <svg
@@ -275,6 +337,7 @@ export function AngleLab({
           <Slider
             min={0}
             max={type === 'half' ? 720 : 360}
+            playback={9}
             label="Кут α"
             unit="°"
             value={degrees}
@@ -320,7 +383,7 @@ export function AngleLab({
           <Readout
             items={[
               [radianLabel(degrees) + ' рад', degrees + '°', gold],
-              ['cos α', fmt(cos), blue],
+              ['cos α', fmt(cos), ratio === 1 ? blue : gold],
               ['sin α', fmt(sin), green],
             ]}
           />

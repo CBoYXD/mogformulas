@@ -9,7 +9,7 @@ import { modes } from '../../features/practice/modes';
 import { isPracticeMode } from '../../features/practice/types';
 import { PracticeMark } from '../../features/practice/components/PracticeMark';
 import { Illustration } from './Illustrations';
-import { MarathonArt } from './TrainingArt';
+import { MarathonArt, PuzzleArt } from './TrainingArt';
 import { TITLES } from './PlayFrame';
 import type { TrainingMode } from './GamesView';
 import './trainingHub.css';
@@ -83,17 +83,7 @@ function Exercises({ onChoose, onPuzzle }: HubProps) {
               </span>
             </span>
             <span className="th-cover flex items-center justify-center" aria-hidden="true">
-              <svg viewBox="0 0 120 120" className="h-24 w-24 text-mark opacity-60" fill="none">
-                <circle cx="60" cy="60" r="44" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 4" />
-                <path d="M22 60H98M60 22V98" stroke="currentColor" strokeWidth="1.2" opacity="0.5" />
-                <path
-                  d="M28 84C42 82 52 44 60 44C68 44 78 76 92 34"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                />
-                <circle cx="60" cy="44" r="3.5" fill="currentColor" />
-              </svg>
+              <PuzzleArt />
             </span>
           </button>
         )}

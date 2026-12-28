@@ -6,7 +6,7 @@ export function JoinRoom({ live, join }: { live: boolean; join: BattleActions['j
   const [code, setCode] = useState('');
   return (
     <form
-      className="flex flex-col gap-2 border-t border-hair pt-3 @min-[20rem]:flex-row"
+      className="flex flex-col gap-2 border-t border-hair pt-4 @min-[20rem]:flex-row"
       onSubmit={(event) => {
         event.preventDefault();
         const trimmed = code.trim();

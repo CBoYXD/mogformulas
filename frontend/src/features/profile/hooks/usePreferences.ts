@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { soundEngine } from '../../../services/sound';
 import { loadTheme, saveTheme } from '../../../services/theme';
 import type { WorldMode } from '../../../types/curriculum';
@@ -7,8 +7,15 @@ import { loadPreferences, loadSound, savePreferences, saveSound } from '../servi
 export function useDevicePreferences() {
   const [theme, setTheme] = useState(loadTheme);
   const [soundEnabled, setSoundEnabled] = useState(loadSound);
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
+    // Keep the phone's browser bar in the page colour of the chosen theme.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute(
+        'content',
+        getComputedStyle(document.documentElement).getPropertyValue('--ui-page').trim(),
+      );
     saveTheme(theme);
   }, [theme]);
   useEffect(() => {

@@ -1,0 +1,152 @@
+/* Keep the end state in the base styles. Pages are immediately usable without motion. */
+@keyframes ui-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes ui-reveal {
+  from {
+    opacity: 0.4;
+    translate: 0 6px;
+  }
+}
+@keyframes ui-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-page-in {
+  from {
+    opacity: 0.72;
+  }
+}
+@keyframes ui-rise {
+  from {
+    transform: scaleY(0.08);
+    opacity: 0.15;
+  }
+}
+@keyframes ui-pop {
+  from {
+    opacity: 0.35;
+    scale: 0.96;
+  }
+  65% {
+    scale: 1.012;
+  }
+}
+@keyframes ui-answer-pulse {
+  40% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-good) 20%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-animated='true'] {
+    & .ui-loader::before {
+      animation: ui-orbit 0.85s linear infinite;
+    }
+    & .app-main > .ui-sheet,
+    & .cr-article > .cr-content,
+    & .th-hub > [role='tabpanel']:not([hidden]) {
+      animation: ui-page-in 0.2s var(--ui-ease);
+    }
+    & .cr-steps li,
+    & .cr-summary,
+    & .cr-feedback,
+    & .ui-alert {
+      animation: ui-reveal 0.3s var(--ui-ease);
+    }
+    & .ui-dialog[open] {
+      animation: ui-pop 0.23s var(--ui-ease);
+    }
+    & .ui-dialog[open]::backdrop {
+      animation: ui-fade 0.22s ease;
+    }
+    & .cr-option[data-state='right'] > span:first-child {
+      animation: ui-pop 0.32s var(--ui-ease);
+    }
+    & :is(.rail-link, .mobile-nav button, .learn-subnav button, .progress-nav button) svg {
+      transition:
+        scale 200ms var(--ui-ease),
+        translate 270ms var(--ui-ease),
+        stroke-width 180ms ease,
+        color 160ms ease;
+    }
+    & .mobile-nav [aria-current] svg {
+      translate: 0 -1px;
+      stroke-width: 2.25;
+    }
+    & :is(.rail-nav, .mobile-nav, .learn-subnav, .progress-nav) button:active svg {
+      scale: 0.92;
+      transition-duration: 75ms;
+    }
+    & .ui-answer[data-state='correct'],
+    & .cr-option[data-state='right'] {
+      animation: ui-answer-pulse 0.5s var(--ui-ease);
+    }
+    & .cr-option[data-state='wrong'] {
+      animation: shake-x 0.32s ease-out;
+    }
+    & .rail-brand img,
+    & .rail-orbit,
+    & .cr-feature-go svg,
+    & .cr-next,
+    & .cr-sketch {
+      transition:
+        translate 0.22s var(--ui-ease),
+        scale 0.32s var(--ui-ease),
+        rotate 0.4s var(--ui-ease),
+        opacity 0.2s;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  [data-animated='true'] {
+    & .rail-brand:hover img {
+      rotate: -8deg;
+      scale: 1.08;
+    }
+    & .rail-ask:hover .rail-orbit {
+      rotate: 32deg;
+      scale: 1.17;
+    }
+    & .rail-link:is(:hover, :focus-visible):not(:active) svg {
+      scale: 1.055;
+      translate: 1px 0;
+    }
+    & .cr-tiles button:is(:hover, :focus-visible) {
+      translate: 0 -3px;
+    }
+    & .cr-tiles button:is(:hover, :focus-visible) .cr-next {
+      translate: 3px 0;
+    }
+    & .cr-tiles button:is(:hover, :focus-visible) .cr-sketch {
+      scale: 1.1;
+      opacity: 1;
+    }
+    & .cr-feature:hover .cr-feature-go svg {
+      translate: 2px -2px;
+    }
+    & .ui-btn-gold:not(:disabled):hover {
+      box-shadow: 0 5px 22px -8px color-mix(in srgb, var(--ui-brand) 54%, transparent);
+    }
+  }
+}
+
+[data-animated='false'] *,
+[data-animated='false'] *::before,
+[data-animated='false'] *::after,
+[data-animated='false'] .ui-dialog::backdrop {
+  transition-duration: 0s !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  .ui-dialog::backdrop {
+    transition-duration: 0s !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

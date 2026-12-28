@@ -46,8 +46,8 @@ export default defineConfig({
         short_name: APP_NAME,
         description:
           'Курси математики й фізики для 7–11 класів. Досліджуйте моделі, повторюйте формули та змагайтеся в дуелях.',
-        theme_color: '#0a0b0d',
-        background_color: '#0a0b0d',
+        theme_color: '#101218',
+        background_color: '#101218',
         display: 'standalone',
         start_url: '/',
         scope: '/',

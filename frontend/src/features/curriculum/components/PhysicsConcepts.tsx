@@ -25,16 +25,16 @@ function LensSignDiagram() {
         <path d="M95 44 L100 37 L105 44" fill="none" stroke="currentColor" strokeWidth="2" />
         <line x1="245" y1="65" x2="245" y2="100" stroke="currentColor" strokeWidth="2" />
         <path d="M240 93 L245 100 L250 93" fill="none" stroke="currentColor" strokeWidth="2" />
-        <text x="40" y="20" fontSize="14">
+        <text x="40" y="20" fontSize="14" fill="currentColor">
           1
         </text>
-        <text x="95" y="27" fontSize="14">
+        <text x="95" y="27" fontSize="14" fill="currentColor">
           2
         </text>
-        <text x="155" y="23" fontSize="14">
+        <text x="155" y="23" fontSize="14" fill="currentColor">
           3
         </text>
-        <text x="240" y="55" fontSize="14">
+        <text x="240" y="55" fontSize="14" fill="currentColor">
           4
         </text>
       </svg>
@@ -56,8 +56,11 @@ export function MotionGraphExample() {
         className="h-auto w-full"
       >
         <path d="M45 150 H270 M45 150 V25" fill="none" stroke="currentColor" />
-        <path d="M45 150 L45 115 L250 45 L250 150 Z" fill="rgba(52, 211, 153, 0.18)" />
-        <path d="M45 115 L250 45" fill="none" stroke="#10b981" strokeWidth="3" />
+        <path
+          d="M45 150 L45 115 L250 45 L250 150 Z"
+          fill="color-mix(in srgb, var(--ui-good) 16%, transparent)"
+        />
+        <path d="M45 115 L250 45" fill="none" stroke="var(--ui-good)" strokeWidth="3" />
         <path
           d="M45 115 H250 M45 45 H250 M250 45 V150"
           fill="none"
@@ -65,8 +68,8 @@ export function MotionGraphExample() {
           strokeOpacity="0.4"
           strokeDasharray="4 4"
         />
-        <circle cx="45" cy="115" r="3" fill="#10b981" />
-        <circle cx="250" cy="45" r="3" fill="#10b981" />
+        <circle cx="45" cy="115" r="3" fill="var(--ui-good)" />
+        <circle cx="250" cy="45" r="3" fill="var(--ui-good)" />
         <text x="14" y="119" fontSize="12" fill="currentColor">
           2
         </text>
@@ -107,7 +110,7 @@ export function GasGraphExample() {
         className="h-auto w-full"
       >
         <path d="M45 150 H270 M45 150 V25" fill="none" stroke="currentColor" />
-        <polyline points={points} fill="none" stroke="#10b981" strokeWidth="3" />
+        <polyline points={points} fill="none" stroke="var(--ui-good)" strokeWidth="3" />
         <path
           d="M45 70 H112.5 V150 M45 110 H180 V150"
           fill="none"
@@ -115,8 +118,8 @@ export function GasGraphExample() {
           strokeOpacity="0.4"
           strokeDasharray="4 4"
         />
-        <circle cx="112.5" cy="70" r="3" fill="#10b981" />
-        <circle cx="180" cy="110" r="3" fill="#10b981" />
+        <circle cx="112.5" cy="70" r="3" fill="var(--ui-good)" />
+        <circle cx="180" cy="110" r="3" fill="var(--ui-good)" />
         <text x="9" y="74" fontSize="12" fill="currentColor">
           200
         </text>
@@ -169,7 +172,7 @@ export function LensRayExample() {
         <path
           d="M60 35 H150 L210 115 M60 35 L210 101.67"
           fill="none"
-          stroke="#10b981"
+          stroke="var(--ui-good)"
           strokeWidth="2"
         />
         <circle cx="120" cy="75" r="3" fill="currentColor" />

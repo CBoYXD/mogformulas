@@ -114,6 +114,17 @@ export function Explain({
               <FitFormula latex={lesson.rule} displayMode />
             </div>
           )}
+        </div>
+        {!example && lesson.diagram && (
+          <aside className="cr-lab" aria-label="Інтерактивна модель">
+            <h2>
+              <PlayCircle size={16} />
+              Спробуйте
+            </h2>
+            <Lab diagram={lesson.diagram} lessonId={lesson.id} />
+          </aside>
+        )}
+        <div className="cr-flow">
           {!example && level > 0 && <h2 className="cr-subtitle">Як це працює</h2>}
           {(example || level > 0) && (
             <Steps all={!example && level === 2} steps={example ? lesson.example : lesson.why} />
@@ -132,15 +143,6 @@ export function Explain({
             </p>
           )}
         </div>
-        {!example && lesson.diagram && (
-          <aside className="cr-lab" aria-label="Інтерактивна модель">
-            <h2>
-              <PlayCircle size={16} />
-              Спробуйте
-            </h2>
-            <Lab diagram={lesson.diagram} lessonId={lesson.id} />
-          </aside>
-        )}
       </div>
       {drill && (
         <details className="cr-exercise">

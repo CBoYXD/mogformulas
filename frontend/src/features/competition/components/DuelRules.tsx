@@ -1,40 +1,35 @@
-import { Compass } from 'lucide-react';
+import { Compass, Swords } from 'lucide-react';
 import { formatRules } from '../engine/formats';
-import type { BattleFormat } from '../../../types/battle';
 import type { RankedProps } from './RankedProps';
-import { FormatPicker } from './FormatPicker';
+import { FormatPicker, type FormatSelection } from './FormatPicker';
 
-interface Props extends Pick<RankedProps, 'onOpenTutorial'> {
-  searching: boolean;
-  format: BattleFormat;
-  setFormat: (key: BattleFormat) => void;
+interface Props extends FormatSelection {
+  title: string;
+  onOpenTutorial?: RankedProps['onOpenTutorial'];
+  searching?: boolean;
 }
 
-export function DuelRules({ onOpenTutorial, searching, format, setFormat }: Props) {
+export function DuelRules({ title, onOpenTutorial, searching, format, setFormat }: Props) {
   return (
-    <div className="space-y-6 lg:col-span-7">
-      <section aria-labelledby="duels-format-heading">
-        <h2 id="duels-format-heading" className="ui-heading mb-3 text-xl">
-          Формат рейтингової дуелі
-        </h2>
-        <FormatPicker value={format} onChange={setFormat} disabled={searching} />
-        <p className="mt-3.5 text-sm text-ink-2" aria-live="polite">
-          {formatRules(format)}
-        </p>
-      </section>
-
-      <section className="flex flex-wrap items-center gap-3 border-t border-hair pt-4">
-        <span className="text-sm text-ink-2">Самостійне тренування</span>
+    <section className="cp-block cp-setup-format">
+      <h2 className="ui-heading flex items-center gap-2 text-base">
+        <Swords size={17} aria-hidden="true" /> {title}
+      </h2>
+      <FormatPicker compact value={format} onChange={setFormat} disabled={searching} />
+      <p className="cp-note" aria-live="polite">
+        {formatRules(format)}
+      </p>
+      {onOpenTutorial && (
         <button
           type="button"
           data-testid="open-tutorial-btn"
           onClick={() => onOpenTutorial('classic')}
-          className="ui-btn ui-btn-secondary text-sm"
+          className="ui-link self-start text-sm"
         >
-          <Compass className="h-3.5 w-3.5 text-mark" aria-hidden="true" />
+          <Compass size={16} aria-hidden="true" />
           Повторити формули
         </button>
-      </section>
-    </div>
+      )}
+    </section>
   );
 }

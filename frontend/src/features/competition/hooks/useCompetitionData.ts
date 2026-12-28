@@ -4,7 +4,7 @@ import { useCompetition } from './useCompetition';
 import type { Comparison } from '../../../types/competition';
 
 type Reader<T> = (signal: AbortSignal) => Promise<T>;
-type Result<T> = { read: Reader<T>; revision: number } & (
+type Result<T> = { read: Reader<T>; revision: number; refreshKey?: string } & (
   { data: T; error?: undefined } | { error: string; data?: undefined }
 );
 export interface RequestState<T> {
@@ -21,7 +21,11 @@ function errorText(error: unknown) {
 }
 
 /** A new account or selected opponent never inherits a stale response from another request. */
-export function useCompetitionData<T>(read: Reader<T>, enabled = true): RequestState<T> {
+export function useCompetitionData<T>(
+  read: Reader<T>,
+  enabled = true,
+  refreshKey?: string,
+): RequestState<T> {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<Result<T>>();
   useEffect(() => {
@@ -29,31 +33,33 @@ export function useCompetitionData<T>(read: Reader<T>, enabled = true): RequestS
     const controller = new AbortController();
     read(controller.signal).then(
       (data) => {
-        if (!controller.signal.aborted) setResult({ read, revision, data });
+        if (!controller.signal.aborted) setResult({ read, revision, refreshKey, data });
       },
       (error) => {
-        if (!controller.signal.aborted) setResult({ read, revision, error: errorText(error) });
+        if (!controller.signal.aborted)
+          setResult({ read, revision, refreshKey, error: errorText(error) });
       },
     );
     return () => controller.abort();
-  }, [read, revision, enabled]);
+  }, [read, revision, enabled, refreshKey]);
   const refresh = useCallback(() => setRevision((n) => n + 1), []);
   const current = result?.read === read ? result : undefined;
   return {
     data: current?.data,
     error: current?.error,
-    busy: current?.revision !== revision,
+    busy: current?.revision !== revision || current.refreshKey !== refreshKey,
     refresh,
   };
 }
 
-export function useComparison(uid: string): RequestState<Comparison> {
+export function useComparison(uid: string, weakFormulaIds: string[]): RequestState<Comparison> {
   const competition = useCompetition();
   const read = useCallback(
     (signal: AbortSignal) => competition.compare(signal, uid),
     [competition, uid],
   );
-  return useCompetitionData(read);
+  // Refresh mutual weaknesses in place, keeping this opponent's scores on screen.
+  return useCompetitionData(read, true, weakFormulaIds.join(','));
 }
 
 export function useChange(refresh: () => void) {

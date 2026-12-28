@@ -1,19 +1,21 @@
 import { Calculator, CheckSquare, ChevronRight, Square } from 'lucide-react';
-import { CORE_FORMULAS } from '../../../data/curatedCatalog';
+import { CourseSketch } from '../../../components/courses/CourseSketch';
 import { getTopicMastery } from '../../../engine/srs';
 import { MasteryMeter } from '../../../components/MasteryMeter';
 import type { TopicSection } from '../../../types/curriculum';
-import { pluralFormulas, topicCards, type Branch } from '../engine/catalog';
+import { pluralFormulas, topicCards, type Branch, type GradeFilter } from '../engine/catalog';
 import type { CurriculumViewProps } from '../types';
 
 type Props = Pick<CurriculumViewProps, 'onStartWithTopics' | 'srs' | 'onChangeSelectedTopics'> & {
   selectedSet: ReadonlySet<string>;
   branches: Branch[];
+  grade: GradeFilter;
   onOpen: (topic: TopicSection) => void;
 };
 
 export function TopicIndex({
   branches,
+  grade,
   selectedSet,
   onChangeSelectedTopics,
   onStartWithTopics,
@@ -29,9 +31,9 @@ export function TopicIndex({
   return (
     <div className="mt-7 space-y-8">
       {branches.map((group) => (
-        <section key={group.branch}>
-          <div className="mb-3.5 flex flex-wrap items-end justify-between gap-x-3 border-b border-hair pb-2">
-            <h2 className="ui-heading text-xl">{group.branch}</h2>
+        <section key={group.branch} className="lib-branch">
+          <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-3 border-b border-hair pb-2">
+            <h2 className="ui-heading text-lg">{group.branch}</h2>
             <span className="ui-label">
               {group.subject === 'math' ? 'Математика' : 'Фізика'} · {group.topics.length}{' '}
               {group.topics.length === 1
@@ -42,17 +44,24 @@ export function TopicIndex({
             </span>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            className="lib-topics grid gap-3"
+            data-subject={group.subject}
+            data-count={group.topics.length}
+          >
             {group.topics.map((topic) => {
-              const count = topicCards(topic.id).length;
-              const mastery = getTopicMastery(topic.id, CORE_FORMULAS, srs);
+              const cards = topicCards(topic.id, grade);
+              const count = cards.length;
+              const mastery = getTopicMastery(topic.id, cards, srs);
               const isChecked = selectedSet.has(topic.id);
 
               return (
                 <div
                   key={topic.id}
-                  className={`ui-card flex min-w-0 flex-col justify-between p-4 transition-colors ${
-                    isChecked ? 'border-ink/50 bg-sheet-2' : 'hover:border-line'
+                  className={`ui-card min-w-0 p-4 ${
+                    isChecked
+                      ? 'border-transparent bg-[color-mix(in_srgb,var(--ui-brand)_22%,var(--ui-sheet))]'
+                      : ''
                   }`}
                 >
                   <div>
@@ -60,12 +69,12 @@ export function TopicIndex({
                       type="button"
                       onClick={() => toggleTopic(topic.id)}
                       aria-pressed={isChecked}
-                      aria-label={`Обрати тему ${topic.title}`}
                       className="flex min-h-10 w-full cursor-pointer items-start gap-2.5 text-left"
                     >
+                      <span className="sr-only">Обрати тему </span>
                       {isChecked ? (
                         <CheckSquare
-                          className="mt-0.5 h-4 w-4 shrink-0 text-ink"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-mark"
                           aria-hidden="true"
                         />
                       ) : (
@@ -73,16 +82,18 @@ export function TopicIndex({
                       )}
                       <span>
                         <span className="ui-heading block text-base text-ink">{topic.title}</span>
-                        <span className="mt-0.5 block text-xs text-ink-3">
-                          {topic.grades} · {count} {pluralFormulas(count)}
+                        <span className="mt-0.5 block text-xs text-ink-2">
+                          {grade === 'all' ? topic.grades : grade + ' кл.'} · {count}{' '}
+                          {pluralFormulas(count)}
                         </span>
                       </span>
+                      <CourseSketch topic={topic.id} />
                     </button>
 
                     <p className="mt-2.5 text-sm text-pretty text-ink-2">{topic.description}</p>
                   </div>
 
-                  <div className="mt-4 space-y-2.5">
+                  <div className="space-y-2.5">
                     <MasteryMeter percent={mastery} />
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hair pt-2.5">

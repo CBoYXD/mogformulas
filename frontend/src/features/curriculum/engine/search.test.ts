@@ -1,3 +1,4 @@
+import { notationMatcher } from '../../../engine/notationSearch';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CORE_FORMULAS } from '../../../data/curatedCatalog';
@@ -57,4 +58,14 @@ test('every selectable grade branch opens a nonempty matching deck and only the 
   assert.ok(topicConcepts('phy-kin', 7).some((item) => item.id === 'motion-graphs'));
   assert.ok(!topicConcepts('phy-kin', 8).some((item) => item.id === 'motion-graphs'));
   assert.deepEqual(topicCards('removed-course'), []);
+});
+
+test('printed symbols and compact math find the same formulas as LaTeX', () => {
+  const ids = (query: string) =>
+    searchFormulas(CORE_FORMULAS, query, 'all', 'all').map((card) => card.id);
+  assert.ok(ids('cos 2α').includes('m-trig-a8'));
+  assert.deepEqual(ids('cos 2α'), ids('\\cos 2\\alpha'));
+  assert.ok(ids('cos²α − sin²α').includes('m-trig-a8'));
+  assert.ok(ids('I = U/R').length > 0);
+  assert.equal(notationMatcher('\\')('\\alpha'), false);
 });

@@ -1,7 +1,6 @@
 """Unit tests for assistant server auth, server vs BYOK quota, and upstream failure handling."""
 
 import json
-from collections import OrderedDict
 from dataclasses import dataclass
 
 import httpx
@@ -48,7 +47,6 @@ def assistant_app(monkeypatch: pytest.MonkeyPatch) -> FastAPI:
     ):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv('ENVIRONMENT', 'local')
-    monkeypatch.setattr(sessions, '_reply_cache', OrderedDict())
     monkeypatch.setattr(sessions, '_daily_usage', {})
     get_settings.cache_clear()
 
@@ -96,6 +94,24 @@ def stub_openai(
 
     monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', transport)
     return calls
+
+
+async def test_hosted_setup_checks_credentials_and_normalizes_gemini_model_names(
+    assistant_app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv('MOG_TUTOR_PROVIDER', 'gemini')
+    monkeypatch.setenv('MOG_TUTOR_API_KEY', 'short')
+    monkeypatch.setenv('MOG_TUTOR_MODEL', 'models/gemini-test')
+    async with make_tab(assistant_app) as tab:
+        tab.cookies.set(SESSION_COOKIE, 'valid-token')
+        assert (await tab.post('availability')).json() == {'personal': True, 'server': False}
+        assert (await tab.post('connect-server')).status_code == 403
+        monkeypatch.setenv('MOG_TUTOR_API_KEY', KEY)
+        connected = await tab.post('connect-server')
+        assert connected.status_code == 200
+        assert connected.json()['models'] == ['gemini-test']
+        monkeypatch.setenv('MOG_TUTOR_MODEL', 'models/')
+        assert (await tab.post('availability')).json()['server'] is False
 
 
 async def test_connect_server_requires_authenticated_user(

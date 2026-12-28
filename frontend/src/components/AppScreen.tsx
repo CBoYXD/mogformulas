@@ -1,5 +1,5 @@
 import { lazy, useEffect, useMemo, useRef } from 'react';
-import { BookOpen, Gamepad2, GraduationCap } from 'lucide-react';
+import { LearnNav } from './TopNav';
 import type { DuelPage } from '../types/battle';
 import { usePlayer } from '../context/PlayerContext';
 import type { Workspace } from '../hooks/useWorkspace';
@@ -29,12 +29,6 @@ const GamesView = lazy(() => import('./games/GamesView').then((m) => ({ default:
 const ProgressArea = lazy(() =>
   import('./progress/ProgressArea').then((m) => ({ default: m.ProgressArea })),
 );
-
-const LEARN_TABS = [
-  { id: 'courses', label: 'Курси', icon: GraduationCap },
-  { id: 'curriculum', label: 'Довідник', icon: BookOpen },
-  { id: 'games', label: 'Тренування', icon: Gamepad2 },
-] as const;
 
 export interface JoinCodeRefs {
   joinedCode: string | null;
@@ -204,32 +198,18 @@ export function AppScreen({ workspace }: { workspace: Workspace }) {
   }
 
   const learnNav = (
-    <div className="learn-subnav-wrap">
-      <nav aria-label="Розділи навчання" className="learn-subnav">
-        {LEARN_TABS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            data-testid={`learn-tab-${id}`}
-            aria-current={activeTab === id ? 'page' : undefined}
-            onClick={() => navigate(id)}
-          >
-            <Icon size={16} aria-hidden="true" />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
-    </div>
+    <LearnNav activeTab={workspace.selection.tab} onSelectTab={workspace.selectTab} />
   );
 
   switch (activeTab) {
     case 'courses':
       return (
         <>
-          {!route.position && learnNav}
+          {learnNav}
           <CoursesView
             playerId={playerId}
-            key={playerId + '-' + navigationId}
+            key={playerId}
+            navigationId={navigationId}
             position={route.position}
             onPosition={updateLesson}
             topicId={route.topicId}
@@ -329,6 +309,7 @@ export function AppScreen({ workspace }: { workspace: Workspace }) {
           onCourse={openCourse}
           onReview={reviewBattle}
           onOpenRoom={() => openDuelPage('play')}
+          onBots={() => openDuelPage('unranked')}
         />
       );
     case 'duels':
@@ -383,6 +364,13 @@ export function AppScreen({ workspace }: { workspace: Workspace }) {
             blocked={inMatch || !!battleSocket.queue}
           />
         );
-      return <LeaderboardView onMinute={openMinute} profile={profile} onSignIn={openSignIn} />;
+      return (
+        <LeaderboardView
+          onDuel={() => openDuelPage('online')}
+          onMinute={openMinute}
+          profile={profile}
+          onSignIn={openSignIn}
+        />
+      );
   }
 }

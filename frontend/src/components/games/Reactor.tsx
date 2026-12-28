@@ -174,7 +174,7 @@ export function Reactor({ seed, level, onRecord, grant, onExit, onReplay }: RunP
               <p>{task.formula}</p>
               <p>{task.explanation}</p>
               {!done && (
-                <button type="button" className="ui-btn ui-btn-primary" onClick={advance}>
+                <button type="button" className="ui-btn ui-btn-gold" onClick={advance}>
                   {outcome ? 'Наступний модуль' : 'Повторити з іншими даними'}
                   <ArrowRight size={16} />
                 </button>
