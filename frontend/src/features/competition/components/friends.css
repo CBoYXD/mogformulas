@@ -1,0 +1,231 @@
+/* The comparison, the list and the editor have very different intrinsic heights.
+   Use the available width of the lobby, including when the rail is visible. */
+.cp-friends {
+  --friends-gap: clamp(0.875rem, 1.6cqi, 1.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--friends-gap);
+}
+.cp-friends > * {
+  min-width: 0;
+}
+.cp-friends > .cp-banner {
+  padding: clamp(1rem, 2.1cqi, 1.625rem);
+  grid-template-columns: minmax(0, 1fr) 32%;
+  gap: 0.75rem;
+}
+.cp-friends > .cp-banner h2 {
+  font-size: clamp(1.0625rem, 1.85cqi, 1.375rem);
+}
+.cp-friends > .cp-banner p {
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+.cp-friends > .cp-banner > svg {
+  grid-row: auto;
+}
+.cp-friend-title,
+.cp-count {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 630;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+.cp-friend-title svg {
+  flex-shrink: 0;
+  color: var(--ui-mark);
+}
+.cp-count {
+  font-size: 0.9375rem;
+}
+.cp-count > span,
+.cp-total {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  padding-inline: 0.42rem;
+  line-height: 1.4rem;
+  min-width: 1.4rem;
+  text-align: center;
+  border-radius: 2rem;
+  background: var(--ui-sheet-2);
+  color: var(--ui-ink-2);
+}
+.cp-peers form {
+  gap: 0.8rem;
+}
+.cp-peers .ui-btn:disabled {
+  color: var(--ui-ink-2);
+  background: var(--ui-sheet-2);
+  border-color: var(--ui-edge);
+  opacity: 1;
+}
+.cp-contacts-scroll {
+  border-top: 1px solid var(--ui-hair);
+  padding-top: 1rem;
+  overflow-y: auto;
+  max-height: 20rem;
+  flex: 1;
+}
+.cp-contacts {
+  flex: 1;
+  gap: 0.625rem;
+}
+.cp-no-friends {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding-block: 0.75rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.cp-no-friends svg {
+  color: var(--ui-ink-3);
+}
+.cp-no-friends p {
+  max-width: 20rem;
+}
+.cp-weak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 1rem;
+}
+.cp-weak > div {
+  flex: 1 1 16rem;
+}
+.cp-weak p {
+  margin-top: 0.5rem;
+  max-width: 36rem;
+  text-wrap: pretty;
+}
+.cp-weak .ui-btn {
+  font-size: 0.875rem;
+}
+.cp-weak-editor {
+  grid-column: 1/-1;
+  scroll-margin-block-start: 1rem;
+}
+.cp-weak-editor:focus {
+  outline: none;
+}
+.cp-scores {
+  justify-content: space-between;
+}
+.cp-scores .cp-streaks {
+  margin-bottom: 0;
+}
+.cp-encounters,
+.cp-topics {
+  gap: 0.75rem;
+}
+.cp-encounters .cp-history {
+  max-height: 14rem;
+}
+.cp-topics .cp-accuracy-table {
+  flex: 1;
+  display: grid;
+}
+.cp-topics .cp-accuracy:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.cp-topics .cp-track > span {
+  transition: width 340ms var(--ui-ease);
+}
+.cp-topics .cp-result:last-child .cp-track > span {
+  background: var(--ui-iris);
+}
+.cp-friends .cp-formula > span:first-child {
+  gap: 0.65rem;
+}
+.cp-friends .cp-formula-grid {
+  grid-auto-rows: 1fr;
+}
+@container (width >= 44rem) {
+  .cp-friends {
+    grid-template-columns: minmax(21.25rem, 2fr) minmax(0, 3fr);
+    grid-template-areas:
+      'list intro'
+      'list weak';
+  }
+  .cp-friends[data-paired='true'] {
+    grid-template-areas:
+      'list scores'
+      'weak topics'
+      'history topics';
+  }
+  .cp-friends:has(> .cp-rival-status) {
+    grid-template-areas:
+      'list scores'
+      'list weak';
+  }
+  .cp-peers {
+    grid-area: list;
+  }
+  .cp-friends > .cp-banner {
+    grid-area: intro;
+  }
+  .cp-weak {
+    grid-area: weak;
+  }
+  .cp-rival-status,
+  .cp-scores {
+    grid-area: scores;
+  }
+  .cp-encounters {
+    grid-area: history;
+  }
+  .cp-topics {
+    grid-area: topics;
+  }
+  .cp-shared {
+    grid-column: 1/-1;
+  }
+}
+@media (width < 56rem) {
+  .cp-weak-editor,
+  .cp-weak .ui-btn {
+    scroll-margin-block: 4.5rem;
+  }
+}
+@container (width < 29rem) {
+  .cp-friends > .cp-banner {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .cp-friends > .cp-banner > svg {
+    grid-row: 1;
+    max-width: 9rem;
+  }
+  .cp-no-friends {
+    flex-direction: row;
+    text-align: left;
+    justify-content: flex-start;
+    padding-block: 0;
+    gap: 0.875rem;
+    text-wrap: pretty;
+  }
+  .cp-no-friends svg {
+    flex-shrink: 0;
+  }
+  .cp-weak .ui-btn {
+    width: 100%;
+  }
+}
+@container (width < 22rem) {
+  .cp-peers .cp-inline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cp-scores > .cp-row > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

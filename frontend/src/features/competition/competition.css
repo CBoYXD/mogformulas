@@ -1,6 +1,7 @@
 /* Layout shared by the duel lobby, standings and friend comparisons. */
 .cp-lobby {
   --cp-active: var(--ui-pick);
+  container-name: lobby;
   overflow-wrap: anywhere;
   container-type: inline-size;
 }
@@ -294,9 +295,6 @@
   gap: 1.25rem;
   align-items: start;
 }
-.cp-friends {
-  grid-template-columns: minmax(21.5rem, 1fr) minmax(0, 1.8fr);
-}
 .cp-custom aside {
   position: sticky;
   top: 1.5rem;
@@ -562,11 +560,6 @@
     grid-template-columns: 1.2fr 1fr 1fr;
   }
 }
-.cp-subsection {
-  padding: 1rem;
-  border-radius: var(--ui-radius);
-  background: var(--ui-well);
-}
 .cp-history {
   max-height: 23rem;
   overflow-y: auto;
@@ -682,5 +675,183 @@
   .cp-roster .cp-card > .cp-card-note {
     font-size: 0.75rem;
     flex-wrap: wrap;
+  }
+}
+
+/* Room setup uses the same card boundaries for ranked games and invitations. */
+.cp-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.875rem, 1.6cqi, 1.25rem);
+}
+.cp-setup > * {
+  min-width: 0;
+}
+.cp-setup .cp-block,
+.cp-bot-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: center;
+}
+.cp-setup-format .cp-card {
+  background: var(--ui-well);
+}
+.cp-setup .ui-heading > svg {
+  color: var(--ui-mark);
+}
+.cp-setup .cp-setup-format,
+.cp-setup .cp-setup-level,
+.cp-setup .cp-setup-topics,
+.cp-setup .cp-setup-start {
+  container-type: inline-size;
+}
+.cp-setup-format .ui-link {
+  color: var(--ui-mark);
+}
+.cp-setup-format .ui-link:hover {
+  color: var(--ui-ink);
+}
+.cp-setup .cp-setup-format,
+.cp-setup .cp-setup-level {
+  justify-content: space-between;
+}
+.cp-setup-topics fieldset {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.cp-setup-topics fieldset > div {
+  flex: 1;
+  grid-auto-rows: 1fr;
+}
+.cp-setup-topics .ui-choice {
+  text-align: left;
+}
+.cp-setup-start form .ui-btn {
+  align-self: stretch;
+}
+.cp-bot-list {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.cp-bot-list .cp-roster {
+  flex: 1;
+  grid-auto-rows: 1fr;
+}
+.cp-bot-identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background:
+    radial-gradient(
+      ellipse 55% 110% at 10% 50%,
+      color-mix(in srgb, var(--bot-color) 13%, transparent),
+      transparent
+    ),
+    var(--ui-well);
+  border: 1px solid var(--ui-hair);
+  border-radius: var(--ui-radius);
+}
+@container lobby (width >= 45rem) {
+  .cp-setup {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    grid-template-areas: 'format level' 'topics start';
+  }
+  .cp-bot-setup {
+    grid-template-areas: 'format topics' 'bots start';
+  }
+  .cp-setup-format {
+    grid-area: format;
+  }
+  .cp-setup-level {
+    grid-area: level;
+  }
+  .cp-setup-topics {
+    grid-area: topics;
+  }
+  .cp-setup-start {
+    grid-area: start;
+  }
+  .cp-bot-list {
+    grid-area: bots;
+  }
+  .cp-bot-setup .cp-setup-format .cp-formats {
+    flex: 1;
+  }
+  .cp-setup-format .cp-card {
+    justify-content: center;
+  }
+  .cp-bot-setup .cp-setup-start {
+    align-items: stretch;
+  }
+  .cp-bot-choice,
+  .cp-bot-identity {
+    flex: 1;
+  }
+}
+@container (width >= 35rem) {
+  .cp-bot-list .cp-roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (width < 36rem) {
+  .cp-setup-format .cp-card {
+    padding-inline: 0.625rem;
+    gap: 0.4rem;
+  }
+  .cp-setup-format .cp-card > span:first-child {
+    gap: 0.35rem;
+    font-size: 0.9rem;
+  }
+}
+@container (width < 26rem) {
+  .cp-setup-format .cp-card {
+    padding-inline: 0.3rem;
+    align-items: center;
+    text-align: center;
+    font-size: 0.8rem;
+  }
+  .cp-setup-format .cp-card > span:first-child {
+    flex-direction: column;
+  }
+  .cp-setup-format .cp-card-note {
+    font-size: 0.75rem;
+  }
+}
+@container (width >= 20rem) {
+  .cp-setup-start form .ui-btn {
+    align-self: end;
+  }
+}
+
+@container (width < 20rem) {
+  .cp-bot-identity {
+    padding: 0.875rem;
+    gap: 0.625rem;
+  }
+  .cp-bot-identity .cp-portrait {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+  .cp-setup-topics .ui-choice {
+    text-align: center;
+    justify-content: center;
+    padding-inline: 0.25rem;
+    font-size: 0.813rem;
+  }
+}
+@container (width >= 35rem) and (width < 39rem) {
+  .cp-roster .cp-portrait {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .cp-roster .cp-rival {
+    gap: 0.5rem;
+  }
+  .cp-roster .cp-card {
+    padding-inline: 0.75rem;
   }
 }

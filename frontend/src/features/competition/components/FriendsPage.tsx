@@ -1,4 +1,4 @@
-import { RefreshCw, Swords } from 'lucide-react';
+import { Swords } from 'lucide-react';
 import type { RoomSettings } from '../../../types/battle';
 import type { Comparison } from '../../../types/competition';
 import type { SrsMap } from '../../../types/curriculum';
@@ -7,9 +7,11 @@ import { FORMULA_MAP } from '../../../data/formulas';
 import { useComparison, useCompetitionData } from '../hooks/useCompetitionData';
 import { ReadPanel } from './Feedback';
 import { ComparisonPanel } from './ComparisonPanel';
+import { CompetitionBanner } from './CompetitionBanner';
 import { PeerList } from './PeerList';
 import { RoomRules } from './RoomRules';
 import { Weaknesses } from './Weaknesses';
+import './friends.css';
 
 interface Props {
   uid?: string;
@@ -29,21 +31,20 @@ function SharedRoom({ data, create, live, onCourse, onReview }: PairProps & { da
   const ids = data.commonFormulaIds;
   const state = useCompetitionData(competition.catalog, ids.length > 0);
   return (
-    <section className="cp-stack cp-subsection">
+    <section className="cp-stack cp-block cp-shared">
       <h3 className="ui-heading flex items-center gap-2 text-base">
         <Swords size={18} className="text-ink-2" />
         Дуель на слабких місцях
       </h3>
-      <p className="cp-note">
-        Сервер підбирає завдання, складні для вас обох. Він враховує останні п’ять спроб кожної
-        формули в дуелях і ваші збережені списки.
-      </p>
       {!ids.length ? (
         <p className="cp-note">
-          Поки немає спільних складних формул. Збережіть свої списки нижче й оновіть порівняння.
+          Поки немає спільних складних формул. Збережіть свої списки й оновіть порівняння.
         </p>
       ) : (
         <>
+          <p className="cp-note">
+            Добірка враховує ваші списки й останні п’ять спроб для кожної формули в дуелях.
+          </p>
           <details>
             <summary className="cp-note cursor-pointer">Спільних формул · {ids.length}</summary>
             <ul className="py-2">
@@ -87,18 +88,28 @@ function SharedRoom({ data, create, live, onCourse, onReview }: PairProps & { da
   );
 }
 
-function Rival({ id, onChallenge, ...props }: PairProps & { id: string }) {
-  const state = useComparison(id);
+function Rival({
+  id,
+  weakFormulaIds,
+  onChallenge,
+  ...props
+}: PairProps & { id: string; weakFormulaIds: string[] }) {
+  const state = useComparison(id, weakFormulaIds);
+  if (!state.data)
+    return (
+      <div className="cp-block cp-rival-status">
+        <ReadPanel state={state}>{() => null}</ReadPanel>
+      </div>
+    );
   return (
-    <ReadPanel state={state}>
-      {(data) => (
-        <div className="cp-stack">
-          <ComparisonPanel data={data} refresh={state.refresh} onChallenge={onChallenge}>
-            <SharedRoom data={data} {...props} />
-          </ComparisonPanel>
-        </div>
-      )}
-    </ReadPanel>
+    <ComparisonPanel
+      data={state.data}
+      refresh={state.refresh}
+      busy={state.busy}
+      onChallenge={props.live ? onChallenge : undefined}
+    >
+      <SharedRoom data={state.data} {...props} />
+    </ComparisonPanel>
   );
 }
 
@@ -107,44 +118,35 @@ export function FriendsPage({ uid, select, srs, ...props }: Props) {
   const state = useCompetitionData(competition.friends);
   const selected = state.data?.friends.find((peer) => peer.uid === uid) ?? state.data?.friends[0];
   return (
-    <section className="cp-stack">
-      <div className="cp-row">
-        <h2 className="ui-heading text-lg">Друзі та порівняння</h2>
-        <button
-          type="button"
-          className="ui-link text-sm"
-          disabled={state.busy}
-          onClick={state.refresh}
-        >
-          <RefreshCw size={15} />
-          Оновити запити
-        </button>
-      </div>
-      <ReadPanel state={state}>
-        {(data) => (
-          <div className="cp-stack">
-            <div className="cp-columns cp-friends">
-              <PeerList data={data} select={select} selected={selected} refresh={state.refresh} />
-              {selected ? (
-                <Rival
-                  key={selected.uid + data.weakFormulaIds.join(',')}
-                  id={selected.uid}
-                  {...props}
-                />
-              ) : (
-                <div className="cp-empty cp-block">
-                  <h3 className="ui-heading text-base">Порівняйте сильні сторони</h3>
-                  <p className="cp-note">
-                    Додайте друга за логіном, щоб порівняти точність за темами й серії перемог. Для
-                    дуелі на слабких місцях збережіть свій список формул.
-                  </p>
-                </div>
-              )}
-            </div>
-            <Weaknesses srs={srs} published={data.weakFormulaIds} refresh={state.refresh} />
-          </div>
-        )}
-      </ReadPanel>
-    </section>
+    <ReadPanel state={state}>
+      {(data) => (
+        <div className="cp-friends" data-paired={Boolean(selected)}>
+          <PeerList
+            data={data}
+            select={select}
+            selected={selected}
+            refresh={state.refresh}
+            busy={state.busy}
+          />
+          {selected ? (
+            <Rival
+              key={selected.uid}
+              id={selected.uid}
+              weakFormulaIds={data.weakFormulaIds}
+              {...props}
+            />
+          ) : (
+            <CompetitionBanner kind="friends">
+              <h2>Порівняйте сильні сторони</h2>
+              <p>
+                Коли друг прийме запит, тут з’являться ваша точність за темами, серії перемог та
+                історія дуелей.
+              </p>
+            </CompetitionBanner>
+          )}
+          <Weaknesses srs={srs} published={data.weakFormulaIds} refresh={state.refresh} />
+        </div>
+      )}
+    </ReadPanel>
   );
 }

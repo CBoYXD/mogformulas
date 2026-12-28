@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogIn } from 'lucide-react';
+import { LogIn, Swords } from 'lucide-react';
 import type { FormatSelection } from './FormatPicker';
 import type { DuelTopic } from '../../../types/battle';
 import type { ModeDifficulty } from '../../../types/curriculum';
@@ -27,31 +27,32 @@ export function StandardDuel(props: RankedProps & FormatSelection) {
   const eloPct = effectiveEloPct(topic, difficulty);
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-12">
+    <div className="cp-setup">
       <DuelRules
+        title="Формат рейтингової дуелі"
         onOpenTutorial={props.onOpenTutorial}
         searching={searching}
         format={format}
         setFormat={setFormat}
       />
-      <aside className="ui-panel @container min-w-0 space-y-5 p-4 text-sm sm:p-5 lg:sticky lg:top-6 lg:col-span-5">
+      <RankedOptions
+        topic={topic}
+        setTopic={setTopic}
+        difficulty={difficulty}
+        setDifficulty={setDifficulty}
+        searching={searching}
+        eloPct={eloPct}
+        isBlitz={format === 'blitz'}
+      />
+
+      <aside className="cp-block cp-setup-start @container text-sm">
         {queueNotice !== null && !searching && (
           <p role="status" className="ui-notice p-3 text-ink-2">
             {QUEUE_NOTICE_TEXT[queueNotice]}
           </p>
         )}
 
-        <RankedOptions
-          topic={topic}
-          setTopic={setTopic}
-          difficulty={difficulty}
-          setDifficulty={setDifficulty}
-          searching={searching}
-          eloPct={eloPct}
-          isBlitz={format === 'blitz'}
-        />
-
-        <div className="space-y-3 border-t border-hair pt-4">
+        <div className="space-y-3">
           {!profile.isAuthenticated ? (
             <div className="space-y-3 pt-1">
               <div>
@@ -78,6 +79,10 @@ export function StandardDuel(props: RankedProps & FormatSelection) {
             </div>
           ) : (
             <div className="space-y-3">
+              <h2 className="ui-heading flex items-center gap-2 text-base">
+                <Swords size={17} aria-hidden="true" />
+                Суперник
+              </h2>
               <button
                 type="button"
                 disabled={!live}

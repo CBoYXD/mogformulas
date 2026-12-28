@@ -20,6 +20,7 @@ import { UnrankedPage } from '../features/competition/components/UnrankedPage';
 import { QueueStatus } from '../features/competition/components/QueueStatus';
 import { CustomRoom } from '../features/competition/components/CustomRoom';
 import { JoinRoom } from '../features/competition/components/JoinRoom';
+import { DuelRules } from '../features/competition/components/DuelRules';
 import { RankedOptions } from '../features/competition/components/RankedOptions';
 import { HistoryPage } from '../features/competition/components/HistoryPage';
 import {
@@ -246,27 +247,22 @@ function PlayWithFriend({
       {mode === 'custom' ? (
         <CustomRoom live={live} create={create} join={join} />
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-12">
-          <section className="ui-panel @container space-y-5 p-4 sm:p-5 lg:col-span-7">
-            <div>
-              <h2 className="ui-heading mb-3 text-base">Формат кімнати</h2>
-              <FormatPicker compact value={format} onChange={setFormat} />
-              <p className="mt-3 text-sm text-ink-2">{formatRules(format)}</p>
-            </div>
-
-            <RankedOptions
-              topic={topic}
-              setTopic={setTopic}
-              difficulty={difficulty}
-              setDifficulty={setDifficulty}
-              searching={false}
-              eloPct={effectiveEloPct(topic, difficulty)}
-              isBlitz={format === 'blitz'}
-            />
-          </section>
-
-          <aside className="ui-panel @container space-y-4 p-4 sm:p-5 lg:col-span-5">
-            <h2 className="ui-heading text-base">Створити або приєднатися</h2>
+        <div className="cp-setup">
+          <DuelRules title="Формат кімнати" format={format} setFormat={setFormat} />
+          <RankedOptions
+            topic={topic}
+            setTopic={setTopic}
+            difficulty={difficulty}
+            setDifficulty={setDifficulty}
+            searching={false}
+            eloPct={effectiveEloPct(topic, difficulty)}
+            isBlitz={format === 'blitz'}
+          />
+          <aside className="cp-block cp-setup-start @container">
+            <h2 className="ui-heading flex items-center gap-2 text-base">
+              <Users size={17} aria-hidden="true" />
+              Створити або приєднатися
+            </h2>
             <p className="text-sm text-ink-2">
               Створіть код для друга на обрану тему ({DUEL_TOPIC_META[topic].shortLabel}) або
               введіть отриманий код нижче.
