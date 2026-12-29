@@ -1,241 +1,136 @@
 import { memo, useId } from 'react';
+import { arc, polar } from './angleGeometry';
+import { segmentPath } from './labUi';
 
-function polar(angle: number, radius: number) {
-  const radians = (angle * Math.PI) / 180;
-  return { x: radius * Math.cos(radians), y: -radius * Math.sin(radians) };
-}
-
-const ticks = Array.from({ length: 120 }, (_, i) => {
-  const start = polar(i * 3, 89);
-  const end = polar(i * 3, i % 5 ? 91 : 95);
-  return (
-    'M' +
-    start.x.toFixed(2) +
-    ' ' +
-    start.y.toFixed(2) +
-    'L' +
-    end.x.toFixed(2) +
-    ' ' +
-    end.y.toFixed(2)
-  );
-}).join('');
+type Sample = { t: number };
+const radius = 92;
+const paper = 'var(--back)';
+const ink = 'var(--ink)';
 
 const Dial = memo(function Dial() {
   return (
     <>
-      <g stroke="currentColor" strokeWidth=".8" opacity=".58">
-        <circle r="109" strokeDasharray="2 5" />
-        <circle r="66" strokeDasharray="2 4" />
-        <path d="M-139 0H131m-5 -3 5 3-5 3M0 117V-115m-3 5 3-5 3 5" />
-        <path d={ticks} />
-        <path d="M-85.5 -4V4 M85.5 -4V4 M-4 85.5H4 M-4 -85.5H4" />
+      <g stroke="currentColor" strokeWidth="1.15" strokeOpacity=".48">
+        {Array.from({ length: 15 }, (_, i) => (
+          <ellipse key={i} rx={radius} ry="51" transform={`rotate(${i * 12})`} />
+        ))}
       </g>
-      <circle r="85.5" stroke="currentColor" strokeWidth="1.3" opacity=".84" />
-      <g className="feature-notation" fill="currentColor" opacity=".85">
-        <text x="124" y="-9">
-          x
-        </text>
-
-        <text x="-16" y="17">
-          0
-        </text>
+      <g stroke={ink} strokeWidth="1.5" strokeOpacity=".65" strokeLinejoin="round">
+        <circle r={radius} />
+        <path d="M-120 0H122m-7-4 7 4-7 4 M0 106V-102m-4 7 4-7 4 7" />
       </g>
     </>
   );
 });
 
-function DoubleAngle({ angle }: { angle: number }) {
-  const id = useId();
-  const arc = (r: number, sweep: number) => {
-    const { x, y } = polar(sweep, r);
-    return 'M' + r + ' 0A' + r + ' ' + r + ' 0 0 0 ' + x + ' ' + y;
-  };
+export function AnglePreview({ t }: Sample) {
+  const angle = 40 + t * 35;
   return (
-    <svg viewBox="-145 -126 290 252" fill="none" aria-hidden="true" className="feature-dial">
-      <defs>
-        <radialGradient id={id + '-fill'}>
-          <stop stopColor="#ffb232" stopOpacity=".04" />
-          <stop offset=".72" stopColor="#ff7e12" stopOpacity=".13" />
-          <stop offset="1" stopColor="#ff8f1f" stopOpacity=".53" />
-        </radialGradient>
-        <radialGradient id={id + '-star'}>
-          <stop stopColor="#ffdc6a" />
-          <stop offset=".24" stopColor="#ffc563" stopOpacity=".84" />
-          <stop offset="1" stopColor="#f6941a" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={id + '-tail'} x1="0" x2="1" y1="0" y2="1">
-          <stop stopColor="#ff8d21" stopOpacity=".05" />
-          <stop offset="1" stopColor="#ffb328" stopOpacity=".6" />
-        </linearGradient>
-      </defs>
+    <svg viewBox="-130 -134 264 252" fill="none" aria-hidden="true" className="feature-dial">
       <Dial />
-      {Math.abs(angle * 2 - 90) > 13 && (
-        <text x="8" y="-107" className="feature-notation" fill="currentColor">
-          y
-        </text>
-      )}
-      <path d={arc(85.5, angle * 2) + 'L0 0Z'} fill={'url(#' + id + '-fill)'} />
-      <path d={arc(85.5, angle) + 'L0 0Z'} fill={'url(#' + id + '-tail)'} />
-      <path
-        d={arc(85.5, angle * 2)}
-        stroke="#ffb440"
-        pathLength="1"
-        className="feature-glow feature-trace"
-        strokeWidth="2.4"
-      />
+      <path d={arc(radius, 2 * angle) + 'L0 0Z'} fill="var(--second)" />
+      <path d={arc(radius, angle) + 'L0 0Z'} fill="currentColor" />
+      <path d={arc(24, angle) + arc(37, 2 * angle)} stroke={paper} strokeWidth="1.8" />
+      <path d={`M0 0H${radius}`} stroke={paper} strokeWidth="2" />
       {[1, 2].map((factor) => {
         const theta = angle * factor;
-        const p = polar(theta, 85.5);
-        const label = polar(theta, 106);
-        const color = factor === 1 ? '#ffe696' : '#ff934b';
+        const p = polar(theta, radius);
+        const label = polar(theta, radius + 22);
+        const color = factor === 1 ? 'currentColor' : 'var(--second)';
         return (
-          <g key={factor}>
+          <g key={factor} fill={color} stroke={paper} strokeWidth="2.5">
+            {p.x < 0 && <path d={`M${p.x} 0V${p.y}`} strokeWidth="4" />}
             <path
-              d={'M' + p.x + ' 0 V' + p.y + ' H0'}
-              stroke={color}
-              strokeDasharray="3.5 4"
-              opacity=".74"
+              d={`M${p.x} 0V${p.y}`}
+              stroke={p.x < 0 ? color : paper}
+              strokeDasharray="4 4"
+              strokeWidth="1.6"
+              opacity=".75"
             />
-            <path d={'M0 0 L' + p.x + ' ' + p.y} stroke={color} strokeWidth="1.8" />
-            <path d={arc(factor === 1 ? 25 : 41, theta)} stroke={color} strokeWidth="1.6" />
-            <circle cx={p.x} cy={p.y} r="16" fill={'url(#' + id + '-star)'} />
-            <circle cx={p.x} cy={p.y} r="5.6" fill={color} stroke="#fff7c0" strokeWidth="1.5" />
-            <circle cx={p.x} cy="0" r="3" fill={color} />
-            <text
-              x={label.x}
-              y={label.y + 6}
-              fill="currentColor"
-              textAnchor="middle"
-              className="feature-notation feature-label"
-            >
-              {factor === 1 ? 'α' : '2α'}
+            <path d={`M0 0L${p.x} ${p.y}`} />
+            <circle cx={p.x} cy={p.y} r="6.7" />
+            <circle cx={p.x} r="3.6" strokeWidth="1.5" />
+            <text x={label.x} y={label.y + 7} className="feature-notation feature-label">
+              {factor === 2 && <tspan>2</tspan>}α
             </text>
           </g>
         );
       })}
-      <circle r="3.5" fill="currentColor" />
+      <circle r="4.8" fill={ink} stroke={paper} strokeWidth="2" />
     </svg>
   );
 }
 
-// An oblique projection of midpoint rectangles under a single smooth curve.
-const count = 14;
-const dx = 16;
-const curve = (x: number) => 27 + 123 * Math.exp(-(((x - 132) / 68) ** 2));
-const trace = Array.from({ length: 125 }, (_, i) => {
-  const x = i * 2 - 12;
-  return (i ? 'L' : 'M') + x + ' ' + (-curve(x)).toFixed(1);
-}).join('');
-const slices = Array.from({ length: count }, (_, i) => ({
-  x: i * dx,
-  y: -curve((i + 0.5) * dx),
-  tone: 0.22 + 0.48 * Math.sin(((0.5 + i) * Math.PI) / count),
-}));
-function AreaPlot({ sample }: { sample: number }) {
+// Reuse the same curve for the boundary, the contours and the moving point.
+const boundA = 38;
+const boundB = 231;
+const stripWidth = 22;
+const curveY = (x: number) => -92 - 67 * Math.cos(((x - 114) * Math.PI) / 130);
+const curve = segmentPath(0, 355, (x) => x, curveY);
+const interval = segmentPath(boundA, boundB, (x) => x, curveY);
+// Scale the coordinates instead of the stroke so the lines stay legible on phones.
+const contours = Array.from({ length: 14 }, (_, i) =>
+  segmentPath(
+    boundA,
+    boundB,
+    (x) => x,
+    (x) => (curveY(x) * (i + 1)) / 15,
+    60,
+  ),
+).join('');
+
+export function IntegralPreview({ t }: Sample) {
   const id = useId();
+  const x = boundA + stripWidth / 2 + t * (boundB - boundA - stripWidth);
   return (
-    <svg viewBox="0 0 290 252" fill="none" aria-hidden="true" className="feature-sum">
+    <svg viewBox="0 -200 290 252" fill="none" aria-hidden="true" className="feature-area">
       <defs>
-        <linearGradient id={id + '-face'} x1="0" y1="1" x2=".2" y2="0">
-          <stop stopColor="#0287a5" stopOpacity=".15" />
-          <stop offset=".58" stopColor="#0cadc9" stopOpacity=".5" />
-          <stop offset="1" stopColor="#5bf9ce" />
-        </linearGradient>
-        <linearGradient id={id + '-side'} x1="0" y1="1" x2="0" y2="0">
-          <stop stopColor="#013048" />
-          <stop offset="1" stopColor="#16b6ad" />
-        </linearGradient>
+        <clipPath id={id}>
+          <path d={interval + `V0H${boundA}Z`} />
+        </clipPath>
       </defs>
-      <g transform="translate(30 218) skewY(-7)">
-        <g stroke="currentColor" opacity=".35" strokeWidth=".8">
-          <path d="M-26 0H254m-5 -3 5 3-5 3M0 18V-191m-3 5 3-5 3 5 M0 0l-16 14 M0 0l36 -32" />
-          {Array.from({ length: 8 }, (_, i) => (
-            <path
-              key={i}
-              d={'M' + (i + 1) * 32 + ' 4v-8 M0 ' + -(i + 1) * 23 + 'H244'}
-              strokeDasharray="3 5"
-            />
-          ))}
-        </g>
-        <g className="feature-notation" fill="currentColor">
-          <text x="246" y="16">
-            x
-          </text>
-          <text x="-17" y="-177">
-            y
-          </text>
-          <text x="169" y="-173" className="feature-label">
-            f(x)
-          </text>
-        </g>
-        <path
-          d={trace}
-          transform="translate(18 -14)"
-          stroke="currentColor"
-          strokeDasharray="3 5"
-          opacity=".65"
+      <g clipPath={`url(#${id})`}>
+        <rect
+          x={boundA}
+          y="-170"
+          width={boundB - boundA}
+          height="170"
+          fill="currentColor"
+          opacity=".12"
         />
-        {slices.map(({ x, y, tone }, i) => (
-          <g key={i} transform={'translate(' + x + ' 0)'}>
-            <g className="feature-slice" style={{ animationDelay: i * 42 + 'ms' }}>
-              <path
-                d={'M0 0l17 -14v' + y + 'l-17 14Z'}
-                fill={'url(#' + id + '-side)'}
-                stroke="#36c7bd"
-                strokeWidth=".6"
-              />
-              <path
-                d={'M0 ' + y + 'h15l17 -14h-15Z'}
-                fill="#71ffdf"
-                fillOpacity={tone + 0.12}
-                stroke="#9cffe4"
-                strokeWidth=".85"
-              />
-              <path
-                d={'M0 0v' + y + 'h15V0Z'}
-                fill={'url(#' + id + '-face)'}
-                fillOpacity={tone}
-                stroke="#43e7db"
-                strokeWidth=".9"
-              />
-              <path
-                d={'M0 0v' + y + 'h15V0Z'}
-                fill="#6cffe6"
-                className="feature-scan"
-                opacity={sample === i ? 0.35 : 0}
-              />
-            </g>
-          </g>
-        ))}
-        <path
-          d={trace}
-          pathLength="1"
-          className="feature-glow feature-trace"
-          stroke="#a4ffea"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <circle
-          cx={(sample + 0.5) * dx}
-          cy={slices[sample].y}
-          r="4.5"
-          fill="#b6ffed"
-          className="feature-glow"
-          stroke="#fff"
-          strokeWidth="1.6"
+        <path d={contours} stroke="currentColor" strokeWidth="1.65" strokeOpacity=".88" />
+        <rect
+          x={x - stripWidth / 2}
+          y="-170"
+          width={stripWidth}
+          height="170"
+          fill="var(--second)"
         />
       </g>
+      <path d="M4 0H266m-7-4 7 4-7 4" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
+      {[boundA, boundB].map((v, i) => (
+        <g key={v}>
+          <path d={`M${v} 0V${curveY(v)}`} stroke="currentColor" strokeWidth="2" />
+          <circle cx={v} r="4.5" fill={ink} stroke={paper} strokeWidth="1.5" />
+          <text x={v} y="27" className="feature-notation feature-label" fill={ink}>
+            {i ? 'b' : 'a'}
+          </text>
+        </g>
+      ))}
+      <path
+        d={curve}
+        stroke={ink}
+        strokeLinecap="round"
+        strokeWidth="3.2"
+        pathLength="1"
+        className="feature-trace"
+      />
+      <circle cx={x} cy={curveY(x)} r="6.7" fill="var(--second)" stroke={paper} strokeWidth="2.5" />
+      <text x="225" y="-123" fill="currentColor" className="feature-notation feature-label">
+        f<tspan>(</tspan>x<tspan>)</tspan>
+      </text>
     </svg>
   );
-}
-
-type Sample = { t: number };
-
-export function AnglePreview({ t }: Sample) {
-  return <DoubleAngle angle={32 + t * 44} />;
-}
-export function IntegralPreview({ t }: Sample) {
-  return <AreaPlot sample={Math.round(t * (count - 1))} />;
 }
 
 // Both motion under constant gravity and an ordinary quadratic use a parabolic arc.
@@ -258,7 +153,7 @@ function Parabola({ t, flight = false }: Sample & { flight?: boolean }) {
           d="M30 198Q145 -102 260 198"
           pathLength="1"
           strokeWidth="3"
-          className="feature-glow feature-trace"
+          className="feature-trace"
         />
         <path d={`M${x} ${flight ? 198 : 108}V${y}H${flight ? 30 : 145}`} strokeDasharray="4 3" />
         {points.map((u) => (
@@ -271,7 +166,7 @@ function Parabola({ t, flight = false }: Sample & { flight?: boolean }) {
           />
         ))}
         <circle cx={x} cy={y} r="12" fill="currentColor" opacity=".26" />
-        <circle cx={x} cy={y} r="5" fill="white" strokeWidth="2.5" className="feature-glow" />
+        <circle cx={x} cy={y} r="5" fill={ink} strokeWidth="2.5" />
         {flight && (
           <path d="M30 198l33-86m-9 5 9-5 4 10" strokeWidth="2.5" strokeLinejoin="round" />
         )}
@@ -323,10 +218,10 @@ export function SquarePreview({ t }: Sample) {
           d="M0 0H176V176H0Z"
           stroke="currentColor"
           strokeWidth="2.2"
-          className="feature-glow feature-trace"
+          className="feature-trace"
           pathLength="1"
         />
-        <g textAnchor="middle" fontSize="24" fontFamily="KaTeX_Math,serif" fill="white">
+        <g textAnchor="middle" fontSize="24" fontFamily="KaTeX_Math,serif" fill={ink}>
           <text x={a / 2} y={a / 2 + 7}>
             a²
           </text>
@@ -340,7 +235,7 @@ export function SquarePreview({ t }: Sample) {
             ab
           </text>
         </g>
-        <circle cx={a} cy={a} r="5" fill="white" className="feature-glow" />
+        <circle cx={a} cy={a} r="5" fill={ink} />
       </g>
     </svg>
   );
@@ -348,7 +243,7 @@ export function SquarePreview({ t }: Sample) {
 
 export function VectorPreview({ t }: Sample) {
   const angle = 132 - 156 * t,
-    p = polar(angle, 85.5);
+    p = polar(angle, radius);
   return (
     <svg viewBox="-145 -126 290 252" fill="none" aria-hidden="true" className="feature-dial">
       <Dial />
@@ -361,14 +256,14 @@ export function VectorPreview({ t }: Sample) {
       />
       <g transform={`rotate(${-angle})`} stroke="currentColor" strokeWidth="3">
         <path
-          d="M0 0H85.5L74 -6M85.5 0 74 6"
-          className="feature-glow feature-trace"
+          d="M0 0H92L80 -6M92 0 80 6"
+          className="feature-trace"
           pathLength="1"
           strokeLinejoin="round"
         />
       </g>
       <circle cx={p.x} cy={p.y} r="11" opacity=".22" fill="currentColor" />
-      <circle cx={p.x} cy={p.y} r="4.5" fill="white" />
+      <circle cx={p.x} cy={p.y} r="4.5" fill={ink} />
       <circle r="3" fill="currentColor" />
     </svg>
   );
@@ -399,7 +294,7 @@ export function WavePreview({ t }: Sample) {
           opacity={1 - i * 0.038}
           strokeWidth={i ? 1.35 : 2.7}
           pathLength="1"
-          className={i ? 'feature-trace' : 'feature-glow feature-trace'}
+          className="feature-trace"
           style={{ animationDelay: i * 20 + 'ms' }}
         />
       ))}
@@ -426,12 +321,12 @@ export function OpticsPreview({ t }: Sample) {
           d={`M${-x} ${y} L0 0 L${104 * Math.sin(beta)} ${104 * Math.cos(beta)}`}
           pathLength="1"
           strokeWidth="3"
-          className="feature-glow feature-trace"
+          className="feature-trace"
         />
         <path d={`M0 0 L${x} ${y}`} strokeWidth="2" opacity=".68" />
       </g>
-      <circle r="5" fill="white" className="feature-glow" />
-      <circle cx={-x} cy={y} r="5" fill="white" className="feature-glow" />
+      <circle r="5" fill={ink} />
+      <circle cx={-x} cy={y} r="5" fill={ink} />
       <g fill="currentColor" className="feature-notation feature-label">
         <text x="-118" y="-12">
           n₁

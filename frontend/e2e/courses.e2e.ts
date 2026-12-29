@@ -10,6 +10,39 @@ const choose = (page: Page, text: string) =>
     .filter({ has: page.locator('annotation').filter({ hasText: text }) })
     .click();
 
+test('the featured cosine lesson keeps the circle, readings and graph on the same turn', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#courses');
+  const featured = page.getByRole('region', { name: 'Вибрані уроки' });
+  await featured.getByRole('button', { name: /Косинус подвійного кута/ }).click();
+  await expect(page).toHaveURL(/double-cos\/explain$/);
+  const circle = page.getByRole('img', { name: /Одиничне коло/ });
+  const slider = page.getByRole('slider', { name: 'Кут α' });
+  const readings = page.locator('.cr-lab .cr-readout dd');
+  await expect(readings).toHaveText(['30°', '0,866', '0,5', '60°', '0,5', '0,866']);
+
+  // Drag from the bottom of the circle to the right. Both points coincide at the end.
+  const box = await circle.boundingBox();
+  if (!box) throw new Error('The unit circle is missing');
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const radius = box.height * 0.37;
+  await page.mouse.move(x, y + radius);
+  await page.mouse.down();
+  await expect(slider).toHaveValue('270');
+  await page.mouse.move(x + radius, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(slider).toHaveValue('360');
+  await expect(circle).toHaveAttribute('aria-label', /2α дорівнює 720°/);
+  await expect(readings).toHaveText(['360°', '1', '0', '720°', '1', '0']);
+  await expect(
+    page.getByRole('img', { name: /Графіки cos α і cos 2α для кута 360°/ }),
+  ).toBeVisible();
+});
+
 test('half angles use the original quadrant and the phone keeps its direct link', async ({
   page,
 }) => {

@@ -1,5 +1,6 @@
 import { useMemo, useState, type PointerEvent } from 'react';
 import { FitFormula } from '../FitFormula';
+import { arc, polar, rad } from './angleGeometry';
 import {
   blue,
   Choices,
@@ -13,7 +14,6 @@ import {
   Slider,
 } from './labUi';
 
-const rad = (angle: number) => (angle * Math.PI) / 180;
 export function radianLabel(angle: number) {
   if (!angle) return '0';
   const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
@@ -23,8 +23,86 @@ export function radianLabel(angle: number) {
   return (n === 1 ? '' : n === -1 ? '−' : String(n)) + 'π' + (d === 1 ? '' : '/' + d);
 }
 
-const x = (a: number) => 148 + 98 * Math.cos(rad(a));
-const y = (a: number) => 123 - 98 * Math.sin(rad(a));
+const radius = 92;
+const surface = 'var(--ui-sheet)';
+const secondLabel = (ratio: number) => (ratio === 0.5 ? 'α/2' : ratio + 'α');
+
+const circleScale = (
+  <>
+    <g stroke={muted}>
+      <circle r={radius} strokeWidth="1.4" strokeOpacity=".82" />
+      <path d="M-101 0H101M0 101V-101" strokeWidth="1.2" opacity=".57" />
+      {Array.from({ length: 24 }, (_, i) =>
+        i % 6 === 0 ? null : (
+          <path key={i} d={i % 2 ? 'M90 0H93' : 'M88 0H94'} transform={`rotate(${i * 15})`} />
+        ),
+      )}
+    </g>
+    <g fill={muted} textAnchor="middle" fontSize="13">
+      <text y="-106">90°</text>
+      <text x="-122" y="4">
+        180°
+      </text>
+      <text y="115">270°</text>
+      <text x="117" y="4">
+        0°
+      </text>
+    </g>
+  </>
+);
+
+function rayLabel(angle: number, gap = 22) {
+  const { x, y } = polar(angle, radius + gap);
+  // Keep even the widest label (α/2) clear of the four bearings and SVG edges.
+  return {
+    x: (x < 0 ? -1 : 1) * Math.max(36, Math.abs(x)),
+    y: (y > 0 ? 1 : -1) * Math.max(23, Math.min(109, Math.abs(y))),
+  };
+}
+
+function AngleComparison({ angle, ratio }: { angle: number; ratio: number }) {
+  const a = angle % 360;
+  const b = (angle * ratio) % 360;
+  const first = rayLabel(a);
+  const second = rayLabel(b, ratio === 0.5 ? 30 : 24);
+  if (Math.abs(first.x - second.x) < 28 && Math.abs(first.y - second.y) < 26) {
+    const nearer = Math.abs(first.y) <= Math.abs(second.y) ? first : second;
+    nearer.y = nearer.y > 0 ? -23 : 23;
+  }
+  const rays = [
+    { degrees: a, color: gold, label: 'α', position: first, size: 24 },
+    { degrees: b, color: blue, label: secondLabel(ratio), position: second, size: 37 },
+  ];
+  // Split the disk at the two bearings so the fills never mix, even after a full turn.
+  const sectors = a <= b ? rays : [rays[1], rays[0]];
+  return (
+    <>
+      {sectors.map(({ degrees, color }, i) => {
+        const edge = arc(radius, degrees, i ? sectors[0].degrees : 0);
+        return (
+          <g key={color}>
+            <path d={edge + 'L0 0Z'} fill={color} fillOpacity=".24" />
+            <path d={edge} stroke={color} strokeWidth="3" />
+          </g>
+        );
+      })}
+      {rays.map(({ degrees, color, label, position, size }) => {
+        const { x, y } = polar(degrees, radius);
+        return (
+          <g key={color}>
+            <path d={arc(size, degrees)} stroke={color} strokeWidth="2" />
+            <path d={`M0 0L${x} ${y}`} stroke={color} strokeWidth="2.6" />
+            <path d={`M${x} 0V${y}`} stroke={color} strokeWidth="1.5" strokeDasharray="3 3" />
+            <circle cx={x} r="3.6" fill={color} stroke={surface} strokeWidth="1.2" />
+            <text className="cr-ray-label" x={position.x} y={position.y + 5} fill={color}>
+              {label}
+            </text>
+          </g>
+        );
+      })}
+    </>
+  );
+}
 
 export function CirclePlot({
   angle,
@@ -39,20 +117,20 @@ export function CirclePlot({
 }) {
   const update = (event: PointerEvent<SVGSVGElement>) => {
     if (!change) return;
-    const svg = event.currentTarget;
-    const matrix = svg.getScreenCTM();
+    const matrix = event.currentTarget.getScreenCTM();
     if (!matrix) return;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    if (Math.hypot(123 - point.y, point.x - 148) < 12) return;
-    const degrees = Math.round((Math.atan2(123 - point.y, point.x - 148) * 180) / Math.PI);
+    if (Math.hypot(point.x, point.y) < 12) return;
+    const degrees = Math.round((Math.atan2(-point.y, point.x) * 180) / Math.PI);
     const wrapped = (degrees + 360) % 360;
-    // A half-angle can start on the second revolution. Keep the nearest turn when dragging.
-    if (ratio === 0.5 && Math.abs(wrapped + 360 - angle) < Math.abs(wrapped - angle)) {
-      change(wrapped + 360);
-    } else change(wrapped);
+    // Keep the nearest available turn, including the endpoints at 360° and 720°.
+    const end = ratio === 0.5 ? 720 : 360;
+    const lastTurn = Math.floor((end - wrapped) / 360);
+    const turn = Math.max(0, Math.min(lastTurn, Math.round((angle - wrapped) / 360)));
+    change(wrapped + 360 * turn);
   };
-  const second = ratio * angle;
-  const label = ratio === 0.5 ? 'α/2' : ratio + 'α';
+  const { x, y } = polar(angle, radius);
+  const second = polar(angle * ratio, radius);
   return (
     <svg
       role="img"
@@ -64,10 +142,11 @@ export function CirclePlot({
         fmt(Math.cos(rad(angle))) +
         ', синус ' +
         fmt(Math.sin(rad(angle))) +
-        (ratio === 1 ? '' : '. Кут ' + label + ' дорівнює ' + second + '°')
+        (ratio === 1 ? '' : '. Кут ' + secondLabel(ratio) + ' дорівнює ' + angle * ratio + '°')
       }
-      viewBox="0 0 296 246"
+      viewBox="-146 -124 292 248"
       fill="none"
+      strokeLinecap="round"
       onPointerDown={(event) => {
         if (!change) return;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -77,157 +156,161 @@ export function CirclePlot({
         if (event.currentTarget.hasPointerCapture(event.pointerId)) update(event);
       }}
     >
-      <g stroke={grid}>
-        <path d="M22 123H274M148 10V236" />
-        <circle cx="148" cy="123" r="98" stroke={muted} />
-        {Array.from({ length: 24 }, (_, i) => (
-          <path
-            key={i}
-            d={
-              'M' +
-              x(i * 15) +
-              ' ' +
-              y(i * 15) +
-              'l' +
-              -Math.cos(rad(i * 15)) * (i % 2 ? 3 : 6) +
-              ' ' +
-              Math.sin(rad(i * 15)) * (i % 2 ? 3 : 6)
-            }
-            stroke={muted}
-          />
-        ))}
-      </g>
-      <g fill={muted} fontSize="11" textAnchor="middle">
-        <text x="148" y="16">
-          90°
-        </text>
-        <text x="16" y="119">
-          180°
-        </text>
-        <text x="148" y="237">
-          270°
-        </text>
-        <text x="267" y="119">
-          0°
-        </text>
-        {['I', 'II', 'III', 'IV'].map((roman, i) => (
-          <text
-            key={roman}
-            x={148 + 112 * Math.cos(rad(45 + i * 90))}
-            y={126 - 112 * Math.sin(rad(45 + i * 90))}
-          >
-            {roman}
-          </text>
-        ))}
-      </g>
+      {circleScale}
+      {ratio <= 1 && (
+        <g fill={muted} fontSize="12" textAnchor="middle">
+          {['I', 'II', 'III', 'IV'].map((roman, i) => (
+            <text key={roman} x={i === 0 || i === 3 ? 126 : -126} y={i < 2 ? -84 : 92}>
+              {roman}
+            </text>
+          ))}
+        </g>
+      )}
       {shade && (
         <>
-          <path d={segmentPath(30, 150, x, y) + 'Z'} fill={green} fillOpacity=".18" />
-          <path d={segmentPath(30, 150, x, y)} stroke={green} strokeWidth="4" />
-          <path d="M44 74H252" stroke={green} strokeDasharray="4 3" />
-          <text x="3" y="78" fill={green} fontSize="12">
+          <path d={arc(radius, 150, 30) + 'Z'} fill={green} fillOpacity=".18" />
+          <path d={arc(radius, 150, 30)} stroke={green} strokeWidth="4" />
+          <path d="M-104 -46H104" stroke={green} strokeDasharray="4 3" />
+          <text x="-120" y="-42" fill={green} fontSize="14">
             ½
           </text>
         </>
       )}
-      <path d={'M148 123H' + x(angle) + 'V' + y(angle) + 'Z'} fill={gold} fillOpacity=".09" />
-      <path d={'M148 123H' + x(angle)} stroke={blue} strokeWidth="3" />
-      <path d={'M' + x(angle) + ' 123V' + y(angle)} stroke={green} strokeWidth="3" />
-      <path d={'M148 ' + y(angle) + 'H' + x(angle)} stroke={green} strokeDasharray="3 3" />
-      <path
-        d={segmentPath(
-          0,
-          angle % 360,
-          (t) => 148 + 24 * Math.cos(rad(t)),
-          (t) => 123 - 24 * Math.sin(rad(t)),
-          52,
-        )}
-        stroke={gold}
-        strokeWidth="2"
-      />
-      {ratio !== 1 && (
+      {ratio === 1 ? (
         <>
-          <path
-            d={'M148 123L' + x(second) + ' ' + y(second) + 'V123'}
-            stroke={blue}
-            strokeDasharray="5 4"
-            strokeWidth="2"
-          />
-          <circle cx={x(second)} cy={y(second)} r="5.5" fill={blue} />
+          <path d={`M0 0H${x}V${y}Z`} fill={gold} fillOpacity=".12" />
+          <path d={`M0 0H${x}`} stroke={blue} strokeWidth="3" />
+          <path d={`M${x} 0V${y}`} stroke={green} strokeWidth="3" />
+          <path d={`M0 ${y}H${x}`} stroke={green} strokeDasharray="3 3" />
+          <path d={arc(24, angle % 360)} stroke={gold} strokeWidth="2" />
+          <path d={`M0 0L${x} ${y}`} stroke={gold} strokeWidth="2.6" />
         </>
+      ) : (
+        <AngleComparison angle={angle} ratio={ratio} />
       )}
-      <path d={'M148 123L' + x(angle) + ' ' + y(angle)} stroke={gold} strokeWidth="2.5" />
-      <circle cx="148" cy="123" r="3" fill={muted} />
-      <circle cx={x(angle)} cy={y(angle)} r="12" fill={gold} fillOpacity=".16" />
-      <circle
-        cx={x(angle)}
-        cy={y(angle)}
-        r="5"
-        fill={gold}
-        stroke="var(--ui-sheet)"
-        strokeWidth="1.5"
-      />
+      <circle r="3.7" fill="var(--ui-ink)" stroke={surface} strokeWidth="1.5" />
+      <circle cx={x} cy={y} r="9" fill={gold} stroke={surface} strokeWidth="2" />
+      <circle cx={x} cy={y} r="3.8" fill={surface} />
+      {ratio !== 1 && (
+        <circle
+          cx={second.x}
+          cy={second.y}
+          r={Math.min(6, 4 + Math.hypot(x - second.x, y - second.y) / 7)}
+          fill={blue}
+          stroke={surface}
+          strokeWidth="1.6"
+        />
+      )}
     </svg>
   );
 }
 
-const ordinate = (t: number) => 34 - 24 * Math.cos(rad(t));
+function AngleReadings({ degrees, ratio }: { degrees: number; ratio: number }) {
+  return (
+    <div className="cr-angle-values">
+      <div aria-hidden="true">
+        <span />
+        <span>Кут</span>
+        <span>Косинус</span>
+        <span>Синус</span>
+      </div>
+      {[1, ratio].map((k) => {
+        const input = k === 1;
+        const angle = degrees * k;
+        const label = input ? 'α' : secondLabel(k);
+        return (
+          <dl key={k} className="cr-readout" style={{ color: input ? gold : blue }}>
+            <dt>
+              <svg aria-hidden="true" viewBox="0 0 26 14" width="26" height="14">
+                <path
+                  d="M0 7H26"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeDasharray={input ? '4 3' : undefined}
+                />
+                <circle
+                  cx="13"
+                  cy="7"
+                  r="4"
+                  fill={input ? surface : 'currentColor'}
+                  stroke="currentColor"
+                  strokeWidth={input ? 2.5 : 0}
+                />
+              </svg>
+              {label}
+            </dt>
+            <dd>{fmt(angle)}°</dd>
+            <dt className="sr-only">Косинус {label}</dt>
+            <dd>{fmt(Math.cos(rad(angle)))}</dd>
+            <dt className="sr-only">Синус {label}</dt>
+            <dd>{fmt(Math.sin(rad(angle)))}</dd>
+          </dl>
+        );
+      })}
+    </div>
+  );
+}
+
+const ordinate = (t: number) => 39 - 30 * Math.cos(rad(t));
 
 // Plot both functions against the same input, including two turns for α/2.
 function CompareCosines({ degrees, ratio }: { degrees: number; ratio: number }) {
   const end = ratio === 0.5 ? 720 : 360;
-  const second = ratio === 0.5 ? 'α/2' : ratio + 'α';
   const curves = useMemo(
     () =>
       [1, ratio].map((k) =>
         segmentPath(
           0,
           end,
-          (t) => 14 + (t / end) * 272,
+          (t) => 25 + (t / end) * 275,
           (t) => ordinate(k * t),
           144,
         ),
       ),
     [end, ratio],
   );
-  const cursor = 14 + (degrees / end) * 272;
+  const cursor = 25 + (degrees / end) * 275;
   return (
     <svg
       role="img"
-      className="cr-plot cr-wave"
-      viewBox="0 0 300 80"
+      className="cr-plot cr-wave cr-cosines"
+      viewBox="0 0 318 96"
       fill="none"
-      aria-label={'Графіки cos α і cos ' + second + ' для кута ' + degrees + '°'}
+      strokeLinecap="round"
+      aria-label={'Графіки cos α і cos ' + secondLabel(ratio) + ' для кута ' + degrees + '°'}
     >
-      <path stroke={grid} d="M14 10H286 M14 34H286 M14 58H286 M14 5V61 M150 5V61 M286 5V61" />
-      <path d={curves[0]} stroke={gold} strokeWidth="1.8" strokeDasharray="5 3" />
+      <path stroke={grid} d="M25 9H300M25 69H300" strokeDasharray="3 4" />
+      <path stroke={grid} d="M25 39H300" strokeWidth="1.4" />
+      <g textAnchor="middle" fill={muted} fontSize="12.5">
+        <text x="9" y="13">
+          1
+        </text>
+        <text x="9" y="43">
+          0
+        </text>
+        <text x="9" y="73">
+          −1
+        </text>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <g key={i} transform={`translate(${25 + (275 * i) / 4} 0)`}>
+            <path d="M0 6V72" stroke={grid} opacity=".65" />
+            <text y="91">{(end * i) / 4}°</text>
+          </g>
+        ))}
+      </g>
+      <path d={curves[0]} stroke={gold} strokeWidth="2.1" strokeDasharray="5 4" />
       <path d={curves[1]} stroke={blue} strokeWidth="2.4" />
-      <path stroke={muted} d={'M' + cursor + ' 4V62'} />
-      <circle cx={cursor} cy={ordinate(degrees)} r="4.5" fill={gold} />
+      <path stroke={muted} strokeWidth="1.2" d={`M${cursor} 4V74`} />
       <circle
         cx={cursor}
-        cy={ordinate(degrees * ratio)}
-        r="3.5"
-        stroke="var(--ui-sheet)"
-        fill={blue}
+        cy={ordinate(degrees)}
+        r="5.6"
+        fill={gold}
+        stroke={surface}
+        strokeWidth="1.4"
       />
-      <g textAnchor="middle" fill={muted} fontSize="11">
-        <text x="14" y="76">
-          0°
-        </text>
-        <text x="150" y="76">
-          {end / 2}°
-        </text>
-        <text x="285" y="76">
-          {end}°
-        </text>
-        <text x="72" y="76" fill={gold}>
-          cos α
-        </text>
-        <text x="222" y="76" fill={blue}>
-          cos {second}
-        </text>
-      </g>
+      <circle cx={cursor} cy={ordinate(degrees)} r="2.1" fill={surface} />
+      <circle cx={cursor} cy={ordinate(degrees * ratio)} r="3.9" stroke={surface} fill={blue} />
     </svg>
   );
 }
@@ -249,7 +332,6 @@ export function AngleLab({
   const angle = rad(degrees);
   const sin = Math.sin(angle),
     cos = Math.cos(angle);
-  const extra = angle * ratio;
   const index = tableAngles.indexOf(degrees);
   const table = type === 'table';
   return (
@@ -261,8 +343,7 @@ export function AngleLab({
             ? 'Зелена дуга відповідає sin α ≥ 1/2. Рухайте точку вздовж кола.'
             : ratio === 1
               ? 'Перетягніть точку або змініть кут повзунком.'
-              : 'Золота точка показує α, блакитна — ' +
-                (ratio === 0.5 ? 'α/2. Спробуйте 420°.' : ratio + 'α. Перетягніть золоту точку.')}
+              : 'Перетягніть золоту точку по колу.' + (ratio === 0.5 ? ' Спробуйте 420°.' : '')}
       </p>
       <CirclePlot
         angle={degrees}
@@ -270,7 +351,12 @@ export function AngleLab({
         shade={type === 'inequality'}
         change={table ? undefined : setDegrees}
       />
-      {ratio !== 1 && <CompareCosines degrees={degrees} ratio={ratio} />}
+      {ratio !== 1 && (
+        <>
+          <AngleReadings degrees={degrees} ratio={ratio} />
+          <CompareCosines degrees={degrees} ratio={ratio} />
+        </>
+      )}
       {type === 'sine' && (
         <>
           <svg
@@ -339,6 +425,7 @@ export function AngleLab({
             max={type === 'half' ? 720 : 360}
             playback={9}
             label="Кут α"
+            detail={ratio !== 1 ? radianLabel(degrees) + ' рад' : undefined}
             unit="°"
             value={degrees}
             onChange={setDegrees}
@@ -379,42 +466,36 @@ export function AngleLab({
           )}
         </div>
       ) : (
-        <>
-          <Readout
-            items={[
-              [radianLabel(degrees) + ' рад', degrees + '°', gold],
-              ['cos α', fmt(cos), ratio === 1 ? blue : gold],
-              ['sin α', fmt(sin), green],
-            ]}
-          />
-          {ratio !== 1 ? (
+        ratio === 1 && (
+          <>
             <Readout
               items={[
-                [ratio === 0.5 ? 'α/2' : ratio + 'α', fmt(degrees * ratio) + '°', blue],
-                ['Косинус', fmt(Math.cos(extra)), blue],
-                ['Синус', fmt(Math.sin(extra)), green],
+                [radianLabel(degrees) + ' рад', degrees + '°', gold],
+                ['cos α', fmt(cos), blue],
+                ['sin α', fmt(sin), green],
               ]}
             />
-          ) : type === 'sine' ? (
-            <Readout
-              items={[
-                ['Період', radianLabel(360 / frequency)],
-                ['A sin(kα)', fmt(amplitude * Math.sin(frequency * angle)), gold],
-              ]}
-            />
-          ) : type === 'inequality' ? (
-            <strong style={{ color: sin >= 0.5 - 1e-10 ? green : muted }}>
-              {sin >= 0.5 - 1e-10 ? 'Точка на дузі' : 'Точка поза дугою'}
-            </strong>
-          ) : (
-            <Readout
-              items={[
-                ['tg α', Math.abs(cos) < 1e-9 ? 'не існує' : fmt(sin / cos)],
-                ['sin² α + cos² α', fmt(sin * sin + cos * cos)],
-              ]}
-            />
-          )}
-        </>
+            {type === 'sine' ? (
+              <Readout
+                items={[
+                  ['Період', radianLabel(360 / frequency)],
+                  ['A sin(kα)', fmt(amplitude * Math.sin(frequency * angle)), gold],
+                ]}
+              />
+            ) : type === 'inequality' ? (
+              <strong style={{ color: sin >= 0.5 - 1e-10 ? green : muted }}>
+                {sin >= 0.5 - 1e-10 ? 'Точка на дузі' : 'Точка поза дугою'}
+              </strong>
+            ) : (
+              <Readout
+                items={[
+                  ['tg α', Math.abs(cos) < 1e-9 ? 'не існує' : fmt(sin / cos)],
+                  ['sin² α + cos² α', fmt(sin * sin + cos * cos)],
+                ]}
+              />
+            )}
+          </>
+        )
       )}
     </>
   );

@@ -276,11 +276,7 @@
   grid-template-columns: minmax(0, 1fr);
   text-align: center;
   font-size: 1.5rem;
-  --grid-line: color-mix(in srgb, var(--ui-mark) 4%, transparent);
-  background:
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) center/1.4rem 1.4rem,
-    linear-gradient(var(--grid-line) 1px, transparent 1px) center/1.4rem 1.4rem,
-    radial-gradient(ellipse at top, var(--cr-rule), var(--ui-sheet) 94%);
+  background: color-mix(in srgb, var(--ui-mark) 6%, var(--ui-sheet));
   border: 1px solid var(--cr-trim);
   border-radius: var(--ui-radius);
   color: var(--ui-mark);
@@ -402,17 +398,66 @@
   user-select: none;
   font-family: var(--font-mono);
 }
+.cr-lab:has(.cr-circle) {
+  background: var(--ui-sheet);
+  gap: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
 .cr-lab .cr-circle {
   max-height: 17rem;
-  border-radius: var(--ui-radius);
-  background: radial-gradient(
-    circle at center,
-    color-mix(in srgb, var(--ui-sky) 8%, transparent),
-    transparent 68%
-  );
 }
-.cr-lab .cr-circle:has(+ .cr-wave) {
-  max-height: 13rem;
+.cr-lab .cr-circle:has(+ :is(.cr-angle-values, .cr-wave)) {
+  max-height: 15rem;
+}
+.cr-circle .cr-ray-label {
+  font:
+    20px KaTeX_Main,
+    KaTeX_Math,
+    Georgia,
+    serif;
+  text-anchor: middle;
+}
+.cr-angle-values > div,
+.cr-angle-values .cr-readout {
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  text-align: center;
+  background: none;
+  padding: 0.36rem 0;
+  gap: 0.25rem;
+  border-radius: 0;
+}
+.cr-angle-values > div {
+  padding-top: 0;
+  font-size: 0.8rem;
+  color: var(--ui-ink-3);
+}
+.cr-angle-values .cr-readout {
+  border-top: 1px solid var(--ui-hair);
+}
+.cr-angle-values .cr-readout dt:first-child {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font:
+    1.075rem KaTeX_Main,
+    KaTeX_Math,
+    Georgia,
+    serif;
+}
+.cr-angle-values .cr-readout dd {
+  font-size: 0.92rem;
+  font-weight: 560;
+  margin: 0;
+}
+.cr-angle-values dd:last-child {
+  color: var(--ui-ink-2);
+}
+.cr-lab .cr-cosines {
+  max-height: 6.5rem;
 }
 .cr-draggable {
   cursor: crosshair;

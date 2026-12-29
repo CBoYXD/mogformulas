@@ -22,6 +22,7 @@ interface SliderProps {
   max: number;
   step?: number;
   unit?: string;
+  detail?: string;
   /** Seconds for one full sweep. Never starts automatically. */
   playback?: number;
 }
@@ -90,6 +91,7 @@ export function Slider(props: SliderProps) {
       <label htmlFor={id}>
         {label}
         <strong>
+          {props.detail && props.detail + ' · '}
           {fmt(value)}
           {unit}
         </strong>
