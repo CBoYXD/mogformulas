@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -32,11 +33,4 @@ class TutorSettings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix='MOG_TUTOR_', env_file=None, extra='ignore')
 
-    # Optional private BYOK HTTPS origin.
-    personal_origin: str = ''
-    # Optional built-in server AI provider ('openai' | 'claude' | 'gemini').
-    provider: str = ''
-    api_key: str = ''
-    model: str = ''
-    # Daily per-user message limit when using the built-in server AI key.
-    daily_limit: int = 25
+    encryption_key: SecretStr = SecretStr('')

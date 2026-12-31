@@ -9,6 +9,10 @@ prod := "docker compose " + env + " -f docker-compose.prod.yml"
 default:
     @just --list
 
+# Generate the optional PostgreSQL tutor encryption setting without printing or replacing a secret
+tutor-init:
+    @sh scripts/deploy/tutor-init.sh "{{env_file}}"
+
 # Start the dev stack (db, migrations, api, frontend)
 up:
     {{dc}} up -d --build

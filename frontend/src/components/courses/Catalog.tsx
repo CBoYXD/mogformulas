@@ -1,3 +1,4 @@
+import { FunctionGraph } from '../graphs/FunctionGraph';
 import { useCallback, useState } from 'react';
 import { useSearchShortcut } from '../../hooks/usePageShortcut';
 import {
@@ -170,6 +171,7 @@ export function Catalog({
           {filter !== 'started' && <FeaturedLessons topics={topics} show={show} />}
         </>
       )}
+      <FunctionGraph title="Графіки функцій" />
       <div className="cr-filters">
         <div role="group" aria-label="Відбір курсів" className="cr-categories">
           {categories.map(([value, label]) => (

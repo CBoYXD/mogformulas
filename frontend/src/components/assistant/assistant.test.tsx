@@ -11,7 +11,7 @@ import {
   clearAssistantSession,
   configure,
   connect,
-  connectServer,
+  resumeTutor,
   getConnection,
   preparePhoto,
 } from '../../services/tutor';
@@ -42,6 +42,7 @@ test('the formula guide covers common confusions and prioritizes personal review
   assert.ok(searchGuide('КОСИНУС ПОДВІЙНОГО').includes(trig));
   assert.ok(memoryHint(trig).includes('α = 0'));
   assert.ok(tutorContext(trig, 'мій крок').includes(trig.latex));
+  assert.ok(!tutorContext(trig, 'мій крок').includes(trig.wrongLatex));
   assert.ok(tutorContext(undefined, 'x'.repeat(4000)).length <= 3000);
   assert.equal(inferMode('Розбери помилку'), 'mistake');
   assert.equal(inferMode('Як запам’ятати?'), 'memory');
@@ -92,7 +93,7 @@ test('a key goes to connect only, conversations are bounded and a logout revokes
       if (url.endsWith('/ask')) return Response.json({ reply: 'підказка' });
       return new Response(null, { status: 204 });
     };
-    const settings = await connect('openai', key, signal);
+    const settings = await connect('openai', key, signal, 'student');
     assert.equal(settings.model, 'gpt-mini');
     assert.ok(!JSON.stringify(settings).includes(key));
     assert.ok(!JSON.stringify(settings).includes(ticket));
@@ -136,7 +137,7 @@ test('blocked or oversized files do not reach the image decoder', async () => {
   await assert.rejects(preparePhoto({ type: 'image/png', size: 11000000 } as File), /10 МБ/);
 });
 
-test('server-hosted AI tutor connects with one click and never exposes a key', async () => {
+test('saved personal key connects with one click and never exposes a key', async () => {
   const original = globalThis.fetch;
   const signal = new AbortController().signal;
   const sent: { url: string; init: RequestInit }[] = [];
@@ -145,8 +146,9 @@ test('server-hosted AI tutor connects with one click and never exposes a key', a
     globalThis.fetch = async (input, init = {}) => {
       const url = String(input);
       sent.push({ url, init });
-      if (url.endsWith('/availability')) return Response.json({ personal: false, server: true });
-      if (url.endsWith('/connect-server'))
+      if (url.endsWith('/availability'))
+        return Response.json({ personal: true, saved: ['gemini'] });
+      if (url.endsWith('/resume/gemini'))
         return Response.json({
           provider: 'gemini',
           ticket,
@@ -156,9 +158,9 @@ test('server-hosted AI tutor connects with one click and never exposes a key', a
       if (url.endsWith('/ask')) return Response.json({ reply: 'Крок' });
       return new Response(null, { status: 204 });
     };
-    assert.deepEqual(await availability(signal), { personal: false, server: true });
-    const link = await connectServer(signal);
-    assert.equal(link.transport, 'server');
+    assert.deepEqual(await availability(signal), { personal: true, saved: ['gemini'] });
+    const link = await resumeTutor('gemini', signal, 'student');
+    assert.equal(new Headers(sent[1].init.headers).get('x-mog-account'), 'student');
     assert.equal(link.provider, 'gemini');
     assert.equal(
       await askTutor(
@@ -173,7 +175,7 @@ test('server-hosted AI tutor connects with one click and never exposes a key', a
       sent.map(({ url }) => url),
       [
         '/api/assistant/availability',
-        '/api/assistant/connect-server',
+        '/api/assistant/resume/gemini',
         '/api/assistant/ask',
         '/api/assistant/session',
       ],
@@ -184,6 +186,22 @@ test('server-hosted AI tutor connects with one click and never exposes a key', a
     }
   } finally {
     clearAssistantSession();
+    globalThis.fetch = original;
+  }
+});
+
+test('unsupported assistant responses never enable credential entry', async () => {
+  const original = globalThis.fetch;
+  try {
+    for (const body of [
+      { personal: true },
+      { personal: true, saved: ['unknown'] },
+      { personal: 'yes', saved: [] },
+    ]) {
+      globalThis.fetch = (async () => Response.json(body)) as typeof fetch;
+      await assert.rejects(availability(new AbortController().signal), /Оновіть сторінку/);
+    }
+  } finally {
     globalThis.fetch = original;
   }
 });

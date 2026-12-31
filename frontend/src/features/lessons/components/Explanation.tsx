@@ -1,3 +1,5 @@
+import { FunctionGraph } from '../../../components/graphs/FunctionGraph';
+import { lessonCurve, lessonPoint } from '../../../components/graphs/functions';
 import { useState } from 'react';
 import { ArrowRight, Lightbulb, MessageCircle, PlayCircle } from 'lucide-react';
 import { FitFormula } from '../../../components/FitFormula';
@@ -63,6 +65,7 @@ export function Explain({
   level: number;
   changeLevel: (n: number) => void;
 }) {
+  const graph = lessonCurve(topicId, lesson.id, example);
   const formula = mainFormula(lesson);
   const drill = example && drills[lessonKey(topicId, lesson.id)];
   const question =
@@ -114,6 +117,72 @@ export function Explain({
               <FitFormula latex={lesson.rule} displayMode />
             </div>
           )}
+          {!example && lesson.id === 'reduction' && (
+            <div className="cr-reduction-guide">
+              <h2 className="cr-subtitle">1. Знак за чвертю</h2>
+              <p>
+                Візьміть гострий α. Для перевірки зручно уявити 30°. Знайдіть чверть усього кута й
+                виберіть рядок початкової функції.
+              </p>
+              <table aria-label="Знаки функцій у чвертях">
+                <thead>
+                  <tr>
+                    <th scope="col">Функція</th>
+                    {['I', 'II', 'III', 'IV'].map((q) => (
+                      <th key={q} scope="col">
+                        {q}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ['sin = y', '++−−'],
+                    ['cos = x', '+−−+'],
+                    ['tg, ctg', '+−+−'],
+                  ].map(([name, signs]) => (
+                    <tr key={name}>
+                      <th scope="row">{name}</th>
+                      {[...signs].map((sign, i) => (
+                        <td className={sign === '+' ? 'text-good' : 'text-bad'} key={i}>
+                          {sign}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <h2 className="cr-subtitle">2. Назва за віссю</h2>
+              <p>
+                <strong>90° і 270°</strong> (π/2 і 3π/2) — відлік від вертикалі. Міняємо sin ↔ cos,
+                tg ↔ ctg.
+              </p>
+              <p>
+                <strong>0°, 180° і 360°</strong> (0, π і 2π) — відлік від горизонталі. Залишаємо
+                назву.
+              </p>
+              <p>
+                Знак між кутами задає лише напрям обертання. Плюс веде проти годинникової стрілки,
+                мінус — за нею.
+              </p>
+              <details className="cr-error-detail">
+                <summary>Якщо кут у радіанах або більший за оберт</summary>
+                <p>
+                  Порахуйте, скільки разів у куті перед ±α вміщується π/2. Непарне число чвертей
+                  означає вертикаль і зміну назви. Парне — горизонталь і ту саму назву.
+                </p>
+                <p>
+                  Наприклад, у cos(7π/2 − α) маємо сім чвертей. Відкиньте чотири, це цілий оберт.
+                  Лишилося 3π/2 − α, тобто 270° − α. При гострому α це III чверть. Косинус
+                  від’ємний, відлік від вертикалі, тож відповідь −sin α.
+                </p>
+                <p>
+                  Точка на осі не належить жодній чверті. Для 90° її координати (0, 1), тому cos 90°
+                  = 0, sin 90° = 1, а tg 90° не існує через ділення на нуль.
+                </p>
+              </details>
+            </div>
+          )}
         </div>
         {!example && lesson.diagram && (
           <aside className="cr-lab" aria-label="Інтерактивна модель">
@@ -129,6 +198,16 @@ export function Explain({
           {(example || level > 0) && (
             <Steps all={!example && level === 2} steps={example ? lesson.example : lesson.why} />
           )}
+          {(lesson.id !== 'reduction' || example) && (
+            <FunctionGraph
+              key={lesson.id + String(example)}
+              initial={graph}
+              start={lessonPoint(lesson.id)}
+              topic={lesson.id === 'area' ? undefined : topicId}
+              expanded={!!graph && !example && level > 0}
+              title={graph ? 'Графік до теми' : 'Графіки функцій'}
+            />
+          )}
           <div className="cr-tip">
             <strong>
               <Lightbulb size={17} />
@@ -136,9 +215,19 @@ export function Explain({
             </strong>
             <p>{example ? lesson.caution : lesson.memory}</p>
           </div>
+          {!example && (
+            <div className="cr-oral">
+              <h2 className="cr-subtitle">Спробуйте усно</h2>
+              <p>{lesson.oral[0]}</p>
+              <details>
+                <summary>Звірити відповідь</summary>
+                <p>{lesson.oral[1]}</p>
+              </details>
+            </div>
+          )}
           {!example && level === 2 && (
             <p>
-              <strong>Перевірте себе. </strong>
+              <strong>Де легко помилитися. </strong>
               {lesson.caution}
             </p>
           )}

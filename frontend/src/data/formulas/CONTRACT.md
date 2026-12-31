@@ -334,7 +334,8 @@ model assumptions.
 `physics-concepts.json` holds grade-tagged explanatory text for non-formula
 outcomes, including carriers, discharge, the p–n junction, wave polarization,
 ray optics and radiation types. The topic reference modal exposes these under
-“Пояснення”; they are not included in formula drills or SRS formula counts.
+“Пояснення”. Each entry includes an `oral` pair with a short question and
+a revealable answer. These self-checks do not count toward drills or SRS.
 This is a partial set of explanations, not a claim that every practical or
 experimental outcome has been implemented.
 

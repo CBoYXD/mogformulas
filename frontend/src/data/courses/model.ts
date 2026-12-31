@@ -100,6 +100,7 @@ export interface Lesson {
   example: LessonStep[];
   memory: string;
   caution: string;
+  oral: [question: string, answer: string];
   /** The last question is an independent application of the lesson. */
   quiz: Question[];
   /** Links from the reference and mistakes open this section. */
@@ -130,7 +131,7 @@ export function refs(prefix: string, ...numbers: number[]) {
   return numbers.map((n) => prefix + n);
 }
 
-export {parseNumber, isCorrect, displayedAnswer} from '../../features/lessons/engine/quiz';
+export { parseNumber, isCorrect, displayedAnswer } from '../../features/lessons/engine/quiz';
 
 // Most short lessons have the same shape: a derivation, a worked example and two challenges.
 export function lesson(
@@ -145,7 +146,22 @@ export function lesson(
   example: LessonStep[],
   memory: string,
   caution: string,
+  oral: Lesson['oral'],
   ...quiz: Question[]
 ): Lesson {
-  return { id, title, references, diagram, task, idea, rule, why, example, memory, caution, quiz };
+  return {
+    id,
+    title,
+    references,
+    diagram,
+    task,
+    idea,
+    rule,
+    why,
+    example,
+    memory,
+    caution,
+    oral,
+    quiz,
+  };
 }

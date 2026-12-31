@@ -6,6 +6,7 @@ import {
   SubstitutionLab,
   VerificationLab,
 } from '../../../components/courses/StrategyLab';
+import { ReductionLab } from '../../../components/courses/ReductionLab';
 import { AngleLab } from '../../../components/courses/AngleLab';
 import { CalculusLab } from '../../../components/courses/CalculusLab';
 import { AlgebraLab } from '../../../components/courses/AlgebraLab';
@@ -13,6 +14,7 @@ import { GeometryLab } from '../../../components/courses/GeometryLab';
 import { PhysicsLab } from '../../../components/courses/PhysicsLab';
 
 export function Lab({ diagram, lessonId }: { diagram: Diagram; lessonId: string }) {
+  if (lessonId === 'reduction') return <ReductionLab />;
   switch (diagram) {
     case 'parts':
       return <PartsLab />;

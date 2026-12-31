@@ -868,3 +868,88 @@
 .cr-exercise .tutor-panel {
   background: var(--ui-sheet);
 }
+.cr-reduction {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cr-reduction > div:empty {
+  display: none;
+}
+.cr-lab .cr-reduction .cr-circle {
+  max-height: 13rem;
+}
+.cr-reduced {
+  background: var(--cr-rule);
+  border-radius: var(--ui-radius);
+  padding: 0.6rem 0.35rem;
+  font-weight: 600;
+  color: var(--ui-mark);
+  text-align: center;
+  font-size: 1rem;
+}
+.cr-reduction p + .cr-reduced {
+  margin-top: 0.5rem;
+}
+.cr-lab:has(.cr-reduction) {
+  position: static;
+}
+.cr-oral {
+  border-left: 3px solid var(--cr-blue);
+  padding: 0.2rem 0 0.2rem 1rem;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.95rem;
+}
+.cr-oral summary,
+.cr-error-detail summary {
+  font-weight: 550;
+  color: var(--ui-sky);
+}
+.cr-oral details p,
+.cr-error-detail p {
+  margin-top: 0.5rem;
+}
+.cr-reduction-guide {
+  display: grid;
+  gap: 0.65rem;
+  font-size: 0.94rem;
+}
+.cr-reduction-guide table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  background: var(--ui-sheet);
+  border-radius: var(--ui-radius);
+  overflow: hidden;
+}
+.cr-reduction-guide :is(td, th) {
+  padding: 0.35rem 0.27rem;
+  text-align: center;
+  border-bottom: 1px solid var(--ui-hair);
+}
+.cr-reduction-guide th:first-child {
+  text-align: left;
+  padding-left: 0.65rem;
+}
+.cr-reduction-guide td {
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+
+.cr-angle-graph {
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.8rem 0 0;
+  border-top: 1px solid var(--ui-line);
+}
+.cr-angle-graph > strong {
+  color: var(--ui-sky);
+}
+
+.cr-false-formula {
+  color: var(--ui-bad);
+  padding: 0.9rem 0;
+  font-size: 1.15rem;
+  text-align: center;
+  min-width: 0;
+}

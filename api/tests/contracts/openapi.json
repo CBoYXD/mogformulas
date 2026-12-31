@@ -184,9 +184,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "boolean"
-                  },
+                  "additionalProperties": true,
                   "type": "object",
                   "title": "Response Availability Api Assistant Availability Post"
                 }
@@ -239,22 +237,76 @@
         }
       }
     },
-    "/api/assistant/connect-server": {
+    "/api/assistant/resume/{provider}": {
       "post": {
         "tags": [
           "assistant"
         ],
-        "summary": "Connect Server",
-        "operationId": "connect_server_api_assistant_connect_server_post",
+        "summary": "Resume",
+        "operationId": "resume_api_assistant_resume__provider__post",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Provider"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
                   "type": "object",
-                  "title": "Response Connect Server Api Assistant Connect Server Post"
+                  "additionalProperties": true,
+                  "title": "Response Resume Api Assistant Resume  Provider  Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/keys/{provider}": {
+      "delete": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Forget",
+        "operationId": "forget_api_assistant_keys__provider__delete",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Provider"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1396,6 +1448,7 @@
       "Provider": {
         "type": "string",
         "enum": [
+          "openrouter",
           "openai",
           "claude",
           "gemini"

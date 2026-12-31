@@ -70,7 +70,7 @@ export function BattleReview({
                 <BattleMath text={expected} />
               </div>
             </div>
-            {card && <p className="mt-3 text-sm">{card.errorHint || card.intuition}</p>}
+            {card && <p className="mt-3 text-sm">{card.intuition}</p>}
             <div className="mt-3 flex flex-wrap gap-4 text-sm">
               {card && onCourse && (
                 <button

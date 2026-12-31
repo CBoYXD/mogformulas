@@ -1,3 +1,4 @@
+import { CardGraph } from '../graphs/FunctionGraph';
 import { useState } from 'react';
 import {
   ArrowRight,
@@ -30,6 +31,7 @@ function Memory({
 }) {
   const [stage, setStage] = useState<'rest' | 'recall' | 'choose' | 'done'>('rest');
   const [mistake, setMistake] = useState(false);
+  const hasErrorExample = Boolean(card.wrongLatex && card.wrongLatex !== card.latex);
   if (stage === 'recall')
     return (
       <div className="cr-flow">
@@ -106,12 +108,26 @@ function Memory({
         </div>
       )}
       <p>{card.intuition}</p>
+      <CardGraph card={card} />
       <div className="cr-tip">
         <strong>
           <Lightbulb size={17} />
-          На що звернути увагу
+          {hasErrorExample ? 'Знайдіть помилку' : 'На що звернути увагу'}
         </strong>
-        <p>{card.errorHint}</p>
+        {hasErrorExample ? (
+          <>
+            <p>Порівняйте хибний запис зі зразком угорі. Що треба виправити?</p>
+            <div className="cr-false-formula">
+              <FitFormula displayMode latex={card.wrongLatex} />
+            </div>
+            <details key={card.id} className="cr-error-detail">
+              <summary>Показати розбір</summary>
+              <p>{card.errorHint}</p>
+            </details>
+          </>
+        ) : (
+          <p>{card.errorHint}</p>
+        )}
       </div>
       {card.variables.length > 0 && (
         <details className="cr-details">
@@ -132,7 +148,7 @@ function Memory({
         </details>
       )}
       <div className="cr-actions">
-        {card.wrongLatex && card.wrongLatex !== card.latex && (
+        {hasErrorExample && (
           <button
             className="ui-btn ui-btn-secondary"
             type="button"

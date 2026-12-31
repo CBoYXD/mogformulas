@@ -236,3 +236,30 @@
     font-size: 0.8125rem;
   }
 }
+.tutor-guide {
+  padding: 0.85rem 1rem;
+  border-radius: var(--ui-radius);
+  background: var(--ui-well);
+  font-size: 0.875rem;
+}
+.tutor-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.tutor-guide ol {
+  padding-left: 1.15rem;
+  list-style: decimal;
+}
+.tutor-guide :is(li, p) {
+  margin-top: 0.6rem;
+}
+.tutor-guide a {
+  color: var(--ui-iris);
+  text-decoration: underline;
+}
+@media (max-width: 470px) {
+  .tutor-setup .ui-segment-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

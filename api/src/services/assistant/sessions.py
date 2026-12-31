@@ -6,57 +6,23 @@ import secrets
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from uuid import UUID
 
 from pydantic import SecretStr
 
-from src.core.config import TutorSettings
 from src.core.exceptions import ApiError, BadRequest, Conflict
-from src.schemas.assistant import Ask, Connect, Provider
+from src.schemas.assistant import Ask, Provider
 from src.services.assistant import providers
 
 LIFETIME_SECONDS = 30 * 60
 MAX_SESSIONS = 64
 CACHE_SIZE = 8
-_daily_usage: dict[tuple[str, str], int] = {}
 
 
 def _cache_key(data: Ask) -> str | None:
     if data.history or data.photo:
         return None
     return hashlib.sha256(data.model_dump_json().encode('utf-8')).hexdigest()
-
-
-def _quota_key(session: Session) -> tuple[str, str]:
-    day = datetime.now(UTC).date().isoformat()
-    return (session.account or session.owner, day)
-
-
-def _check_quota(session: Session) -> None:
-    if not session.is_server:
-        return
-    limit = TutorSettings().daily_limit
-    if limit <= 0:
-        return
-    used = _daily_usage.get(_quota_key(session), 0)
-    if used >= limit:
-        raise Conflict(f'Вичерпано денний ліміт запитів до ШІ ({limit}). Спробуйте завтра.')
-
-
-def _bump_quota(session: Session) -> None:
-    if not session.is_server:
-        return
-    limit = TutorSettings().daily_limit
-    if limit <= 0:
-        return
-    key = _quota_key(session)
-    if len(_daily_usage) > 4096:
-        stale = [k for k in _daily_usage if k[1] != key[1]]
-        for k in stale:
-            del _daily_usage[k]
-        if len(_daily_usage) > 4096:
-            _daily_usage.clear()
-    _daily_usage[key] = _daily_usage.get(key, 0) + 1
 
 
 class Disabled(ApiError):
@@ -73,11 +39,10 @@ class Expired(ApiError):
 class Session:
     provider: Provider
     models: list[str]
-    key: SecretStr | None
+    revision: UUID
     owner: str
-    account: str | None
+    account: str
     timer: asyncio.TimerHandle
-    is_server: bool = False
     busy: bool = False
     replies: OrderedDict[str, str] = field(default_factory=OrderedDict, repr=False)
 
@@ -89,23 +54,31 @@ class SessionContext:
     vault: dict[str, Session]
     ticket: str
     is_disconnected: Callable[[], Awaitable[bool]]
+    connections: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+
+def ensure_capacity(context: SessionContext, replacing: tuple[str, Provider] | None = None) -> None:
+    if len(context.vault) < MAX_SESSIONS:
+        return
+    if replacing and any((s.account, s.provider) == replacing for s in context.vault.values()):
+        return
+    raise Conflict('Забагато активних підключень. Спробуйте пізніше.')
 
 
 def create(
     context: SessionContext,
-    data: Connect,
+    provider: Provider,
+    revision: UUID,
     model_ids: list[str],
     owner: str,
-    account: str | None = None,
-    is_server: bool = False,
+    account: str,
 ) -> dict[str, object]:
     vault = context.vault
-    if len(vault) >= MAX_SESSIONS:
-        raise Conflict('Забагато активних підключень. Спробуйте пізніше.')
+    ensure_capacity(context)
     ticket = secrets.token_urlsafe(32)
     timer = asyncio.get_running_loop().call_later(LIFETIME_SECONDS, vault.pop, ticket, None)
-    vault[ticket] = Session(data.provider, model_ids, data.key, owner, account, timer, is_server=is_server)
-    return {'ticket': ticket, 'models': model_ids, 'lifetime': LIFETIME_SECONDS, 'provider': data.provider}
+    vault[ticket] = Session(provider, model_ids, revision, owner, account, timer)
+    return {'ticket': ticket, 'models': model_ids, 'lifetime': LIFETIME_SECONDS, 'provider': provider}
 
 
 def current(context: SessionContext, owner: str) -> Session:
@@ -121,8 +94,11 @@ def revoke(context: SessionContext) -> None:
         session.timer.cancel()
 
 
-def revoke_all(context: SessionContext) -> None:
-    clear(context.vault)
+def invalidate(context: SessionContext, account: str, provider: Provider) -> None:
+    for ticket, session in list(context.vault.items()):
+        if session.account == account and session.provider == provider:
+            session.timer.cancel()
+            del context.vault[ticket]
 
 
 def clear(vault: dict[str, Session]) -> None:
@@ -131,7 +107,7 @@ def clear(vault: dict[str, Session]) -> None:
     vault.clear()
 
 
-async def generate(context: SessionContext, session: Session, data: Ask) -> dict[str, str]:
+async def generate(context: SessionContext, session: Session, key: SecretStr, data: Ask) -> dict[str, str]:
     if data.model not in session.models:
         raise BadRequest('Виберіть доступну модель у налаштуваннях.')
     vault = context.vault
@@ -146,9 +122,8 @@ async def generate(context: SessionContext, session: Session, data: Ask) -> dict
     if cache_key and cache_key in session.replies:
         session.replies.move_to_end(cache_key)
         return {'reply': session.replies[cache_key]}
-    _check_quota(session)
     session.busy = True
-    pending = asyncio.create_task(providers.answer(session.provider, session.key, data))
+    pending = asyncio.create_task(providers.answer(session.provider, key, data))
     try:
         # A provider may still charge for work already accepted.
         while not pending.done():
@@ -156,7 +131,6 @@ async def generate(context: SessionContext, session: Session, data: Ask) -> dict
             if vault.get(ticket) is not session or await context.is_disconnected():
                 raise Expired
         reply = pending.result()
-        _bump_quota(session)
         if cache_key:
             session.replies[cache_key] = reply
             session.replies.move_to_end(cache_key)

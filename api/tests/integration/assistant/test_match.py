@@ -4,10 +4,10 @@ import json
 
 import httpx
 import pytest
+from cryptography.fernet import Fernet
 from starlette.testclient import TestClient
 
 from src.core.config import get_settings
-from src.services.assistant import sessions
 from src.services.auth.service import SESSION_COOKIE
 from tests.integration.team.socket_client import hello, open_socket, read_battle, register
 from tests.integration.team.socket_client import socket_client as socket_client
@@ -21,12 +21,7 @@ def test_duel_blocks_tutor_connect_and_generation(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv('ENVIRONMENT', 'local')
-    monkeypatch.delenv('MOG_TUTOR_PERSONAL_ORIGIN', raising=False)
-    monkeypatch.setenv('MOG_TUTOR_PROVIDER', 'openai')
-    monkeypatch.setenv('MOG_TUTOR_API_KEY', KEY)
-    monkeypatch.setenv('MOG_TUTOR_MODEL', MODEL)
-    monkeypatch.delenv('MOG_TUTOR_DAILY_LIMIT', raising=False)
-    monkeypatch.setattr(sessions, '_daily_usage', {})
+    monkeypatch.setenv('MOG_TUTOR_ENCRYPTION_KEY', Fernet.generate_key().decode())
     get_settings.cache_clear()
 
     prompts: list[str] = []
@@ -67,8 +62,8 @@ def test_duel_blocks_tutor_connect_and_generation(
             prefix + 'connect', headers=headers, json={'provider': 'openai', 'key': KEY}
         )
         assert denied_connect.status_code == 409 and 'дуелі' in denied_connect.text
-        denied_server = client.post(prefix + 'connect-server', headers=headers)
-        assert denied_server.status_code == 409 and 'дуелі' in denied_server.text
+        denied_resume = client.post(prefix + 'resume/openai', headers=headers)
+        assert denied_resume.status_code == 409 and 'дуелі' in denied_resume.text
         assert prompts == []
 
         b.send_json({'type': 'leave_room'})

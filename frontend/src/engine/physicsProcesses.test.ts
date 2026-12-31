@@ -486,6 +486,16 @@ test('added thermal, electrical and quantum relations identify their inputs and 
   assert.equal(FORMULA_MAP['p-es-19'].variables[2].unit, 'Кл');
 });
 
+// A useful counterexample must point to the actual extra term and its units.
+function checkOffsetHint(id: string) {
+  const { wrongLatex, errorHint } = FORMULA_MAP[id];
+  const unit = wrongLatex.split('+1\\,')[1]
+    .replace(/\\text\{([^}]+)\}/g, '$1')
+    .replace('\\cdot', '·').replace('^2', '²').replace('^3', '³');
+  assert.ok(errorHint.includes('+1 ' + unit), id);
+  assert.equal(ALL_FORMULAS.filter(card => card.errorHint === errorHint).length, 1, id);
+}
+
 test('junior physics error choices stay false at zero and other coincident limits', () => {
   const offsets: Record<string, string> = {
     'p-kin-1': '\\text{м/с}', 'p-dyn-2': '\\text{Н}', 'p-dyn-3': '\\text{Н}',
@@ -497,7 +507,7 @@ test('junior physics error choices stay false at zero and other coincident limit
   for (const [id, unit] of Object.entries(offsets)) {
     const card = FORMULA_MAP[id];
     assert.ok(card.wrongLatex.endsWith(`+1\\,${unit}`), id);
-    assert.match(card.errorHint, /Додатковий ненульовий доданок/, id);
+    checkOffsetHint(id);
     assert.doesNotThrow(() => katex.renderToString(card.wrongLatex, { throwOnError: true }), id);
   }
   // In these limiting cases the correct values vanish, while every offset remains nonzero.
@@ -518,7 +528,7 @@ test('senior physics authored errors remain false at their physical boundaries',
   for (const id of ids) {
     const card = FORMULA_MAP[id];
     assert.match(card.wrongLatex, /\+1\\,\\text\{/, id);
-    assert.match(card.errorHint, /додаткового ненульового доданка/, id);
+    checkOffsetHint(id);
     assert.doesNotThrow(() => katex.renderToString(card.wrongLatex, { throwOnError: true }), id);
   }
   assert.equal(3 * 0 ** 2 / 2, 0); // zero oscillator amplitude

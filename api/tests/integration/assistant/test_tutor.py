@@ -8,9 +8,11 @@ from uuid import UUID
 
 import httpx
 import pytest
+from cryptography.fernet import Fernet
 
 from src.core.config import get_settings
 from src.models.ratings import RankedMinute
+from src.models.users import TutorKey
 from src.schemas.assistant import Connect, Provider
 from src.services.assistant import sessions
 from src.services.auth.service import SESSION_COOKIE
@@ -23,6 +25,12 @@ KEY = 'stub-secret-for-tests'
 REPLY = 'Спочатку квадрат косинуса, потім мінус і квадрат синуса.'
 PHOTO = base64.b64encode(b'\xff\xd8\xffabc\xff\xd9').decode()
 PROVIDERS = {
+    'openrouter': (
+        'openrouter/free',
+        {'data': {'limit': None}},
+        {'choices': [{'message': {'content': 'ok'}}]},
+        'https://openrouter.ai/api/v1/chat/completions',
+    ),
     'openai': (
         'gpt-test',
         {'data': [{'id': 'embedding'}, {'id': 'gpt-test'}, {'id': 'gpt-image-x'}]},
@@ -52,16 +60,8 @@ PROVIDERS = {
 
 @pytest.fixture
 def tutor(app, monkeypatch):
-    for var in (
-        'MOG_TUTOR_PERSONAL_ORIGIN',
-        'MOG_TUTOR_PROVIDER',
-        'MOG_TUTOR_API_KEY',
-        'MOG_TUTOR_MODEL',
-        'MOG_TUTOR_DAILY_LIMIT',
-    ):
-        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv('MOG_TUTOR_ENCRYPTION_KEY', Fernet.generate_key().decode())
     monkeypatch.setenv('ENVIRONMENT', 'local')
-    monkeypatch.setattr(sessions, '_daily_usage', {})
     get_settings.cache_clear()
     return app
 
@@ -72,6 +72,14 @@ def client(tutor, origin=ORIGIN):
         base_url=origin + '/api/assistant/',
         headers={'Origin': origin, 'X-Mog-Tutor': '1'},
     )
+
+
+async def login(tab, name='student'):
+    base = tab.base_url
+    tab.base_url = ORIGIN
+    player = await register(tab, name)
+    tab.base_url = base
+    return player
 
 
 def stub_openai(
@@ -111,7 +119,8 @@ async def test_connect_ask_forget(tutor, provider, monkeypatch, caplog):
 
     monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', transport)
     async with client(tutor) as tab:
-        assert (await tab.post('availability')).json() == {'personal': True, 'server': False}
+        await login(tab)
+        assert (await tab.post('availability')).json() == {'personal': True, 'saved': []}
         connected = await tab.post('connect', json={'provider': provider, 'key': KEY})
         assert connected.status_code == 200
         assert connected.headers['cache-control'] == 'no-store'
@@ -152,10 +161,13 @@ async def test_connect_ask_forget(tutor, provider, monkeypatch, caplog):
             if provider == 'openai':
                 assert request.headers['authorization'] == 'Bearer ' + KEY
                 assert body['store'] is False
+        cookies = httpx.Cookies(tab.cookies)
+        tab.cookies.clear()
         tab.cookies.set(SESSION_COOKIE, 'another-user')
         assert (await tab.post('ask', json=ask)).status_code == 401
+        assert (await tab.delete('session')).status_code == 401
+        tab.cookies = cookies
         assert (await tab.delete('session')).status_code == 204
-        tab.cookies.clear()
         assert (await tab.post('ask', json=ask)).status_code == 401
         assert tutor.state.tutor_sessions == {}
         assert KEY not in caplog.text
@@ -163,34 +175,24 @@ async def test_connect_ask_forget(tutor, provider, monkeypatch, caplog):
 
 async def test_personal_origin_only(tutor, monkeypatch):
     async with client(tutor) as tab:
+        await login(tab)
         for headers in (
             {'Origin': 'http://localhost:9999'},
             {'X-Mog-Tutor': ''},
             {'Sec-Fetch-Site': 'cross-site'},
         ):
-            assert (await tab.post('availability', headers=headers)).json() == {
-                'personal': False,
-                'server': False,
-            }
+            assert (await tab.post('availability', headers=headers)).status_code == 403
             assert (
                 await tab.post('connect', headers=headers, json={'provider': 'openai', 'key': KEY})
             ).status_code == 403
-            assert (await tab.post('connect-server', headers=headers)).status_code == 403
+            assert (await tab.delete('keys/openai', headers=headers)).status_code == 403
     monkeypatch.setenv('ENVIRONMENT', 'production')
+    monkeypatch.setenv('ALLOWED_ORIGINS', 'https://personal.test')
     get_settings.cache_clear()
+    async with client(tutor, 'https://other.test') as tab:
+        assert (await tab.post('availability')).status_code == 403
     async with client(tutor, 'https://personal.test') as tab:
-        assert (await tab.post('availability')).json() == {'personal': False, 'server': False}
-        monkeypatch.setenv('MOG_TUTOR_PERSONAL_ORIGIN', 'https://other.test')
-        assert (await tab.post('availability')).json() == {'personal': False, 'server': False}
-        monkeypatch.setenv('MOG_TUTOR_PERSONAL_ORIGIN', 'https://personal.test')
-        assert (await tab.post('availability')).json() == {'personal': True, 'server': False}
-        monkeypatch.setenv('MOG_TUTOR_PROVIDER', 'openai')
-        monkeypatch.setenv('MOG_TUTOR_API_KEY', KEY)
-        monkeypatch.setenv('MOG_TUTOR_MODEL', MODEL)
-        assert (await tab.post('availability')).json() == {'personal': True, 'server': True}
-    monkeypatch.setenv('MOG_TUTOR_PERSONAL_ORIGIN', ORIGIN)
-    async with client(tutor) as tab:
-        assert (await tab.post('availability')).json() == {'personal': False, 'server': True}
+        assert (await tab.post('availability')).json() == {'personal': True, 'saved': []}
 
 
 @pytest.mark.parametrize('code', [302, 400, 401, 429, 500])
@@ -203,6 +205,7 @@ async def test_never_echo_upstream_details_or_follow_redirects(tutor, monkeypatc
 
     monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', transport)
     async with client(tutor) as tab:
+        await login(tab)
         response = await tab.post('connect', json={'provider': 'openai', 'key': KEY})
         assert response.status_code == 502
         assert KEY not in response.text
@@ -226,6 +229,7 @@ async def test_session_expiry_revokes_the_ticket_before_generation(tutor, monkey
     monkeypatch.setattr(sessions, 'LIFETIME_SECONDS', 0)
     prompts = stub_openai(monkeypatch)
     async with client(tutor) as tab:
+        await login(tab)
         connection = await tab.post('connect', json={'provider': 'openai', 'key': KEY})
         tab.headers['x-tutor-session'] = connection.json()['ticket']
         expired = asyncio.Event()
@@ -292,6 +296,7 @@ async def test_only_one_request_and_disconnect_stops_pending_work(tutor, monkeyp
 
     monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', paused)
     async with client(tutor) as tab, asyncio.timeout(3):
+        await login(tab)
         ticket = (await tab.post('connect', json={'provider': 'openai', 'key': KEY})).json()['ticket']
         tab.headers['x-tutor-session'] = ticket
         data = {'model': MODEL, 'question': '2 + 2?'}
@@ -303,103 +308,11 @@ async def test_only_one_request_and_disconnect_stops_pending_work(tutor, monkeyp
         assert stopped.is_set()
 
 
-async def test_server_connect_requires_authentication(tutor, monkeypatch):
-    monkeypatch.setenv('MOG_TUTOR_PROVIDER', 'openai')
-    monkeypatch.setenv('MOG_TUTOR_API_KEY', KEY)
-    monkeypatch.setenv('MOG_TUTOR_MODEL', MODEL)
-    async with client(tutor) as tab:
-        tab.base_url = ORIGIN
-        assert (await tab.post('/api/assistant/availability')).json() == {'personal': True, 'server': True}
-
-        unauthenticated = await tab.post('/api/assistant/connect-server')
-        assert unauthenticated.status_code == 401
-        assert 'вхід' in unauthenticated.json()['error']
-        assert getattr(tutor.state, 'tutor_sessions', {}) == {}
-
-        tab.cookies.set(SESSION_COOKIE, 'invalid-cookie-token')
-        assert (await tab.post('/api/assistant/connect-server')).status_code == 401
-        tab.cookies.clear()
-
-        await register(tab, 'server_student')
-        connected = await tab.post('/api/assistant/connect-server')
-        assert connected.status_code == 200
-        assert connected.headers['cache-control'] == 'no-store'
-        assert connected.json()['models'] == [MODEL]
-        assert connected.json()['provider'] == 'openai'
-        assert KEY not in connected.text
-
-        monkeypatch.delenv('MOG_TUTOR_API_KEY')
-        assert (await tab.post('/api/assistant/connect-server')).status_code == 403
-
-
-async def test_server_session_enforces_daily_limit_and_does_not_burn_quota_on_provider_error(
-    tutor, monkeypatch
-):
-    monkeypatch.setenv('MOG_TUTOR_PROVIDER', 'openai')
-    monkeypatch.setenv('MOG_TUTOR_API_KEY', KEY)
-    monkeypatch.setenv('MOG_TUTOR_MODEL', MODEL)
-    monkeypatch.setenv('MOG_TUTOR_DAILY_LIMIT', '2')
-    calls = stub_openai(monkeypatch, fail_first=1)
-
-    async with client(tutor) as tab:
-        tab.base_url = ORIGIN
-        await register(tab, 'quota_student')
-        connected = await tab.post('/api/assistant/connect-server')
-        assert connected.status_code == 200
-        tab.headers['x-tutor-session'] = connected.json()['ticket']
-
-        failed = await tab.post('/api/assistant/ask', json={'model': MODEL, 'question': 'Перше питання'})
-        assert failed.status_code == 502
-        assert len(calls) == 1
-
-        first = await tab.post('/api/assistant/ask', json={'model': MODEL, 'question': 'Перше питання'})
-        assert first.status_code == 200 and first.json() == {'reply': REPLY}
-        second = await tab.post('/api/assistant/ask', json={'model': MODEL, 'question': 'Друге питання'})
-        assert second.status_code == 200 and second.json() == {'reply': REPLY}
-        assert len(calls) == 3
-
-        blocked = await tab.post('/api/assistant/ask', json={'model': MODEL, 'question': 'Третє питання'})
-        assert blocked.status_code == 409
-        assert 'ліміт' in blocked.json()['error']
-        assert len(calls) == 3
-
-        assert (await tab.delete('/api/assistant/session')).status_code == 204
-        reconnected = await tab.post('/api/assistant/connect-server')
-        assert reconnected.status_code == 200
-        tab.headers['x-tutor-session'] = reconnected.json()['ticket']
-        still_blocked = await tab.post(
-            '/api/assistant/ask', json={'model': MODEL, 'question': 'Четверте питання'}
-        )
-        assert still_blocked.status_code == 409
-        assert len(calls) == 3
-
-
-async def test_personal_byok_session_not_blocked_by_daily_limit(tutor, monkeypatch):
-    monkeypatch.setenv('MOG_TUTOR_DAILY_LIMIT', '1')
-    calls = stub_openai(monkeypatch)
-
-    async with client(tutor) as tab:
-        tab.base_url = ORIGIN
-        await register(tab, 'byok_student')
-        connected = await tab.post('/api/assistant/connect', json={'provider': 'openai', 'key': KEY})
-        assert connected.status_code == 200
-        tab.headers['x-tutor-session'] = connected.json()['ticket']
-
-        for idx in range(3):
-            response = await tab.post(
-                '/api/assistant/ask', json={'model': MODEL, 'question': f'Питання {idx}'}
-            )
-            assert response.status_code == 200
-            assert response.json() == {'reply': REPLY}
-
-        assert len(calls) == 3
-        assert sessions._daily_usage == {}
-
-
 async def test_initial_reply_cache_is_private_to_one_connection(tutor, monkeypatch):
     calls = stub_openai(monkeypatch)
     prompt = {'model': MODEL, 'question': 'Як обчислити косинус подвійного кута?'}
     async with client(tutor) as tab:
+        await login(tab)
         for _ in range(2):
             connected = await tab.post('connect', json={'provider': 'openai', 'key': KEY})
             tab.headers['x-tutor-session'] = connected.json()['ticket']
@@ -407,3 +320,125 @@ async def test_initial_reply_cache_is_private_to_one_connection(tutor, monkeypat
                 assert (await tab.post('ask', json=prompt)).json() == {'reply': REPLY}
             assert (await tab.delete('session')).status_code == 204
     assert calls == [prompt['question'], prompt['question']]
+
+
+async def test_account_keys_survive_restart_and_are_isolated(tutor, monkeypatch, sessionmaker):
+    calls = stub_openai(monkeypatch)
+    data = {'provider': 'openai', 'key': KEY}
+    async with client(tutor) as tab, client(tutor) as other:
+        assert (await tab.post('connect', json=data)).status_code == 401
+        assert (await tab.post('resume/openai')).status_code == 401
+        assert (await tab.delete('keys/openai')).status_code == 401
+        player = await login(tab)
+        await login(other, 'other')
+        assert (await tab.post('connect', json=data)).status_code == 200
+        async with sessionmaker() as db:
+            row = await db.get(TutorKey, (UUID(player['uid']), 'openai'))
+            assert KEY.encode() not in row.ciphertext
+        sessions.clear(tutor.state.tutor_sessions)
+        assert (await other.post('availability')).json()['saved'] == []
+        assert (await other.post('resume/openai')).status_code == 401
+        assert (await other.delete('keys/openai')).status_code == 204
+        assert (
+            await other.post('connect', json=data, headers={'x-mog-account': player['uid']})
+        ).status_code == 401
+        assert (await tab.post('availability')).json() == {'personal': True, 'saved': ['openai']}
+        resumed = await tab.post('resume/openai')
+        assert KEY not in resumed.text
+        tab.headers['x-tutor-session'] = resumed.json()['ticket']
+        prompt = {'model': MODEL, 'question': 'Поясни'}
+        assert (await tab.post('ask', json=prompt)).status_code == 200
+        replaced = await tab.post('connect', json={**data, 'key': 'new-secret-value'})
+        assert (await tab.post('ask', json=prompt)).status_code == 401
+        tab.headers['x-tutor-session'] = replaced.json()['ticket']
+        assert (await tab.delete('keys/openai')).status_code == 204
+        assert (await tab.post('ask', json=prompt)).status_code == 401
+        assert (await tab.post('availability')).json()['saved'] == []
+        assert (await tab.post('resume/openai')).status_code == 401
+        assert calls == ['Поясни']
+
+
+async def test_no_plaintext_fallback_and_failed_replacement(tutor, monkeypatch):
+    data = {'provider': 'openai', 'key': KEY}
+    seen = []
+
+    async def transport(_, request):
+        seen.append(request.headers['authorization'])
+        return httpx.Response(200 if seen[-1] == 'Bearer ' + KEY else 401, json={'data': [{'id': MODEL}]})
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', transport)
+    async with client(tutor) as tab:
+        await login(tab)
+        assert (await tab.post('connect', json=data)).status_code == 200
+        assert (await tab.post('connect', json={**data, 'key': 'invalid-key'})).status_code == 502
+        assert (await tab.post('resume/openai')).status_code == 200
+        monkeypatch.setenv('MOG_TUTOR_ENCRYPTION_KEY', Fernet.generate_key().decode())
+        assert (await tab.post('resume/openai')).status_code == 409
+        monkeypatch.delenv('MOG_TUTOR_ENCRYPTION_KEY')
+        assert (await tab.post('connect', json=data)).status_code == 403
+        assert (await tab.post('availability')).json() == {'personal': False, 'saved': ['openai']}
+        assert (await tab.delete('keys/openai')).status_code == 204
+        assert seen == ['Bearer ' + KEY, 'Bearer invalid-key', 'Bearer ' + KEY]
+
+
+async def test_full_chat_capacity_does_not_persist_an_unaccepted_key(tutor, monkeypatch):
+    stub_openai(monkeypatch)
+    monkeypatch.setattr(sessions, 'MAX_SESSIONS', 1)
+    payload = {'provider': 'openai', 'key': KEY}
+    async with client(tutor) as first, client(tutor) as second:
+        await login(first)
+        await login(second, 'studenttwo')
+        original = await first.post('connect', json=payload)
+        assert original.status_code == 200
+        assert (await second.post('connect', json=payload)).status_code == 409
+        assert (await second.post('availability')).json()['saved'] == []
+        # A replacement releases this learner's old slot; other users cannot consume it in between.
+        updated = await first.post('connect', json={**payload, 'key': KEY + '-new'})
+        assert updated.status_code == 200
+        assert original.json()['ticket'] not in tutor.state.tutor_sessions
+        assert len(tutor.state.tutor_sessions) == 1
+
+
+async def test_removing_a_key_while_resuming_cannot_reopen_a_chat(tutor, monkeypatch):
+    started = asyncio.Event()
+    release = asyncio.Event()
+    calls = 0
+
+    async def delay_second_check(_, request):
+        nonlocal calls
+        assert request.method == 'GET'
+        calls += 1
+        if calls == 2:
+            started.set()
+            await release.wait()
+        return httpx.Response(200, json={'data': [{'id': MODEL}]})
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', delay_second_check)
+    async with client(tutor) as tab, asyncio.timeout(5):
+        await login(tab)
+        assert (await tab.post('connect', json={'provider': 'openai', 'key': KEY})).status_code == 200
+        resuming = asyncio.create_task(tab.post('resume/openai'))
+        await started.wait()
+        assert (await tab.delete('keys/openai')).status_code == 204
+        release.set()
+        assert (await resuming).status_code == 401
+        assert not tutor.state.tutor_sessions
+
+
+async def test_cached_reply_requires_a_current_key_in_postgres(tutor, monkeypatch, sessionmaker):
+    calls = stub_openai(monkeypatch)
+    question = {'model': MODEL, 'question': 'Який знак у cos 150°?'}
+    async with client(tutor) as tab:
+        player = await login(tab)
+        chat = await tab.post('connect', json={'provider': 'openai', 'key': KEY})
+        tab.headers['x-tutor-session'] = chat.json()['ticket']
+        assert (await tab.post('ask', json=question)).status_code == 200
+        assert (await tab.post('ask', json=question)).status_code == 200
+        # Simulate deletion in another API process, leaving the local ticket and cache intact.
+        async with sessionmaker() as db:
+            row = await db.get(TutorKey, (UUID(player['uid']), 'openai'))
+            await db.delete(row)
+            await db.commit()
+        assert chat.json()['ticket'] in tutor.state.tutor_sessions
+        assert (await tab.post('ask', json=question)).status_code == 401
+        assert calls == [question['question']]

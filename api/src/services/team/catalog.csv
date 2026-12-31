@@ -146,7 +146,7 @@ m-comb-5;alg-comb;1;Ймовірність протилежної події;P(\
 m-comb-6;alg-comb;2;Додавання ймовірностей сумісних подій;P(A \cup B) = P(A) + P(B) - P(A \cap B);P(A \cup B) = P(A) + P(B)
 m-comb-7;alg-comb;3;Формула Бернуллі;P_n(k) = C_n^k p^k (1 - p)^{n - k};P_n(k) = p^k (1 - p)^{n - k}
 m-comb-8;alg-comb;1;Середнє арифметичне вибірки;\bar{x} = \frac{x_1 + x_2 + \dots + x_n}{n};\bar{x} = \frac{x_1 + x_n}{n}
-m-trig-b13;alg-trig-base;2;Тангенс доповняльного кута: tg(π − α);\tan(\pi - \alpha) = -\tan\alpha;\tan(\pi - \alpha) = \tan\alpha
+m-trig-b13;alg-trig-base;2;Тангенс суміжного кута tg(π − α);\tan(\pi - \alpha) = -\tan\alpha;\tan(\pi - \alpha) = \tan\alpha
 m-trig-b14;alg-trig-base;2;Синус π/2 + α дорівнює cos α;\sin\left(\frac{\pi}{2} + \alpha\right) = \cos\alpha;\sin\left(\frac{\pi}{2} + \alpha\right) = -\cos\alpha
 m-trig-b15;alg-trig-base;2;Тангенс π/2 − α дорівнює ctg α;\tan\left(\frac{\pi}{2} - \alpha\right) = \cot\alpha;\tan\left(\frac{\pi}{2} - \alpha\right) = -\cot\alpha
 m-trig-b16;alg-trig-base;2;Непарність тангенса;\tan(-\alpha) = -\tan\alpha;\tan(-\alpha) = \tan\alpha

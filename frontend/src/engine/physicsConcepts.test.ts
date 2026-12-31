@@ -9,6 +9,8 @@ test('physics explanations have stable unique IDs, grade tags, topics and checke
   for (const concept of concepts) {
     assert.equal(TOPIC_MAP[concept.topicId]?.subject, 'physics', concept.id);
     assert.ok(concept.title && concept.body && concept.grades.length, concept.id);
+    assert.equal(concept.oral.length, 2, concept.id);
+    assert.ok(concept.oral[0].endsWith('?') && concept.oral[1].trim(), concept.id);
     assert.ok(concept.grades.every(grade => grade >= 7 && grade <= 11), concept.id);
     for (const id of concept.sources) assert.ok(sources.sources.some(s => s.id === id && s.status !== 'unverified'), `${concept.id}: ${id}`);
   }

@@ -1,6 +1,6 @@
 import { useMemo, useState, type PointerEvent } from 'react';
 import { FitFormula } from '../FitFormula';
-import { arc, polar, rad } from './angleGeometry';
+import { arc, polar, rad, radianLabel } from './angleGeometry';
 import {
   blue,
   Choices,
@@ -14,14 +14,7 @@ import {
   Slider,
 } from './labUi';
 
-export function radianLabel(angle: number) {
-  if (!angle) return '0';
-  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-  const unit = gcd(Math.abs(angle), 180);
-  const n = angle / unit,
-    d = 180 / unit;
-  return (n === 1 ? '' : n === -1 ? '−' : String(n)) + 'π' + (d === 1 ? '' : '/' + d);
-}
+export { radianLabel } from './angleGeometry';
 
 const radius = 92;
 const surface = 'var(--ui-sheet)';
@@ -108,11 +101,13 @@ export function CirclePlot({
   angle,
   ratio = 1,
   shade = false,
+  from,
   change,
 }: {
   angle: number;
   ratio?: number;
   shade?: boolean;
+  from?: number;
   change?: (value: number) => void;
 }) {
   const update = (event: PointerEvent<SVGSVGElement>) => {
@@ -182,7 +177,36 @@ export function CirclePlot({
           <path d={`M0 0H${x}`} stroke={blue} strokeWidth="3" />
           <path d={`M${x} 0V${y}`} stroke={green} strokeWidth="3" />
           <path d={`M0 ${y}H${x}`} stroke={green} strokeDasharray="3 3" />
-          <path d={arc(24, angle % 360)} stroke={gold} strokeWidth="2" />
+          {from == null ? (
+            <path d={arc(24, angle % 360)} stroke={gold} strokeWidth="2" />
+          ) : (
+            <>
+              <path
+                d={`M0 0L${polar(from, radius).x} ${polar(from, radius).y}`}
+                stroke={gold}
+                strokeDasharray="4 3"
+                strokeWidth="2.5"
+              />
+              <path
+                d={arc(38, Math.max(from, angle), Math.min(from, angle)) + 'L0 0Z'}
+                fill={gold}
+                fillOpacity=".22"
+                stroke={gold}
+              />
+              <text
+                x={polar((from + angle) / 2, 56).x}
+                y={polar((from + angle) / 2, 56).y + 4}
+                textAnchor="middle"
+                stroke="var(--ui-sheet)"
+                strokeWidth="3"
+                paintOrder="stroke"
+                fill="var(--ui-ink)"
+                fontSize="14"
+              >
+                α
+              </text>
+            </>
+          )}
           <path d={`M0 0L${x} ${y}`} stroke={gold} strokeWidth="2.6" />
         </>
       ) : (

@@ -81,7 +81,7 @@ export function tutorContext(f: FormulaItem | undefined, extra: string) {
     conditions && 'Умови: ' + conditions,
     f?.intuition,
     lesson && 'Пов’язаний урок «' + lesson.title + '». ' + lesson.memory,
-    f?.errorHint && 'Порада з довідника: ' + f.errorHint,
+    lesson && 'Запитання для самоперевірки — ' + lesson.oral[0],
   ]
     .filter(Boolean)
     .join('\n')

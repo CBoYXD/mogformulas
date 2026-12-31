@@ -1,3 +1,4 @@
+import { CardGraph } from '../../../components/graphs/FunctionGraph';
 import { Check, RotateCw } from 'lucide-react';
 import type { FormulaItem } from '../../../types/curriculum';
 import type { CurriculumViewProps } from '../types';
@@ -48,6 +49,7 @@ export function Flashcards({ playerId, formulas, onFlashcardReview, srs }: Props
         )}
       </button>
 
+      {flipped && <CardGraph card={card} />}
       <div className="mt-4 grid grid-cols-2 gap-3">
         <button type="button" onClick={() => rate(false)} className="ui-btn ui-btn-secondary">
           <RotateCw className="h-4 w-4 shrink-0 text-bad" aria-hidden="true" />

@@ -44,3 +44,12 @@ class UserSession(Base):
     )
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TutorKey(Base):
+    __tablename__ = 'tutor_keys'
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    provider: Mapped[str] = mapped_column(Text, primary_key=True)
+    revision: Mapped[UUID]
+    ciphertext: Mapped[bytes]

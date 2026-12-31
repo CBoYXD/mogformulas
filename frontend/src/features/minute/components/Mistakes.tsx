@@ -36,7 +36,7 @@ export function Mistakes({ state, onReview, onCourse, onAsk }: Props) {
             </p>
             {formula && (
               <>
-                <p className="mb-2 text-sm text-ink-2">{formula.errorHint || formula.intuition}</p>
+                <p className="mb-2 text-sm text-ink-2">{formula.intuition}</p>
                 <button
                   className="ui-link mr-4"
                   type="button"

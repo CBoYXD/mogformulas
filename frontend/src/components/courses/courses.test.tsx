@@ -43,6 +43,7 @@ test('every topic has a course and every reference opens its own lesson', () => 
         course.formulas.some((card) => card.id === mainFormula(lesson)),
         lesson.title,
       );
+      assert.ok(lesson.oral[0].includes('?') && lesson.oral[1].length > 15, lesson.title);
       assert.ok(lesson.task[0] && lesson.diagram, lesson.title);
       assert.ok(lesson.idea && lesson.memory && lesson.caution && lesson.rule, lesson.title);
       assert.ok(

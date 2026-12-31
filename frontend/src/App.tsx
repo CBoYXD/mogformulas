@@ -202,6 +202,7 @@ function AppContent({ returnToTutorRef }: { returnToTutorRef: RefObject<boolean>
           >
             <AssistantContent
               {...assistant}
+              uid={profile.isAuthenticated ? (profile.uid ?? undefined) : undefined}
               onClose={closeDialog}
               onSignIn={profile.isAuthenticated ? undefined : () => showDialog('tutor-login')}
             />

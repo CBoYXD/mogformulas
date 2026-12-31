@@ -6,6 +6,7 @@ import {
   providers,
   subscribeConnection,
   type TutorDraft,
+  type Provider,
 } from '../../services/tutor';
 import { findGuideFormula, inferMode, tutorContext } from '../../engine/assistant/studySupport';
 import { Chat, prompts } from './Chat';
@@ -15,6 +16,7 @@ import './tutor.css';
 
 interface Props {
   onClose: () => void;
+  uid?: string;
   onSignIn?: () => void;
   question?: string;
   formulaId?: string;
@@ -25,6 +27,7 @@ interface Props {
 export function AssistantContent({
   onClose,
   onSignIn,
+  uid,
   question = '',
   formulaId,
   context = '',
@@ -33,6 +36,7 @@ export function AssistantContent({
   const connection = useSyncExternalStore(subscribeConnection, getConnection, () => null);
   const [preferences, setPreferences] = useState(settings);
   const [waiting, setWaiting] = useState(false);
+  const [preferred, setPreferred] = useState<Provider | undefined>(connection?.provider);
   const [wasConnected, setWasConnected] = useState(Boolean(connection));
   const formId = useId();
   const resume = !question && !formulaId && !context;
@@ -99,10 +103,14 @@ export function AssistantContent({
       </header>
       {!connection ? (
         <ConnectTutor
+          key={uid}
+          preferred={preferred}
           draft={draft}
           expired={wasConnected}
+          uid={uid}
           onSignIn={onSignIn}
-          connected={() => {
+          connected={(provider) => {
+            setPreferred(provider);
             setPreferences(false);
             setWaiting(false);
             setWasConnected(true);

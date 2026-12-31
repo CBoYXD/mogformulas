@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 
 class Provider(StrEnum):
+    OPENROUTER = 'openrouter'
     OPENAI = 'openai'
     CLAUDE = 'claude'
     GEMINI = 'gemini'

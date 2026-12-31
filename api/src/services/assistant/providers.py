@@ -1,4 +1,4 @@
-"""Protocol adapters for cloud AI providers (OpenAI, Claude, Gemini)."""
+"""Protocol adapters for cloud AI providers (OpenRouter Free, OpenAI, Claude, Gemini)."""
 
 import asyncio
 import json
@@ -15,7 +15,9 @@ from src.services.assistant.prompts import conversation, instructions
 type Payload = dict[str, Any]
 OUTPUT_TOKENS = 2000
 MAX_REPLY_BYTES = 2_000_000
+FREE_ROUTER = 'openrouter/free'
 API_ROOTS = {
+    Provider.OPENROUTER: 'https://openrouter.ai/api/v1',
     Provider.OPENAI: 'https://api.openai.com/v1',
     Provider.CLAUDE: 'https://api.anthropic.com/v1',
     Provider.GEMINI: 'https://generativelanguage.googleapis.com/v1beta',
@@ -88,7 +90,7 @@ def items(value: object) -> list[Payload]:
 
 
 def model_id(provider: Provider, name: object) -> str | None:
-    """Accept the same identifier in the server settings and the provider's model list."""
+    """Validate identifiers from the provider model list."""
     if not isinstance(name, str):
         return None
     if provider is Provider.GEMINI:
@@ -97,6 +99,11 @@ def model_id(provider: Provider, name: object) -> str | None:
 
 
 async def models(provider: Provider, key: SecretStr | None) -> list[str]:
+    if provider is Provider.OPENROUTER:
+        info = await send(provider, key, '/key')
+        if not isinstance(info.get('data'), dict):
+            raise ProviderError
+        return [FREE_ROUTER]
     payload = await send(provider, key, '/models')
     names: list[str] = []
     for row in items(payload.get('data' if provider in (Provider.OPENAI, Provider.CLAUDE) else 'models')):
@@ -124,6 +131,17 @@ def generation(provider: Provider, ask: Ask) -> tuple[str, Payload]:
     messages: list[Payload] = list(conversation(ask))
     last = messages[-1]
     photo = ask.photo
+    if provider is Provider.OPENROUTER:
+        if photo:
+            last['content'] = [
+                {'type': 'text', 'text': last['content']},
+                {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + photo}},
+            ]
+        return '/chat/completions', {
+            'model': FREE_ROUTER,
+            'messages': [{'role': 'system', 'content': system}, *messages],
+            'max_tokens': OUTPUT_TOKENS,
+        }
     if provider is Provider.OPENAI:
         if photo:
             last['content'] = [
@@ -164,7 +182,13 @@ def generation(provider: Provider, ask: Ask) -> tuple[str, Payload]:
 
 def reply_text(provider: Provider, data: Payload) -> str:
     texts: list[object]
-    if provider is Provider.OPENAI:
+    if provider is Provider.OPENROUTER:
+        texts = [
+            row['message'].get('content')
+            for row in items(data.get('choices'))[:1]
+            if isinstance(row.get('message'), dict)
+        ]
+    elif provider is Provider.OPENAI:
         texts = [
             part.get('text')
             for turn in items(data.get('output'))
@@ -187,6 +211,7 @@ def reply_text(provider: Provider, data: Payload) -> str:
         raise ProviderError('Модель не повернула текст. Спробуйте уточнити питання або змінити модель.')
     truncated = (
         len(reply) > 12_000
+        or any(row.get('finish_reason') == 'length' for row in items(data.get('choices')))
         or data.get('status') == 'incomplete'
         or data.get('stop_reason') == 'max_tokens'
         or any(row.get('finishReason') == 'MAX_TOKENS' for row in items(data.get('candidates')))

@@ -3,6 +3,7 @@
 import asyncio
 import os
 
+from cryptography.fernet import Fernet
 from fastapi import FastAPI, HTTPException, Request
 
 from src.main import create_app
@@ -14,15 +15,20 @@ TEXT = r'**Подвійний кут.** Підставте $a=b=x$ у форму
 
 def app_with_tutor() -> FastAPI:
     site = create_app()
-    # Keep the real HTTP adapters, response parsers, ownership and quotas in this test.
+    # Keep the real HTTP adapters, response parsers, and ownership in this test.
     for service in Provider:
         providers.API_ROOTS[service] = f'{os.environ["API_URL"]}/fixture/{service}'
-    os.environ.update(
-        MOG_TUTOR_PROVIDER='openai',
-        MOG_TUTOR_API_KEY='test-provider-key',
-        MOG_TUTOR_MODEL='gpt-fixture',
-        MOG_TUTOR_DAILY_LIMIT='25',
-    )
+    os.environ['MOG_TUTOR_ENCRYPTION_KEY'] = Fernet.generate_key().decode()
+
+    @site.get('/fixture/openrouter/key')
+    async def validate():
+        return {'data': {'limit': None}}
+
+    @site.post('/fixture/openrouter/chat/completions')
+    async def chat(request: Request):
+        if (await request.json())['model'] != 'openrouter/free':
+            raise HTTPException(400)
+        return {'choices': [{'message': {'content': TEXT}}]}
 
     @site.get('/fixture/{provider}/models')
     async def models(provider: Provider):

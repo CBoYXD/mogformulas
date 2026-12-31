@@ -37,7 +37,9 @@
 1. Знайдіть тему в [каталозі курсів](../frontend/src/data/courses/curriculum.ts). У відповідному файлі [матеріалів](../frontend/src/data/courses) додайте заняття з постійним `id`. Збережені позиції учнів і прямі посилання використовують цей ідентифікатор.
 2. У `references` вкажіть картки з [навчального каталогу](../frontend/src/data/curatedCatalog.ts). Поле `formulaId` у запитанні пов’язує відповідь із журналом помилок. Для вільного введення додайте вправу в [expressionDrills.ts](../frontend/src/data/courses/expressionDrills.ts).
 3. Для нового інтерактивного досліду додайте значення `Diagram` у [model.ts](../frontend/src/data/courses/model.ts) і підключіть компонент у [Lab.tsx](../frontend/src/features/lessons/components/Lab.tsx). Для фізики зареєструйте представлення у [PhysicsLab](../frontend/src/components/courses/PhysicsLab.tsx), а обчислення додайте у [physics/engine](../frontend/src/features/physics/engine). Відкрийте урок за прямим посиланням та перевірте приклад, відповідь і повторення.
-4. Запустіть `bun test src/components/courses src/engine/progress src/features/lessons` у каталозі `frontend`.
+4. У `idea` поставте конкретне питання, у `why` поясніть переходи між рядками. Додайте прийом для запам’ятовування в `memory` і пару з усного запитання та відповіді в `oral`. Відповідь відкривається окремо й не змінює прогрес.
+5. У [functions.ts](../frontend/src/components/graphs/functions.ts) підберіть для уроку графік. Якщо функція має розриви або виколоті точки, позначте їх у `poles` чи `holes`. Для послідовностей увімкніть `integer`. [Приклади](../frontend/src/components/graphs/examples.ts) показують, як додати похідну або первісну до тієї самої системи координат.
+6. Запустіть `bun test src/components/courses src/components/graphs src/engine/progress src/features/lessons` у каталозі `frontend`.
 
 ### Додати тренування
 
@@ -47,7 +49,7 @@
 
 ## Сервер
 
-[Фабрика застосунку](../api/src/main.py) створює підключення до PostgreSQL і координатор кімнат. [Спільний роутер](../api/src/api/router.py) підключає HTTP під `/api` та WebSocket на `/ws/team`. [Маршрути ШІ-репетитора](../api/src/api/assistant.py) працюють під `/api/assistant`. [Сервіс](../api/src/services/assistant/service.py) вибирає спосіб підключення й перевіряє обмеження змагань, а [адаптери](../api/src/services/assistant/providers.py) викликають модель. Сеанси й кеш відповідей зберігаються в пам’яті процесу. [Налаштування API](../api/src/core/config.py) та [інструкція з підключення](../api/ASSISTANT.md).
+[Фабрика застосунку](../api/src/main.py) створює підключення до PostgreSQL і координатор кімнат. [Спільний роутер](../api/src/api/router.py) підключає HTTP під `/api` та WebSocket на `/ws/team`. [Маршрути ШІ-репетитора](../api/src/api/assistant.py) працюють під `/api/assistant`. [Сервіс](../api/src/services/assistant/service.py) перевіряє акаунт і обмеження змагань. [Шифрування](../api/src/services/assistant/keys.py) прив’язує значення до акаунта, провайдера й версії, [сховище](../api/src/crud/assistant.py) записує його в таблицю `tutor_keys` PostgreSQL. [Адаптери](../api/src/services/assistant/providers.py) перевіряють особистий ключ і викликають модель. Сеанси й кеш відповідей зберігаються в пам’яті процесу. Перед кожним запитом перевіряється поточна версія ключа. Браузер отримує назви сервісів і тимчасовий ідентифікатор сеансу. [Налаштування API](../api/src/core/config.py) та [інструкція з підключення](../api/ASSISTANT.md).
 
 HTTP і WebSocket приймають параметри, визначають право доступу та кодують відповіді. [Обробники винятків](../api/src/api/errors.py) відповідають за єдину форму помилки. Сервіси керують сценарієм і відкривають або завершують транзакції. У [crud](../api/src/crud) розміщено всі запити, блокування, записи ORM та `flush`. Робота з конструкцією сесії, пулом і міграціями належить [database](../api/src/database).
 

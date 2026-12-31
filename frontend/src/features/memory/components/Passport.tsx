@@ -1,3 +1,4 @@
+import { CardGraph } from '../../../components/graphs/FunctionGraph';
 import { ArrowLeft, BookOpen, Brain, Check, Puzzle, Sparkles } from 'lucide-react';
 import { TOPIC_MAP } from '../../../data/topics';
 import { getStudyCard } from '../../../data/curatedCatalog';
@@ -71,6 +72,8 @@ export function Passport({
               <FitFormula latex={latex} displayMode />
               {conditions && <FitFormula latex={conditions} />}
             </div>
+            <p className="mem-caption">{card.intuition}</p>
+            <CardGraph card={card} />
             <div className="mem-actions">
               <button
                 type="button"

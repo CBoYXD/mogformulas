@@ -1,3 +1,4 @@
+import { CardGraph } from '../../../components/graphs/FunctionGraph';
 import { GraduationCap, PenLine, MessageCircleQuestion, BookUser } from 'lucide-react';
 import { FitFormula, fitInlineSegments } from '../../../components/FitFormula';
 import { MathConditions, MathFormula } from '../../../components/MathFormula';
@@ -146,6 +147,7 @@ export function FormulaGrid({ formulas, srs, actions, variant }: GridProps) {
             </span>
           </div>
           <FormulaDetails formula={f} variant={variant} />
+          <CardGraph card={f} />
           <FormulaLinks formula={f} actions={actions} />
           <Variables formula={f} variant={variant} />
         </div>

@@ -31,6 +31,7 @@ export const suites = {
   behavior: [
     'navigation',
     'components/AppScreen',
+    'components/courses/reduction',
     'components/battle/battlePresenter',
     'components/games/progressPersistence',
     'components/modes/three/studyModels',
@@ -89,14 +90,23 @@ export const cases = {
     behavior: [
       'a key goes',
       'blocked or oversized',
-      'shared sites',
-      'switching accounts',
-      'server-hosted AI tutor',
+      'saved personal key',
+      'unsupported assistant responses',
     ],
   },
   'components/battle/TreasureDuel': {
     ssr: ['wave snapshots'], // Drops only supply props.
     ssrAndBehavior: ['each player', 'retries appear'], // remainingFor and battleMistakes
+  },
+  'components/graphs/graphs': {
+    ssrAndBehavior: ['every graph renders'],
+    dataAndBehavior: ['the table and reduction graphs', 'equation cards show'],
+    behavior: [
+      'plot gaps',
+      'inspection points',
+      'each illustrated primitive',
+      'geometry and physics examples',
+    ],
   },
   'components/courses/courses': {
     ssr: ['render all explanations'],

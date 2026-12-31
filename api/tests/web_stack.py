@@ -65,7 +65,7 @@ def stack(
         public = {
             k: v
             for k, v in env.items()
-            if k not in {'DATABASE_URL', 'TEST_DATABASE_URL', 'MOG_TUTOR_API_KEY'}
+            if k not in {'DATABASE_URL', 'TEST_DATABASE_URL', 'MOG_TUTOR_ENCRYPTION_KEY'}
         }
         public['MOG_VITE_CACHE'] = cache
         public.pop('SITE_ADDRESS', None)

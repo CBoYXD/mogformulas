@@ -3,14 +3,11 @@
 from dataclasses import dataclass
 from uuid import UUID
 
-from pydantic import SecretStr
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core.config import TutorSettings
 from src.core.exceptions import Conflict
 from src.schemas.assistant import Connect, Provider
-from src.services.assistant import providers, sessions
-from src.services.assistant.sessions import Disabled
+from src.services.assistant import keys, providers, sessions
 from src.services.ratings import minute
 from src.services.team.hub import Hub
 
@@ -18,40 +15,37 @@ from src.services.team.hub import Hub
 @dataclass(frozen=True)
 class Owner:
     binding: str
-    account: str | None
+    account: str
 
 
-def server_config() -> tuple[Connect, str] | None:
-    cfg = TutorSettings()
-    raw_provider = cfg.provider.strip().lower()
-    raw_key = cfg.api_key.strip()
-    if not (raw_provider and raw_key and cfg.model):
-        return None
-    try:
-        provider = Provider(raw_provider)
-        connection = Connect(provider=provider, key=SecretStr(raw_key))
-    except ValueError:
-        return None
-    model = providers.model_id(provider, cfg.model.strip())
-    return (connection, model) if model else None
-
-
-async def check_battle(uid: str, hub: Hub, sessionmaker: async_sessionmaker[AsyncSession]) -> None:
+async def check_battle(uid: str, hub: Hub, db: AsyncSession) -> None:
     if hub.is_playing(uid):
         raise Conflict('Під час дуелі допомога ШІ вимкнена. Розберіть завдання після матчу.')
-    async with sessionmaker() as db:
-        if await minute.is_active(db, UUID(uid)):
-            raise Conflict('Під час рейтингової хвилини допомога ШІ вимкнена. Поверніться після фінішу.')
+    if await minute.is_active(db, UUID(uid)):
+        raise Conflict('Під час рейтингової хвилини допомога ШІ вимкнена. Поверніться після фінішу.')
+    await db.commit()  # Release the connection while the provider validates the key.
 
 
-async def connect(context: sessions.SessionContext, data: Connect, owner: Owner) -> dict[str, object]:
-    model_ids = await providers.models(data.provider, data.key)
-    return sessions.create(context, data, model_ids, owner.binding, owner.account, is_server=False)
+async def connect(
+    db: AsyncSession, context: sessions.SessionContext, data: Connect, owner: Owner
+) -> dict[str, object]:
+    keys.cipher()
+    models = await providers.models(data.provider, data.key)
+    # Never persist a new credential if this process cannot open its session.
+    # Model discovery happens outside the lock and does not block other learners.
+    async with context.connections:
+        sessions.ensure_capacity(context, (owner.account, data.provider))
+        revision = await keys.save(db, owner.account, data)
+        sessions.invalidate(context, owner.account, data.provider)
+        return sessions.create(context, data.provider, revision, models, owner.binding, owner.account)
 
 
-async def connect_server(context: sessions.SessionContext, owner: Owner) -> dict[str, object]:
-    cfg = server_config()
-    if cfg is None:
-        raise Disabled('ШІ-репетитор не налаштований на сервері.')
-    connection, model = cfg
-    return sessions.create(context, connection, [model], owner.binding, owner.account, is_server=True)
+async def resume(
+    db: AsyncSession, context: sessions.SessionContext, provider: Provider, owner: Owner
+) -> dict[str, object]:
+    key, revision = await keys.load(db, owner.account, provider)
+    models = await providers.models(provider, key)
+    async with context.connections:
+        # A second device may have removed/replaced the key during model discovery.
+        await keys.check_revision(db, owner.account, provider, revision)
+        return sessions.create(context, provider, revision, models, owner.binding, owner.account)

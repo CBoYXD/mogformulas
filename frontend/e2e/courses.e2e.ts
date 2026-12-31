@@ -136,3 +136,114 @@ test('term-by-term integration checks the derivative and preserves a completed l
   await expect(page.locator('.cr-tag').filter({ hasText: 'Урок ' })).toContainText('Пройдено');
   await other.close();
 });
+
+test('reduction separates the quadrant sign from the cofunction swap on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto('/#courses/alg-trig-base/lesson/reduction/explain');
+  const lab = page.locator('.cr-reduction');
+  const pick = (group: string, name: string) =>
+    lab.getByRole('group', { name: group }).getByRole('button', { name, exact: true }).click();
+  await expect(lab).toContainText('cos(90° + 30°)');
+  await expect(lab.locator('.fn-read')).toContainText('120° (2π/3 рад)');
+  await expect(lab.locator('.fn-read')).toContainText('y = −0,5');
+  await pick('Знак відповіді', '+');
+  await expect(lab).toContainText('Перевірте знак');
+  await pick('Знак відповіді', '−');
+  await pick('Функція після зведення', 'sin');
+  await expect(lab).toContainText('cos(90° + α) = −sin α');
+  await pick('Від якої осі рахуємо', '180°');
+  await pick('Напрям повороту', '− α');
+  await pick('Знак відповіді', '−');
+  await pick('Функція після зведення', 'cos');
+  await expect(lab).toContainText('cos(180° − α) = −cos α');
+  await expect(lab.locator('.fn-read')).toContainText('150°');
+  await pick('Початкова функція', 'ctg');
+  await expect(lab.locator('.fn-read')).toContainText('y = −√3 ≈ −1,732');
+  await pick('Від якої осі рахуємо', '360°');
+  await pick('Напрям повороту', '+ α');
+  await expect(lab.locator('.fn-read')).toContainText('30° (π/6 рад)');
+  await expect(page.getByRole('table', { name: 'Знаки функцій у чвертях' })).toBeVisible();
+  await page.getByText('Звірити відповідь', { exact: true }).click();
+  await expect(page.locator('.cr-oral details p')).toContainText('250°');
+  await assertFits(page);
+});
+
+test('logarithm and comparison plots change values and respect gaps', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 790 });
+  await page.goto('/#courses/alg-log/lesson/log/explain');
+  const lab = page.locator('.cr-lab');
+  await expect(lab.locator('dd').last()).toHaveText('1');
+  await button(page, 'a = 0,5').click();
+  await expect(lab.locator('dd').last()).toHaveText('−1');
+  const graph = page.locator('.fn-graph');
+  await graph.getByRole('checkbox').check();
+  const comparison = graph.locator('.fn-compared-point');
+  await expect(comparison).toBeVisible();
+  await graph.getByRole('slider').press('End');
+  await expect(graph.locator('.fn-compare strong')).toHaveText('≈ −2,322');
+  await graph.getByRole('slider').press('Home');
+  await expect(graph.locator('.fn-read')).toContainText('не визначено');
+  await expect(comparison).toHaveCount(0);
+  await graph.getByLabel('Розділ графіків').selectOption('Тригонометрія');
+  await graph.getByLabel('Виберіть функцію').selectOption('tan');
+  await expect(graph.locator('.fn-read')).toContainText('45°');
+  for (let i = 0; i < 9; i++) await graph.getByRole('slider').press('ArrowRight');
+  await expect(graph.locator('.fn-read')).toContainText('не визначено');
+  await button(page, 'Повернути початковий графік').click();
+  await expect(graph.getByLabel('Виберіть функцію')).toHaveValue('log');
+  await assertFits(page);
+});
+
+test('the table plots the selected angle and separates the incorrect sample from its explanation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 350, height: 760 });
+  await page.goto('/#courses/alg-trig-base/lesson/values/formulas');
+  const select = page.getByLabel('Формула з теми');
+  await select.selectOption('m-trig-t30');
+  await page.locator('.fn-graph > summary').click();
+  await expect(page.locator('.fn-read')).toContainText('120° (2π/3 рад)');
+  await expect(page.locator('.fn-read')).toContainText('y = −0,5');
+  const reveal = page.locator('.cr-error-detail');
+  await expect(reveal.locator('p')).toBeHidden();
+  await reveal.locator('summary').click();
+  await expect(reveal.locator('p')).toContainText('II чверті');
+  await select.selectOption('m-trig-t31');
+  await expect(reveal.locator('p')).toBeHidden();
+  await assertFits(page);
+});
+
+test('substitution relates a primitive to its integrand and physics explanations reveal an oral check', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 350, height: 765 });
+  await page.goto('/#courses/alg-integ/lesson/substitution/explain');
+  const graph = page.locator('.fn-graph');
+  await graph.getByRole('checkbox', { name: /Первісна/ }).check();
+  await expect(graph.locator('.fn-compare strong')).toHaveText('≈ 0,112');
+  await expect(graph.locator('.fn-read')).toContainText('y = 0,2');
+  await expect(graph.locator('.fn-help')).toContainText('первісна зростає');
+  const markers = await graph
+    .locator('svg.fn-plane circle')
+    .evaluateAll((points) =>
+      points.map((point) => [point.getAttribute('cx'), point.getAttribute('cy')]),
+    );
+  expect(markers).toHaveLength(2);
+  expect(markers[0][0]).toBe(markers[1][0]);
+  expect(markers[0][1]).not.toBe(markers[1][1]);
+  await assertFits(page);
+  await page.goto('/#curriculum');
+  await page
+    .locator('.lib-topics[data-subject=physics]')
+    .getByRole('button', { name: 'Довідник і картки' })
+    .first()
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText(/^Пояснення \(/).click();
+  const article = dialog.locator('article').first();
+  await article.getByText('Звірити відповідь').click();
+  await expect(article.getByText(/п’ять проміжків/)).toBeVisible();
+  await assertFits(page);
+});

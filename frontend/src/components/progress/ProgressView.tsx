@@ -106,7 +106,7 @@ function MistakeRow({
         <div className="review-reference">
           <p className="ui-label">Формула для повторення</p>
           <FitFormula latex={f.latex} displayMode />
-          <p>{m?.explanation || f.errorHint || f.intuition}</p>
+          <p>{m?.explanation || f.intuition}</p>
         </div>
         <p className="text-sm text-ink-2">
           {r.nextReviewAt <= now

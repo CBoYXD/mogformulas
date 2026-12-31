@@ -207,6 +207,13 @@ export function PhysicsConcepts({
           {'diagram' in concept && concept.diagram === 'motion-graph' && <MotionGraphExample />}
           {'diagram' in concept && concept.diagram === 'gas-graph' && <GasGraphExample />}
           {'diagram' in concept && concept.diagram === 'lens-ray-example' && <LensRayExample />}
+          <div className="mt-3 border-l-2 border-mark pl-3 text-sm leading-relaxed">
+            <p className="font-medium">{concept.oral[0]}</p>
+            <details className="mt-1">
+              <summary className="cursor-pointer font-medium text-mark">Звірити відповідь</summary>
+              <p className="mt-1 text-ink-2">{concept.oral[1]}</p>
+            </details>
+          </div>
         </article>
       ))}
     </div>

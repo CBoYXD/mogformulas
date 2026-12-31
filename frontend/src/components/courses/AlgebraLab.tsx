@@ -169,7 +169,91 @@ function Graph({ kind }: { kind: 'quadratic' | 'line' }) {
   );
 }
 
-function Power({ log }: { log: boolean }) {
+function Logarithm() {
+  const [base, setBase] = useState(2);
+  const [argument, setArgument] = useState(2);
+  const log = (x: number) => Math.log(x) / Math.log(base);
+  const X = (x: number) => 32 + x * 36;
+  const Y = (y: number) => 101 - y * 21;
+  return (
+    <>
+      <p>Виберіть основу й пересуньте точку від 1 до 4. Крива піднімається чи опускається?</p>
+      <Choices
+        label="Основа a"
+        value={base}
+        onChange={setBase}
+        options={[0.5, 2, 3, 5, 10].map((value) => ({ value, label: 'a = ' + fmt(value) }))}
+      />
+      <Plot description={'Графік логарифма за основою ' + fmt(base)}>
+        <path d="M18 101H333M32 10V194" stroke={muted} />
+        <g fill={muted} fontSize="12">
+          <text x="325" y="94">
+            x
+          </text>
+          <text x="39" y="13">
+            y
+          </text>
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+            <g key={i}>
+              <path d={`M${X(i)} 98v6`} stroke={muted} />
+              <text x={X(i)} y="117" textAnchor="middle">
+                {i}
+              </text>
+            </g>
+          ))}
+          {[-4, -3, -2, -1, 1, 2, 3, 4].map((i) => (
+            <g key={i}>
+              <path d={`M32 ${Y(i)}H320`} stroke={grid} strokeDasharray="4 5" />
+              <text x="24" y={Y(i) + 4} textAnchor="end">
+                {i}
+              </text>
+            </g>
+          ))}
+        </g>
+        <path
+          d={segmentPath(
+            -4,
+            Math.log2(8),
+            (t) => X(2 ** t),
+            (t) => Y(log(2 ** t)),
+            160,
+          )}
+          stroke={blue}
+          strokeWidth="2.6"
+        />
+        <circle cx={X(1)} cy={Y(0)} r="4" fill={blue} />
+        <path
+          d={`M32 ${Y(log(argument))}H${X(argument)}V101`}
+          stroke={gold}
+          strokeDasharray="4 3"
+        />
+        <circle cx={X(argument)} cy={Y(log(argument))} r="5" fill={gold} />
+      </Plot>
+      <Slider
+        label="Аргумент x"
+        min={0.125}
+        max={8}
+        step={0.125}
+        value={argument}
+        onChange={setArgument}
+      />
+      <Readout
+        items={[
+          ['Основа', fmt(base)],
+          ['Логарифм', fmt(log(argument)), gold],
+        ]}
+      />
+      <p>
+        {base > 1
+          ? 'Основа більша за 1. Зі зростанням x логарифм зростає.'
+          : 'Основа між 0 і 1. Зі зростанням x логарифм спадає.'}{' '}
+        Усі криві проходять через (1, 0), бо будь-яка додатна основа в нульовому степені дає 1.
+      </p>
+    </>
+  );
+}
+
+function Power() {
   const [base, setBase] = useState(2);
   const [n, setN] = useState(3);
   const x = (v: number) => 170 + v * 35;
@@ -180,11 +264,7 @@ function Power({ log }: { log: boolean }) {
   const curveEnd = clicked ? Math.min(4, Math.log(9) / Math.log(base)) : 4;
   return (
     <>
-      <p>
-        {log
-          ? 'Перемкніть основу між 2 та ½. Що станеться з напрямком зростання показникової функції?'
-          : 'Додайте одиницю до показника n та простежте, у скільки разів зміниться результат aⁿ.'}
-      </p>
+      <p>Додайте одиницю до показника n та простежте, у скільки разів зміниться результат aⁿ.</p>
       <Choices
         label="Основа a"
         value={base}
@@ -457,8 +537,9 @@ export function AlgebraLab({ type, lessonId }: { type: AlgebraDiagram; lessonId:
     case 'tiles':
       return <Tiles />;
     case 'log':
+      return <Logarithm />;
     case 'powers':
-      return <Power log={type === 'log'} />;
+      return <Power />;
     case 'quadratic':
     case 'line':
       return <Graph kind={type} />;

@@ -1,0 +1,105 @@
+.fn-graph {
+  background: var(--ui-sheet);
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-radius);
+  width: 100%;
+  min-width: 0;
+  margin-block: 0.5rem;
+  font-size: 0.91rem;
+  color: var(--ui-ink);
+}
+.fn-graph summary,
+.fn-read,
+.fn-compare {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+  font-weight: 550;
+}
+.fn-graph summary {
+  cursor: pointer;
+  position: relative;
+  padding: 0.75rem 2rem 0.75rem 0.75rem;
+  list-style: none;
+}
+.fn-graph summary::-webkit-details-marker {
+  display: none;
+}
+.fn-graph summary::after {
+  content: '+';
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  top: 0.75rem;
+  color: var(--ui-ink-2);
+}
+.fn-graph[open] summary::after {
+  content: '−';
+}
+.fn-graph summary svg,
+.fn-graph summary span,
+.fn-read strong {
+  color: var(--ui-sky);
+}
+.fn-body {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 36rem;
+  margin: auto;
+  padding: 0 0.8rem 0.9rem;
+}
+.fn-plane {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  background: var(--ui-well);
+  border-radius: var(--ui-radius-sm);
+}
+.fn-body .ui-input {
+  width: 100%;
+  min-width: 0;
+}
+.fn-pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: 0.4rem;
+}
+.fn-read {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.fn-body input[type='range'] {
+  width: 100%;
+  accent-color: var(--ui-sky);
+  height: 1.6rem;
+  cursor: pointer;
+}
+.fn-compare {
+  color: var(--ui-mark);
+  cursor: pointer;
+}
+.fn-compare input {
+  accent-color: var(--ui-mark);
+  width: 1rem;
+  height: 1rem;
+}
+.fn-compare strong {
+  margin-left: auto;
+}
+.fn-body p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  text-align: left;
+}
+.fn-plane.fn-linked {
+  cursor: default;
+  touch-action: auto;
+}
+.fn-help {
+  color: var(--ui-ink-2);
+  border-left: 2px solid var(--ui-mark);
+  padding-left: 0.65rem;
+}

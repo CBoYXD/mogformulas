@@ -60,7 +60,7 @@ export default function RecallCard({ task, feedback, onAssemble, onRate, onNext 
               <FitFormula latex={task.answerDisplayLatex} displayMode />
             </div>
           )}
-          <p className="text-ink-2">{card?.errorHint || task.explanation}</p>
+          <p className="text-ink-2">{card?.intuition || task.explanation}</p>
           {feedback ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <strong>{feedback.correct ? 'Відтворено з пам’яті' : 'Додано до повторення'}</strong>

@@ -2,6 +2,7 @@ import type { Mode } from '../types/assistant';
 export { actions, type Mode } from '../types/assistant';
 
 export const providers = {
+  openrouter: 'OpenRouter',
   openai: 'OpenAI',
   claude: 'Claude',
   gemini: 'Gemini',
@@ -12,9 +13,8 @@ export type Provider = keyof typeof providers;
 export type Style = keyof typeof styles;
 export interface Availability {
   personal: boolean;
-  server?: boolean;
+  saved: Provider[];
 }
-type Transport = 'personal' | 'server';
 export interface Exchange {
   question: string;
   reply: string;
@@ -32,7 +32,6 @@ interface Conversation {
   history: Exchange[];
 }
 export interface Connection {
-  transport: Transport;
   provider: Provider;
   models: string[];
   model: string;
@@ -65,13 +64,16 @@ function notify() {
 }
 
 async function request<T>(
-  endpoint: 'connect' | 'connect-server' | 'availability' | 'session' | 'ask',
+  endpoint:
+    'connect' | `resume/${Provider}` | `keys/${Provider}` | 'availability' | 'session' | 'ask',
   body: object,
   signal?: AbortSignal,
   ticket?: string,
+  uid?: string,
 ): Promise<T> {
-  const remove = endpoint === 'session';
+  const remove = endpoint === 'session' || endpoint.startsWith('keys/');
   const headers = new Headers({ 'X-Mog-Tutor': '1', 'Content-Type': 'application/json' });
+  if (uid) headers.set('X-Mog-Account', uid);
   if (ticket) headers.set('X-Tutor-Session', ticket);
   const timeout = AbortSignal.timeout(endpoint === 'ask' ? 85_000 : 20_000);
   let response: Response;
@@ -85,7 +87,7 @@ async function request<T>(
       referrerPolicy: 'same-origin',
       cache: 'no-store',
       redirect: 'error',
-      keepalive: remove,
+      keepalive: endpoint === 'session',
       signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
     });
   } catch {
@@ -105,8 +107,16 @@ async function request<T>(
   return data as T;
 }
 
-export async function availability(signal: AbortSignal) {
-  return request<Availability>('availability', {}, signal);
+export async function availability(signal: AbortSignal, uid?: string) {
+  const result = await request<Availability>('availability', {}, signal, undefined, uid);
+  if (
+    typeof result.personal !== 'boolean' ||
+    !Array.isArray(result.saved) ||
+    result.saved.some((name) => typeof name !== 'string' || !Object.hasOwn(providers, name))
+  ) {
+    throw new Error('Оновіть сторінку, щоб підключитися до нової версії помічника.');
+  }
+  return result;
 }
 
 function revoke(ticket: string) {
@@ -159,24 +169,30 @@ export async function connect(
   provider: Provider,
   key: string,
   signal: AbortSignal,
+  uid: string,
 ): Promise<Connection> {
   const started = generation;
-  const data = await request<Session>('connect', { provider, key: key.trim() }, signal);
-  return openSession({ ...data, provider }, 'personal', signal, started);
+  const data = await request<Session>(
+    'connect',
+    { provider, key: key.trim() },
+    signal,
+    undefined,
+    uid,
+  );
+  return openSession({ ...data, provider }, signal, started);
 }
 
-export async function connectServer(signal: AbortSignal): Promise<Connection> {
+export async function resumeTutor(provider: Provider, signal: AbortSignal, uid: string) {
   const started = generation;
-  const data = await request<Session>('connect-server', {}, signal);
-  return openSession(data, 'server', signal, started);
+  const data = await request<Session>(`resume/${provider}`, {}, signal, undefined, uid);
+  return openSession(data, signal, started);
 }
 
-function openSession(
-  data: Session,
-  transport: Transport,
-  signal: AbortSignal,
-  started: number,
-): Connection {
+export function removeKey(provider: Provider, signal: AbortSignal, uid: string) {
+  return request<void>(`keys/${provider}`, {}, signal, undefined, uid);
+}
+
+function openSession(data: Session, signal: AbortSignal, started: number): Connection {
   if (
     !data.ticket ||
     !Array.isArray(data.models) ||
@@ -195,7 +211,6 @@ function openSession(
     data.models.find((name) => /(?:[-_]mini|luna|haiku|flash)/i.test(name)) ?? data.models[0];
   const connection: Connection = {
     provider: data.provider,
-    transport,
     model,
     models: data.models,
     expires: Date.now() + data.lifetime * 1000,
